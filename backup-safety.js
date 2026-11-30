@@ -383,10 +383,309 @@ function sameStringItems(actual, expected){
 }
 
 
+
+
+/* =====================================================
+   🔐 バックアップ実データ完全照合
+===================================================== */
+
+/* JSONデータをキー順に統一 */
+function stableJSON(value, stack = new Set()){
+
+    if(
+        value === null ||
+        typeof value === "string" ||
+        typeof value === "boolean"
+    ){
+        return JSON.stringify(value);
+    }
+
+    if(typeof value === "number"){
+
+        if(!Number.isFinite(value)){
+            throw new Error("不正な数値が含まれています。");
+        }
+
+        return JSON.stringify(value);
+    }
+
+    if(typeof value !== "object"){
+        throw new Error("JSON化できないデータが含まれています。");
+    }
+
+    if(stack.has(value)){
+        throw new Error("循環参照が含まれています。");
+    }
+
+    stack.add(value);
+
+    let result;
+
+    if(Array.isArray(value)){
+
+        result = "[" +
+            value.map(item => stableJSON(item, stack)).join(",") +
+            "]";
+
+    }else{
+
+        const keys = Object.keys(value).sort();
+
+        result = "{" +
+            keys.map(key =>
+                JSON.stringify(key) + ":" +
+                stableJSON(value[key], stack)
+            ).join(",") +
+            "}";
+
+    }
+
+    stack.delete(value);
+
+    return result;
+
+}
+
+
+/* SHA-256 */
+async function calculateSHA256(blob){
+
+    if(
+        !window.crypto ||
+        !window.crypto.subtle
+    ){
+        throw new Error(
+            "SHA-256検証を利用できません。安全のため処理を中止します。"
+        );
+    }
+
+    if(!(blob instanceof Blob)){
+        throw new Error("検証対象のファイルが不正です。");
+    }
+
+    const buffer = await blob.arrayBuffer();
+
+    const digest = await window.crypto.subtle.digest(
+        "SHA-256",
+        buffer
+    );
+
+    return Array.from(new Uint8Array(digest))
+        .map(value => value.toString(16).padStart(2,"0"))
+        .join("");
+
+}
+
+
+/* オブジェクトのキーを照合 */
+function verifyObjectKeys(expected, actual, message){
+
+    if(
+        !expected ||
+        !actual ||
+        typeof expected !== "object" ||
+        typeof actual !== "object" ||
+        Array.isArray(expected) ||
+        Array.isArray(actual)
+    ){
+        throw new Error(message);
+    }
+
+    const a = Object.keys(expected).sort();
+    const b = Object.keys(actual).sort();
+
+    if(
+        a.length !== b.length ||
+        a.some((key,index) => key !== b[index])
+    ){
+        throw new Error(message);
+    }
+
+}
+
+
+/* =====================================================
+   保存前データとZIP内データの完全照合
+===================================================== */
+
+async function verifyBackupContent(snapshot, backupData){
+
+    if(!snapshot || !backupData){
+        throw new Error("完全照合に必要なデータがありません。");
+    }
+
+
+    /* ① メインデータ */
+
+    const expectedMain = await calculateSHA256(
+        new Blob([
+            stableJSON(snapshot.mainData)
+        ])
+    );
+
+    const actualMain = await calculateSHA256(
+        new Blob([
+            stableJSON(backupData.mainData)
+        ])
+    );
+
+    if(expectedMain !== actualMain){
+        throw new Error(
+            "メインデータの実内容が一致しません。"
+        );
+    }
+
+
+    /* ② localStorage */
+
+    const expectedLocal = {};
+
+    for(const item of snapshot.localStorage){
+
+        if(
+            !item ||
+            typeof item.key !== "string" ||
+            typeof item.rawValue !== "string"
+        ){
+            throw new Error(
+                "保存前のlocalStorageデータが不正です。"
+            );
+        }
+
+        if(
+            Object.prototype.hasOwnProperty.call(
+                expectedLocal,
+                item.key
+            )
+        ){
+            throw new Error(
+                "保存前のlocalStorageキーが重複しています。"
+            );
+        }
+
+        expectedLocal[item.key] = item.rawValue;
+
+    }
+
+    verifyObjectKeys(
+        expectedLocal,
+        backupData.localStorage,
+        "localStorageのキーが一致しません。"
+    );
+
+    const expectedLocalHash = await calculateSHA256(
+        new Blob([
+            stableJSON(expectedLocal)
+        ])
+    );
+
+    const actualLocalHash = await calculateSHA256(
+        new Blob([
+            stableJSON(backupData.localStorage)
+        ])
+    );
+
+    if(expectedLocalHash !== actualLocalHash){
+        throw new Error(
+            "localStorageの実データが一致しません。"
+        );
+    }
+
+
+    /* ③ メディア */
+
+    if(
+        !Array.isArray(snapshot.media) ||
+        !Array.isArray(backupData.media) ||
+        snapshot.media.length !== backupData.media.length
+    ){
+        throw new Error(
+            "メディアの件数が一致しません。"
+        );
+    }
+
+    const expectedMedia = new Map();
+    const actualMedia = new Map();
+
+    for(const item of snapshot.media){
+
+        const id = String(item.id);
+
+        if(expectedMedia.has(id)){
+            throw new Error(
+                "保存前のメディアIDが重複しています: " + id
+            );
+        }
+
+        expectedMedia.set(id,item);
+
+    }
+
+    for(const item of backupData.media){
+
+        const id = String(item.id);
+
+        if(actualMedia.has(id)){
+            throw new Error(
+                "ZIP内のメディアIDが重複しています: " + id
+            );
+        }
+
+        actualMedia.set(id,item);
+
+    }
+
+    if(expectedMedia.size !== actualMedia.size){
+        throw new Error("メディアIDの数が一致しません。");
+    }
+
+    for(const [id, original] of expectedMedia){
+
+        const restored = actualMedia.get(id);
+
+        if(!restored){
+            throw new Error(
+                "メディアがZIP内にありません: " + id
+            );
+        }
+
+        if(
+            original.type !== restored.type ||
+            original.file.size !== restored.file.size
+        ){
+            throw new Error(
+                "メディア情報が一致しません: " + id
+            );
+        }
+
+        const originalHash = await calculateSHA256(
+            original.file
+        );
+
+        const restoredHash = await calculateSHA256(
+            restored.file
+        );
+
+        if(originalHash !== restoredHash){
+            throw new Error(
+                "メディアの実ファイルが一致しません: " + id
+            );
+        }
+
+    }
+
+    return true;
+
+}
+
+
+
+
 /* =========================================================
    保護用ZIP作成・再検査
    この関数はファイル保存を行わない
 ========================================================= */
+
 
 async function createSafetyBackupFile(){
 
@@ -394,25 +693,21 @@ async function createSafetyBackupFile(){
         !window.BackupManager ||
         typeof window.BackupManager.createZipBlob !== "function"
     ){
-
         throw new Error(
             "ZIP作成機能が見つかりません。"
         );
-
     }
 
     if(
         typeof window.BackupManager.inspectBackupFile !== "function"
     ){
-
         throw new Error(
             "ZIP検査機能が見つかりません。"
         );
-
     }
 
 
-    /* 最新状態を改めて取得 */
+    /* 最新状態を取得 */
 
     const inspected =
         await inspectCurrentData();
@@ -421,13 +716,25 @@ async function createSafetyBackupFile(){
         inspected.snapshot;
 
 
+    if(
+        !snapshot ||
+        !snapshot.mainData ||
+        !Array.isArray(snapshot.localStorage) ||
+        !Array.isArray(snapshot.media)
+    ){
+        throw new Error(
+            "バックアップ対象データを取得できませんでした。"
+        );
+    }
+
+
     /* ZIP作成用データ */
 
     const backupData =
         createSafetyBackupData(snapshot);
 
 
-    /* ZIPを作成 */
+    /* ZIP作成 */
 
     const zipBlob =
         await window.BackupManager.createZipBlob(
@@ -438,11 +745,9 @@ async function createSafetyBackupFile(){
         !(zipBlob instanceof Blob) ||
         zipBlob.size <= 0
     ){
-
         throw new Error(
             "保護用ZIPを作成できませんでした。"
         );
-
     }
 
 
@@ -476,7 +781,7 @@ async function createSafetyBackupFile(){
     );
 
 
-    /* 作成したZIPを読み直して検査 */
+    /* ZIPを読み直して検査 */
 
     const checked =
         await window.BackupManager.inspectBackupFile(
@@ -486,13 +791,12 @@ async function createSafetyBackupFile(){
     if(
         !checked ||
         !checked.report ||
-        checked.report.valid !== true
+        checked.report.valid !== true ||
+        !checked.backupData
     ){
-
         throw new Error(
             "保護用ZIPの検査に失敗しました。"
         );
-
     }
 
 
@@ -500,7 +804,7 @@ async function createSafetyBackupFile(){
         checked.report;
 
 
-    /* メインデータ項目名・件数を照合 */
+    /* メインデータ項目名 */
 
     const expectedMainKeys =
         Object.keys(snapshot.mainData);
@@ -511,15 +815,13 @@ async function createSafetyBackupFile(){
             expectedMainKeys
         )
     ){
-
         throw new Error(
             "メインデータの項目が一致しません。"
         );
-
     }
 
 
-    /* localStorage 全キーを照合 */
+    /* localStorage全キー */
 
     const expectedLocalKeys =
         snapshot.localStorage.map(
@@ -532,28 +834,24 @@ async function createSafetyBackupFile(){
             expectedLocalKeys
         )
     ){
-
         throw new Error(
             "localStorageのキーが一致しません。"
         );
-
     }
 
 
-    /* メディア件数を照合 */
+    /* メディア件数 */
 
     if(
         report.mediaCount !== snapshot.media.length
     ){
-
         throw new Error(
             "メディアの件数が一致しません。"
         );
-
     }
 
 
-    /* メディア合計サイズを照合 */
+    /* メディア合計サイズ */
 
     const expectedMediaSize =
         snapshot.media.reduce(
@@ -564,15 +862,13 @@ async function createSafetyBackupFile(){
     if(
         report.mediaSize !== expectedMediaSize
     ){
-
         throw new Error(
             "メディアの合計サイズが一致しません。"
         );
-
     }
 
 
-    /* ZIP内のエントリー数を照合 */
+    /* ZIP内エントリー数 */
 
     const expectedEntryCount =
         snapshot.media.length + 1;
@@ -580,28 +876,42 @@ async function createSafetyBackupFile(){
     if(
         report.zipEntryCount !== expectedEntryCount
     ){
-
         throw new Error(
             "ZIP内のファイル数が一致しません。"
         );
-
     }
 
 
-    /* CRC検査数を照合 */
+    /* CRC検査数 */
 
     if(
         report.checkedCRCCount !== expectedEntryCount
     ){
-
         throw new Error(
             "ZIP内ファイルのCRC検査数が一致しません。"
         );
-
     }
 
 
-    /* 検査済みファイルを返す */
+    /* =================================================
+       実データの完全照合
+    ================================================= */
+
+    if(
+        typeof verifyBackupContent !== "function"
+    ){
+        throw new Error(
+            "実データ照合機能が見つかりません。"
+        );
+    }
+
+    await verifyBackupContent(
+        snapshot,
+        checked.backupData
+    );
+
+
+    /* 検査済みデータを返す */
 
     return {
 
@@ -609,7 +919,9 @@ async function createSafetyBackupFile(){
 
         report:report,
 
-        snapshotReport:inspected.report
+        snapshotReport:inspected.report,
+
+        snapshot:snapshot
 
     };
 
@@ -620,12 +932,16 @@ async function createSafetyBackupFile(){
    公開
 ========================================================= */
 
+
 window.BackupSafety = {
 
     inspectCurrentData,
 
-    createSafetyBackupFile
+    createSafetyBackupFile,
+
+    verifyBackupContent
 
 };
+
 
 })();

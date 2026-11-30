@@ -115,21 +115,48 @@
 
 
 
+
 function getSupportedRestoreItems(){
 
     return new Set([
+
+        /* 推し関連 */
         "oshiList",
         "oshiDetails",
         "oshiRecords",
+
+        /* 通常カレンダー */
         "events",
         "categories",
         "dayMemories",
+        "memorialDays",
+        "anniversaryDays",
+
+        /* 手帳 */
         "plannerNotes",
         "plannerStickerPlacements",
-        "anniversaryDays",
-        "settings",
+
+        /* お気に入り */
+        "favoriteEvents",
+        "favoritePhotos",
         "favorites",
-        "money"
+
+        /* スポーツ・健康 */
+        "sportsCalendar",
+        "healthCalendar",
+
+        /* 家族予定 */
+        "familySchedule",
+
+        /* お金 */
+        "money",
+
+        /* 設定 */
+"settings",
+
+        /* 予定共有履歴 */
+        "eventShareHistory",
+        "eventShareImportHistory"
     ]);
 
 }
@@ -244,53 +271,122 @@ function getSupportedRestoreItems(){
     }
 
 
-    function getRestoreItemStatus(
-        itemId,
-        importPreview,
-        comparison
-    ){
 
-        const itemComparison =
-            getMainItemComparison(importPreview, itemId);
 
-        let extraHold = 0;
+function getRestoreItemStatus(
+    itemId,
+    importPreview,
+    comparison
+){
 
-        if(itemId === "oshiDetails"){
+    /* =====================
+       登録済みlocalStorage項目
+    ===================== */
 
-            extraHold +=
-                comparison?.detailsLinks?.backupOrphans?.length || 0;
+    const registeredSources =
+        window.BackupManager &&
+        typeof window.BackupManager.getSources === "function"
+            ? window.BackupManager.getSources()
+            : [];
 
-        }
-
-        if(itemId === "oshiRecords"){
-
-            extraHold +=
-                comparison?.recordsLinks?.backupOrphans?.length || 0;
-
-            extraHold +=
-                comparison?.oshiRecords?.noIdBackup?.length || 0;
-
-            extraHold +=
-                comparison?.oshiRecords?.duplicateBackupIds?.length || 0;
-
-        }
-
-        if(itemId === "oshiList"){
-
-            extraHold +=
-                comparison?.oshiList?.missingBackupId?.length || 0;
-
-            extraHold +=
-                comparison?.oshiList?.duplicateBackupIds?.length || 0;
-
-        }
-
-        return getImportStatus(
-            itemComparison,
-            extraHold
+    const localStorageSource =
+        registeredSources.find(source =>
+            source.storage === "localStorage" &&
+            source.id === itemId
         );
 
+    if(localStorageSource){
+
+        const localStorageComparison =
+            importPreview?.localStorage;
+
+        if(!localStorageComparison){
+
+            return getImportStatus(null);
+
+        }
+
+        const source = {
+            add: [],
+            same: [],
+            conflict: [],
+            invalid: []
+        };
+
+        ["add", "same", "conflict", "invalid"].forEach(status => {
+
+            const items = Array.isArray(
+                localStorageComparison[status]
+            )
+                ? localStorageComparison[status]
+                : [];
+
+            source[status] = items.filter(item => {
+
+                if(typeof item === "string"){
+
+                    return item === localStorageSource.key;
+
+                }
+
+                return item &&
+                    typeof item === "object" &&
+                    item.key === localStorageSource.key;
+
+            });
+
+        });
+
+        return getImportStatus(source);
+
     }
+
+    /* =====================
+       通常のmainData項目
+    ===================== */
+
+    const itemComparison =
+        getMainItemComparison(importPreview, itemId);
+
+    let extraHold = 0;
+
+    if(itemId === "oshiDetails"){
+
+        extraHold +=
+            comparison?.detailsLinks?.backupOrphans?.length || 0;
+
+    }
+
+    if(itemId === "oshiRecords"){
+
+        extraHold +=
+            comparison?.recordsLinks?.backupOrphans?.length || 0;
+
+        extraHold +=
+            comparison?.oshiRecords?.noIdBackup?.length || 0;
+
+        extraHold +=
+            comparison?.oshiRecords?.duplicateBackupIds?.length || 0;
+
+    }
+
+    if(itemId === "oshiList"){
+
+        extraHold +=
+            comparison?.oshiList?.missingBackupId?.length || 0;
+
+        extraHold +=
+            comparison?.oshiList?.duplicateBackupIds?.length || 0;
+
+    }
+
+    return getImportStatus(
+        itemComparison,
+        extraHold
+    );
+
+}
+
 
 
     function getMediaImportStatus(comparison){
@@ -467,6 +563,9 @@ function getSupportedRestoreItems(){
     ===================================================== */
 
 
+
+
+
 function renderRestoreSelectionList(
     backupData,
     comparison,
@@ -542,6 +641,55 @@ function renderRestoreSelectionList(
     const mediaSource = sources.find(
         source => source.id === "media"
     );
+
+    const sourceLocalStorage =
+        backupData.localStorage &&
+        typeof backupData.localStorage === "object"
+            ? backupData.localStorage
+            : {};
+
+    const childItems = [
+        {
+            id: "children",
+            key: "oshi_app_children",
+            name: "子ども・成長記録"
+        },
+        {
+            id: "childrenSelected",
+            key: "oshi_app_children_selected",
+            name: "選択中の子ども"
+        }
+    ];
+
+    const childIds = new Set(
+        childItems.map(item => item.id)
+    );
+
+    /* =====================
+       その他の独立localStorage項目
+    ===================== */
+
+    const otherLocalStorageItems = sources.filter(source => {
+
+        if(
+            !source ||
+            source.storage !== "localStorage" ||
+            source.id === "main" ||
+            childIds.has(source.id)
+        ){
+            return false;
+        }
+
+        const sourceItem =
+            sourceLocalStorage[source.key];
+
+        return (
+            sourceItem &&
+            typeof sourceItem === "object" &&
+            sourceItem.exists !== false
+        );
+
+    });
 
     const panel = document.createElement("div");
 
@@ -624,6 +772,177 @@ function renderRestoreSelectionList(
 
     });
 
+    /* =====================
+       子ども関連データ
+    ===================== */
+
+    let childSectionCount = 0;
+
+    const localComparison =
+        importPreview &&
+        importPreview.localStorage
+            ? importPreview.localStorage
+            : {};
+
+    childItems.forEach(item => {
+
+        const sourceItem =
+            sourceLocalStorage[item.key];
+
+        if(
+            !sourceItem ||
+            typeof sourceItem !== "object" ||
+            sourceItem.exists === false
+        ){
+            return;
+        }
+
+        if(childSectionCount === 0){
+
+            const categoryTitle =
+                document.createElement("p");
+
+            categoryTitle.textContent =
+                "■ 子どもカレンダー";
+
+            categoryTitle.style.fontWeight = "bold";
+            categoryTitle.style.margin = "14px 0 4px";
+
+            checkboxArea.appendChild(categoryTitle);
+
+        }
+
+        childSectionCount++;
+
+        const status = getRestoreItemStatus(
+            item.id,
+            importPreview,
+            comparison
+        );
+
+        let detail = "";
+
+        if(item.id === "children"){
+
+            if(Array.isArray(sourceItem.value)){
+
+                detail =
+                    sourceItem.value.length + "人分";
+
+            }
+
+            const addItems =
+                Array.isArray(localComparison.add)
+                    ? localComparison.add.filter(entry =>
+                        entry &&
+                        entry.key === item.key
+                    )
+                    : [];
+
+            const conflictItems =
+                Array.isArray(localComparison.conflict)
+                    ? localComparison.conflict.filter(entry =>
+                        entry &&
+                        typeof entry === "object" &&
+                        entry.key === item.key
+                    )
+                    : [];
+
+            const invalidItems =
+                Array.isArray(localComparison.invalid)
+                    ? localComparison.invalid.filter(entry =>
+                        entry &&
+                        typeof entry === "object" &&
+                        entry.key === item.key
+                    )
+                    : [];
+
+            let addedCount = 0;
+
+            addItems.forEach(entry => {
+
+                if(
+                    entry.mergeMode === "children" &&
+                    Array.isArray(entry.addedIds)
+                ){
+
+                    addedCount += entry.addedIds.length;
+
+                }
+
+            });
+
+            const heldCount =
+                conflictItems.length + invalidItems.length;
+
+            if(addedCount > 0){
+
+                detail +=
+                    (detail ? " / " : "") +
+                    "新規追加：" + addedCount + "人";
+
+            }
+
+            if(heldCount > 0){
+
+                detail +=
+                    (detail ? " / " : "") +
+                    "保留：" + heldCount + "件";
+
+            }
+
+        }else{
+
+            detail = "選択状態";
+
+        }
+
+        addRestoreCheckbox(
+            checkboxArea,
+            item.id,
+            item.name,
+            detail,
+            status
+        );
+
+    });
+
+    /* =====================
+       その他の独立localStorage
+    ===================== */
+
+    if(otherLocalStorageItems.length > 0){
+
+        const categoryTitle =
+            document.createElement("p");
+
+        categoryTitle.textContent =
+            "■ その他の保存データ";
+
+        categoryTitle.style.fontWeight = "bold";
+        categoryTitle.style.margin = "14px 0 4px";
+
+        checkboxArea.appendChild(categoryTitle);
+
+        otherLocalStorageItems.forEach(source => {
+
+            const status = getRestoreItemStatus(
+                source.id,
+                importPreview,
+                comparison
+            );
+
+            addRestoreCheckbox(
+                checkboxArea,
+                source.id,
+                source.name || source.id,
+                "",
+                status
+            );
+
+        });
+
+    }
 
     /* =====================
        家族予定4項目
@@ -702,7 +1021,6 @@ function renderRestoreSelectionList(
 
     }
 
-
     /* =====================
        写真・動画
     ===================== */
@@ -732,13 +1050,14 @@ function renderRestoreSelectionList(
 
     }
 
-
     /* =====================
        対象項目がない場合
     ===================== */
 
     if(
         mainItems.length === 0 &&
+        childSectionCount === 0 &&
+        otherLocalStorageItems.length === 0 &&
         familySectionCount === 0 &&
         media.length === 0
     ){
@@ -753,7 +1072,6 @@ function renderRestoreSelectionList(
     }
 
     panel.appendChild(checkboxArea);
-
 
     /* =====================
        ステータス説明
@@ -773,7 +1091,6 @@ function renderRestoreSelectionList(
 
     panel.appendChild(statusHelp);
 
-
     /* =====================
        選択数表示
     ===================== */
@@ -788,7 +1105,6 @@ function renderRestoreSelectionList(
 
     panel.appendChild(count);
 
-
     /* =====================
        選択変更時
     ===================== */
@@ -798,7 +1114,6 @@ function renderRestoreSelectionList(
         updateRestoreSelectionState();
 
     });
-
 
     /* =====================
        検査結果の直後に表示
@@ -814,6 +1129,8 @@ function renderRestoreSelectionList(
     updateRestoreSelectionState();
 
 }
+
+
 
 
 
@@ -2454,11 +2771,15 @@ function renderRestoreSelectionList(
     }
 
 
-    function verifySafetyBackup(
+
+
+    async function verifySafetyBackup(
         originalReport,
         savedReport,
         savedFile,
-        originalFile
+        originalFile,
+        originalSnapshot,
+        savedBackupData
     ){
 
         if(!savedReport || savedReport.valid !== true){
@@ -2502,6 +2823,29 @@ function renderRestoreSelectionList(
             );
         }
 
+        if(
+            !originalSnapshot ||
+            !savedBackupData ||
+            !window.BackupSafety ||
+            typeof BackupSafety.verifyBackupContent !== "function"
+        ){
+            throw new Error(
+                "元データと保存後データの照合機能がありません。"
+            );
+        }
+
+        const contentVerified =
+            await BackupSafety.verifyBackupContent(
+                originalSnapshot,
+                savedBackupData
+            );
+
+        if(contentVerified !== true){
+            throw new Error(
+                "保存先から読み戻したデータが元データと一致しません。"
+            );
+        }
+
         return true;
 
     }
@@ -2520,10 +2864,11 @@ function renderRestoreSelectionList(
             !safetyResult ||
             !safetyResult.file ||
             !safetyResult.report ||
-            safetyResult.report.valid !== true
+            safetyResult.report.valid !== true ||
+            !safetyResult.snapshot
         ){
             throw new Error(
-                "保護バックアップの作成に失敗しました。"
+                "保護バックアップの作成または元データ取得に失敗しました。"
             );
         }
 
@@ -2560,11 +2905,13 @@ function renderRestoreSelectionList(
         const savedInspection =
             await BackupManager.inspectBackupFile(savedFile);
 
-        verifySafetyBackup(
+        await verifySafetyBackup(
             safetyResult.report,
             savedInspection.report,
             savedFile,
-            safetyResult.file
+            safetyResult.file,
+            safetyResult.snapshot,
+            savedInspection.backupData
         );
 
         return savedInspection.report;
@@ -2606,12 +2953,33 @@ function renderRestoreSelectionList(
     ===================================================== */
 
 
+
+
 function createSelectedBackupData(selectedIds){
 
     if(!inspectedBackupData){
 
         throw new Error(
             "検査済みのZIPデータがありません。"
+        );
+
+    }
+
+    if(!Array.isArray(selectedIds)){
+
+        throw new Error(
+            "復元項目の選択情報が正しくありません。"
+        );
+
+    }
+
+    if(
+        !window.BackupManager ||
+        typeof window.BackupManager.getSources !== "function"
+    ){
+
+        throw new Error(
+            "バックアップ項目の登録情報が見つかりません。"
         );
 
     }
@@ -2637,11 +3005,8 @@ function createSelectedBackupData(selectedIds){
 
     });
 
-
     /* =====================
        家族予定4項目
-       選択した配列だけを渡す
-       未選択項目は空配列にする
     ===================== */
 
     const familySections = [
@@ -2651,32 +3016,51 @@ function createSelectedBackupData(selectedIds){
         "exceptions"
     ];
 
-    const selectedFamilySections =
-        familySections.filter(section =>
-            selected.has("familySchedule:" + section)
-        );
+    /*
+       全体選択が優先。
+       個別選択処理で上書きしない。
+    */
 
-    if(selectedFamilySections.length > 0){
+    if(!selected.has("main:familySchedule")){
 
-        const sourceFamily =
-            sourceMain.familySchedule;
-
-        if(
-            !sourceFamily ||
-            typeof sourceFamily !== "object"
-        ){
-
-            throw new Error(
-                "ZIP内の家族予定データを取得できません。"
+        const selectedFamilySections =
+            familySections.filter(section =>
+                selected.has("familySchedule:" + section)
             );
 
-        }
+        if(selectedFamilySections.length > 0){
 
-        const filteredFamily = {};
+            const sourceFamily =
+                sourceMain.familySchedule;
 
-        familySections.forEach(section => {
+            if(
+                !sourceFamily ||
+                typeof sourceFamily !== "object" ||
+                Array.isArray(sourceFamily)
+            ){
 
-            if(selected.has("familySchedule:" + section)){
+                throw new Error(
+                    "ZIP内の家族予定データを取得できません。"
+                );
+
+            }
+
+            const filteredFamily = {};
+
+            selectedFamilySections.forEach(section => {
+
+                if(!Object.prototype.hasOwnProperty.call(
+                    sourceFamily,
+                    section
+                )){
+
+                    throw new Error(
+                        "ZIP内に家族予定の「" +
+                        section +
+                        "」データがありません。"
+                    );
+
+                }
 
                 if(!Array.isArray(sourceFamily[section])){
 
@@ -2690,18 +3074,77 @@ function createSelectedBackupData(selectedIds){
                 filteredFamily[section] =
                     sourceFamily[section];
 
-            }else{
+            });
 
-                filteredFamily[section] = [];
+            filteredMain.familySchedule =
+                filteredFamily;
 
-            }
-
-        });
-
-        filteredMain.familySchedule = filteredFamily;
+        }
 
     }
 
+    /* =====================
+       独立したlocalStorage
+       登録済み項目を対象にする
+    ===================== */
+
+    const sourceLocalStorage =
+        inspectedBackupData.localStorage || {};
+
+    const filteredLocalStorage = {};
+
+    const registeredSources =
+        window.BackupManager.getSources();
+
+    for(const source of registeredSources){
+
+        if(
+            source.storage !== "localStorage" ||
+            source.id === "main"
+        ){
+            continue;
+        }
+
+        if(!selected.has(source.id)){
+            continue;
+        }
+
+        const item =
+            sourceLocalStorage[source.key];
+
+        if(
+            !item ||
+            typeof item !== "object" ||
+            Array.isArray(item)
+        ){
+
+            throw new Error(
+                "ZIP内のバックアップデータが見つかりません: " +
+                source.name
+            );
+
+        }
+
+        if(item.exists === false){
+
+            throw new Error(
+                "ZIP内に保存データが存在しません: " +
+                source.name
+            );
+
+        }
+
+        filteredLocalStorage[source.key] = {
+
+            ...item,
+
+            id: source.id,
+
+            name: source.name
+
+        };
+
+    }
 
     /* =====================
        メディア選択
@@ -2715,10 +3158,8 @@ function createSelectedBackupData(selectedIds){
         )
         : [];
 
-
     /* =====================
-       localStorageは対象外
-       現在の実行処理では個別追加に未対応
+       選択したデータだけ返す
     ===================== */
 
     return {
@@ -2727,13 +3168,15 @@ function createSelectedBackupData(selectedIds){
 
         mainData: filteredMain,
 
-        localStorage: {},
+        localStorage: filteredLocalStorage,
 
         media: selectedMedia
 
     };
 
 }
+
+
 
 
 
@@ -2745,6 +3188,7 @@ function createSelectedBackupData(selectedIds){
     /* =====================================================
        取り込み結果表示・項目別一覧
     ===================================================== */
+
 
 
 
@@ -2775,7 +3219,6 @@ function showImportSuccess(result){
             Array.isArray(comparison[type])
                 ? comparison[type].length
                 : 0;
-
     }
 
     function getCounts(comparison){
@@ -2786,7 +3229,6 @@ function showImportSuccess(result){
             conflict: count(comparison, "conflict"),
             invalid: count(comparison, "invalid")
         };
-
     }
 
     function addLine(lines, name, comparison){
@@ -2796,7 +3238,6 @@ function showImportSuccess(result){
         const c = getCounts(comparison);
         const held = c.conflict + c.invalid;
 
-        // 何も該当しない項目は表示しない
         if(
             c.add === 0 &&
             c.same === 0 &&
@@ -2811,7 +3252,6 @@ function showImportSuccess(result){
             "既存 " + c.same + "件 / " +
             "保留 " + held + "件"
         );
-
     }
 
     const mainAdded =
@@ -2843,7 +3283,6 @@ function showImportSuccess(result){
 
         "",
         "■ メインデータの項目別内訳"
-
     ];
 
     addLine(lines, "推し一覧", main.oshiList);
@@ -2856,9 +3295,34 @@ function showImportSuccess(result){
     addLine(lines, "手帳メモ", items.plannerNotes);
     addLine(lines, "手帳ステッカー", items.plannerStickerPlacements);
     addLine(lines, "記念日", items.anniversaryDays);
-    addLine(lines, "設定", items.settings);
+    addLine(lines, "思い出記念日", items.memorialDays);
+
+    addLine(lines, "お気に入り予定", items.favoriteEvents);
+    addLine(lines, "お気に入り写真", items.favoritePhotos);
     addLine(lines, "お気に入り", items.favorites);
+
+    addLine(lines, "設定", items.settings);
+
+    addLine(lines, "スポーツカレンダー", items.sportsCalendar);
+    addLine(lines, "健康カレンダー", items.healthCalendar);
+
     addLine(lines, "家計・推し活費", items.money);
+
+    /* =====================
+       予定共有履歴
+    ===================== */
+
+    addLine(
+        lines,
+        "予定共有履歴",
+        items.eventShareHistory
+    );
+
+    addLine(
+        lines,
+        "共有予定の受信履歴",
+        items.eventShareImportHistory
+    );
 
     /* =====================
        家族予定4項目の結果
@@ -2928,8 +3392,8 @@ function showImportSuccess(result){
     );
 
     showMessage(lines.join("\n"));
-
 }
+
 
 
 
@@ -2937,259 +3401,359 @@ function showImportSuccess(result){
        実際の取り込み
     ===================================================== */
 
-    window.startRestoreBackup = async function(){
 
-        if(isRestoring){
-            return;
-        }
 
-        const selectedIds = getSelectedRestoreIds();
+window.startRestoreBackup = async function(){
 
-        if(selectedIds.length === 0){
+    if(isRestoring){
+        return;
+    }
 
-            showMessage(
-                "取り込む項目を1つ以上選択してください。",
-                true
-            );
+    const selectedIds = getSelectedRestoreIds();
 
-            updateRestoreSelectionState();
+    if(selectedIds.length === 0){
 
-            return;
-
-        }
-
-        if(!selectedBackupFile || !inspectedBackupData){
-
-            showMessage(
-                "先にバックアップZIPを選択してください。",
-                true
-            );
-
-            return;
-
-        }
-
-        if(
-            !window.BackupImport ||
-            typeof BackupImport.createImportPreview !== "function"
-        ){
-
-            showMessage(
-                "安全な取り込み準備機能がありません。",
-                true
-            );
-
-            return;
-
-        }
-
-        if(
-            !window.BackupImportExecute ||
-            typeof BackupImportExecute.executeImport !== "function"
-        ){
-
-            showMessage(
-                "取り込み実行機能が読み込まれていません。",
-                true
-            );
-
-            return;
-
-        }
-
-        const restoreButton = document.getElementById(
-            "startRestoreBackupButton"
+        showMessage(
+            "取り込む項目を1つ以上選択してください。",
+            true
         );
 
-        isRestoring = true;
+        updateRestoreSelectionState();
+
+        return;
+
+    }
+
+    if(!selectedBackupFile || !inspectedBackupData){
+
+        showMessage(
+            "先にバックアップZIPを選択してください。",
+            true
+        );
+
+        return;
+
+    }
+
+    if(
+        !window.BackupImport ||
+        typeof BackupImport.createImportPreview !== "function"
+    ){
+
+        showMessage(
+            "安全な取り込み準備機能がありません。",
+            true
+        );
+
+        return;
+
+    }
+
+    if(
+        !window.BackupImportExecute ||
+        typeof BackupImportExecute.executeImport !== "function"
+    ){
+
+        showMessage(
+            "取り込み実行機能が読み込まれていません。",
+            true
+        );
+
+        return;
+
+    }
+
+    if(
+        !window.BackupManager ||
+        typeof BackupManager.getSources !== "function"
+    ){
+
+        showMessage(
+            "バックアップ項目の登録情報がありません。",
+            true
+        );
+
+        return;
+
+    }
+
+    const restoreButton = document.getElementById(
+        "startRestoreBackupButton"
+    );
+
+    isRestoring = true;
+
+    if(restoreButton){
+        restoreButton.disabled = true;
+    }
+
+    try{
+
+        /* =====================
+           選択項目だけに絞る
+        ===================== */
+
+        showMessage(
+            "選択した項目だけを取り込み対象にしています…"
+        );
+
+        const selectedBackupData =
+            createSelectedBackupData(selectedIds);
+
+        console.log(
+            "📦 選択された取り込み項目:",
+            selectedIds
+        );
+
+        console.log(
+            "📦 選択後の取り込みデータ:",
+            selectedBackupData
+        );
+
+        /* =====================
+           選択後のデータで再比較
+        ===================== */
+
+        showMessage(
+            "選択した項目を現在のPCデータと再比較しています…"
+        );
+
+        const selectedPreview =
+            await BackupImport.createImportPreview(
+                selectedBackupData
+            );
+
+        window.lastBackupImportPreview =
+            selectedPreview;
+
+        window.lastBackupImportSelectionPreview =
+            selectedPreview;
+
+        console.log(
+            "🔐 選択項目だけの取り込み予定:",
+            selectedPreview
+        );
+
+        /* =====================
+           実行直前の確認
+        ===================== */
+
+        if(
+            !selectedPreview ||
+            selectedPreview.mode !== "READ_ONLY"
+        ){
+
+            throw new Error(
+                "選択項目の比較結果が正しくありません。"
+            );
+
+        }
+
+        /* =====================
+           localStorage追加項目の検証
+        ===================== */
+
+        const localStorageAdd =
+            selectedPreview.localStorage &&
+            Array.isArray(selectedPreview.localStorage.add)
+                ? selectedPreview.localStorage.add
+                : [];
+
+        const registeredSources =
+            BackupManager.getSources();
+
+        const allowedLocalStorageKeys = new Set(
+            registeredSources
+                .filter(source =>
+                    source &&
+                    source.storage === "localStorage" &&
+                    source.id !== "main"
+                )
+                .map(source => source.key)
+        );
+
+        const seenLocalStorageKeys = new Set();
+
+        for(const item of localStorageAdd){
+
+            if(
+                !item ||
+                typeof item !== "object" ||
+                typeof item.key !== "string" ||
+                !allowedLocalStorageKeys.has(item.key)
+            ){
+
+                throw new Error(
+                    "未登録または不正な個別保存データが含まれています。安全のため中止しました。"
+                );
+
+            }
+
+            if(seenLocalStorageKeys.has(item.key)){
+
+                throw new Error(
+                    "同じ個別保存データが重複しています: " +
+                    item.key
+                );
+
+            }
+
+            seenLocalStorageKeys.add(item.key);
+
+            if(
+                !Object.prototype.hasOwnProperty.call(
+                    item,
+                    "value"
+                )
+            ){
+
+                throw new Error(
+                    "個別保存データの内容がありません: " +
+                    item.key
+                );
+
+            }
+
+        }
+
+        /* =====================
+           選択内容との照合
+        ===================== */
+
+        const selectedSourceKeys = new Set();
+
+        registeredSources.forEach(source => {
+
+            if(
+                source &&
+                source.storage === "localStorage" &&
+                source.id !== "main" &&
+                selectedIds.includes(source.id)
+            ){
+
+                selectedSourceKeys.add(source.key);
+
+            }
+
+        });
+
+        const unexpectedLocalStorage =
+            localStorageAdd.filter(item =>
+                !selectedSourceKeys.has(item.key)
+            );
+
+        if(unexpectedLocalStorage.length > 0){
+
+            throw new Error(
+                "選択していない個別保存データが取り込み対象に含まれています。安全のため中止しました。"
+            );
+
+        }
+
+        /* =====================
+           保護バックアップと取り込み
+        ===================== */
+
+        showMessage(
+            "PC全体の保護バックアップを作成しています…\n" +
+            "保存先を選択してください。"
+        );
+
+        const importResult =
+            await BackupImportExecute.executeImport(
+                selectedPreview
+            );
+
+        if(
+            !importResult ||
+            importResult.success !== true
+        ){
+
+            throw new Error(
+                importResult && importResult.message
+                    ? importResult.message
+                    : "取り込み処理が正常に完了しませんでした。"
+            );
+
+        }
+
+        /* =====================
+           成功
+        ===================== */
+
+        console.log(
+            "✅ 取り込み完了:",
+            importResult
+        );
+
+        showImportSuccess(importResult);
+
+        /* =====================
+           完了後は再実行を防止
+           別項目はZIP再選択で対応
+        ===================== */
+
+        const panel = document.getElementById(
+            "restoreBackupSelection"
+        );
+
+        if(panel){
+
+            panel.querySelectorAll(
+                'input[type="checkbox"]'
+            ).forEach(input => {
+
+                input.disabled = true;
+
+            });
+
+        }
 
         if(restoreButton){
             restoreButton.disabled = true;
         }
 
-        try{
+    }catch(error){
 
-            /* =====================
-               選択項目だけに絞る
-            ===================== */
+        console.error(
+            "バックアップ取り込みエラー:",
+            error
+        );
 
-            showMessage(
-                "選択した項目だけを取り込み対象にしています…"
-            );
+        showMessage(
+            "取り込み処理でエラーが発生しました。\n" +
+            error.message +
+            "\n\n安全確認が必要なため、同じZIPでの再実行は一旦行わず、現在のPCデータを確認してください。",
+            true
+        );
 
-            const selectedBackupData =
-                createSelectedBackupData(selectedIds);
+    }finally{
 
-            console.log(
-                "📦 選択された取り込み項目:",
-                selectedIds
-            );
+        isRestoring = false;
 
-            console.log(
-                "📦 選択後の取り込みデータ:",
-                selectedBackupData
-            );
-
-
-            /* =====================
-               選択後のデータで再比較
-            ===================== */
-
-            showMessage(
-                "選択した項目を現在のPCデータと再比較しています…"
-            );
-
-            const selectedPreview =
-                await BackupImport.createImportPreview(
-                    selectedBackupData
-                );
-
-            window.lastBackupImportPreview =
-                selectedPreview;
-
-            window.lastBackupImportSelectionPreview =
-                selectedPreview;
-
-            console.log(
-                "🔐 選択項目だけの取り込み予定:",
-                selectedPreview
-            );
-
-
-            /* =====================
-               実行直前の確認
-            ===================== */
-
-            if(
-                !selectedPreview ||
-                selectedPreview.mode !== "READ_ONLY"
-            ){
-
-                throw new Error(
-                    "選択項目の比較結果が正しくありません。"
-                );
-
-            }
-
-            if(
-                selectedPreview.localStorage &&
-                selectedPreview.localStorage.add &&
-                selectedPreview.localStorage.add.length > 0
-            ){
-
-                throw new Error(
-                    "個別保存データが取り込み対象に含まれています。安全のため中止しました。"
-                );
-
-            }
-
-
-            /* =====================
-               保護バックアップと取り込み
-            ===================== */
-
-            showMessage(
-                "PC全体の保護バックアップを作成しています…\n" +
-                "保存先を選択してください。"
-            );
-
-            const importResult =
-                await BackupImportExecute.executeImport(
-                    selectedPreview
-                );
-
-            if(
-                !importResult ||
-                importResult.success !== true
-            ){
-
-                throw new Error(
-                    importResult && importResult.message
-                        ? importResult.message
-                        : "取り込み処理が正常に完了しませんでした。"
-                );
-
-            }
-
-
-            /* =====================
-               成功
-            ===================== */
-
-            console.log(
-                "✅ 取り込み完了:",
-                importResult
-            );
-
-            showImportSuccess(importResult);
-
-
-            /* =====================
-               完了後は再実行を防止
-               別項目はZIP再選択で対応
-            ===================== */
+        if(restoreButton){
 
             const panel = document.getElementById(
                 "restoreBackupSelection"
             );
 
-            if(panel){
-
-                panel.querySelectorAll(
-                    'input[type="checkbox"]'
-                ).forEach(input => {
-
-                    input.disabled = true;
-
-                });
-
-            }
-
-            if(restoreButton){
-                restoreButton.disabled = true;
-            }
-
-        }catch(error){
-
-            console.error(
-                "バックアップ取り込みエラー:",
-                error
-            );
-
-            showMessage(
-                "取り込み処理でエラーが発生しました。\n" +
-                error.message +
-                "\n\n安全確認が必要なため、同じZIPでの再実行は一旦行わず、現在のPCデータを確認してください。",
-                true
-            );
-
-        }finally{
-
-            isRestoring = false;
-
-            if(restoreButton){
-
-                const panel = document.getElementById(
-                    "restoreBackupSelection"
+            const hasDisabledCheckbox =
+                panel &&
+                panel.querySelector(
+                    'input[type="checkbox"]:disabled'
                 );
 
-                const hasDisabledCheckbox =
-                    panel &&
-                    panel.querySelector(
-                        'input[type="checkbox"]:disabled'
-                    );
-
-                if(!hasDisabledCheckbox){
-                    updateRestoreSelectionState();
-                }else{
-                    restoreButton.disabled = true;
-                }
-
+            if(!hasDisabledCheckbox){
+                updateRestoreSelectionState();
+            }else{
+                restoreButton.disabled = true;
             }
 
         }
 
-    };
+    }
+
+};
 
 
     /* =====================================================

@@ -46,6 +46,7 @@ function isSame(a, b){
    ID付き配列の比較
 ===================================================== */
 
+
 function compareIdArray(backupItems, currentItems){
 
     const result = {
@@ -55,6 +56,8 @@ function compareIdArray(backupItems, currentItems){
         invalid: []
     };
 
+    /* バックアップ側の配列確認 */
+
     if(!Array.isArray(backupItems)){
         result.invalid.push({
             reason: "バックアップ側が配列ではありません"
@@ -62,74 +65,121 @@ function compareIdArray(backupItems, currentItems){
         return result;
     }
 
-    if(!Array.isArray(currentItems)){
+    /* PC側の配列確認 */
+
+    if(currentItems === undefined || currentItems === null){
         currentItems = [];
     }
 
+    if(!Array.isArray(currentItems)){
+        result.invalid.push({
+            reason: "PC側のデータが配列ではありません"
+        });
+        return result;
+    }
+
+    /* PC側のIDを確認 */
+
     const currentMap = new Map();
 
-    currentItems.forEach(item => {
+    for(const item of currentItems){
 
-        if(!item || item.id == null) return;
+        if(
+            !item ||
+            typeof item !== "object" ||
+            Array.isArray(item) ||
+            item.id === undefined ||
+            item.id === null ||
+            String(item.id).trim() === ""
+        ){
+            result.invalid.push({
+                reason: "PC側にIDのない、または不正なデータがあります",
+                item: item
+            });
+            continue;
+        }
 
         const id = String(item.id);
 
-        if(!currentMap.has(id)){
-            currentMap.set(id, item);
+        if(currentMap.has(id)){
+            result.invalid.push({
+                reason: "PC側に重複したIDがあります",
+                id: id,
+                item: item
+            });
+            continue;
         }
 
-    });
+        currentMap.set(id, item);
+
+    }
+
+    /*
+       PC側に不正データがある場合は中止できるよう、
+       バックアップとの比較を進めない
+    */
+
+    if(result.invalid.length > 0){
+        return result;
+    }
+
+    /* バックアップ側のIDを確認・比較 */
 
     const backupIds = new Set();
 
-    backupItems.forEach(item => {
+    for(const item of backupItems){
 
-        if(!item || item.id == null){
-
-            result.invalid.push(item);
-            return;
-
+        if(
+            !item ||
+            typeof item !== "object" ||
+            Array.isArray(item) ||
+            item.id === undefined ||
+            item.id === null ||
+            String(item.id).trim() === ""
+        ){
+            result.invalid.push({
+                reason: "バックアップ側にIDのない、または不正なデータがあります",
+                item: item
+            });
+            continue;
         }
 
         const id = String(item.id);
 
         if(backupIds.has(id)){
-
-            result.invalid.push(item);
-            return;
-
+            result.invalid.push({
+                reason: "バックアップ側に重複したIDがあります",
+                id: id,
+                item: item
+            });
+            continue;
         }
 
         backupIds.add(id);
 
         if(!currentMap.has(id)){
-
             result.add.push(item);
-            return;
-
+            continue;
         }
 
         const current = currentMap.get(id);
 
         if(isSame(item, current)){
-
             result.same.push(item);
-
         }else{
-
             result.conflict.push({
                 id: id,
                 backup: item,
                 current: current
             });
-
         }
 
-    });
+    }
 
     return result;
 
 }
+
 
 
 /* =====================================================
@@ -381,7 +431,15 @@ function compareOshiRecords(backupRecords, currentRecords){
 
 
 /* =====================================================
-   家計・推し活費の比較
+   💰 家計・推し活費の完全比較
+   -----------------------------------------------------
+   ・収入 / 支出 / 推し活費
+   ・家計カテゴリー / 推し活カテゴリー
+   ・月別設定 / 繰越 / 調整額
+   ・推し表示スロット
+   ・未知の保存項目も比較
+   ・既存データは変更しない
+   ・競合データは上書きしない
 ===================================================== */
 
 function compareMoneyData(backupMoney, currentMoney){
@@ -395,14 +453,11 @@ function compareMoneyData(backupMoney, currentMoney){
     };
 
     if(!isObject(backupMoney)){
-
         result.invalid.push({
             section: "money",
-            reason: "バックアップ側のお金データがオブジェクトではありません"
+            reason: "バックアップ側のお金データが不正です"
         });
-
         return result;
-
     }
 
     if(currentMoney === undefined){
@@ -410,18 +465,12 @@ function compareMoneyData(backupMoney, currentMoney){
     }
 
     if(!isObject(currentMoney)){
-
         result.invalid.push({
             section: "money",
-            reason: "PC側のお金データがオブジェクトではありません"
+            reason: "PC側のお金データが不正です"
         });
-
         return result;
-
     }
-
-
-    /* 配列項目の比較 */
 
     const arrayKeys = [
         "records",
@@ -429,243 +478,331 @@ function compareMoneyData(backupMoney, currentMoney){
         "oshiCategories"
     ];
 
-    arrayKeys.forEach(key => {
-
-        if(!hasOwn(backupMoney, key)) return;
-
-        if(
-            hasOwn(currentMoney, key) &&
-            !Array.isArray(currentMoney[key])
-        ){
-
-            result.sections[key] = {
-                add: [],
-                same: [],
-                conflict: [],
-                invalid: [{
-                    reason: "PC側の保存形式が配列ではありません",
-                    section: key
-                }]
-            };
-
-            return;
-
-        }
-
-        result.sections[key] = compareIdArray(
-            backupMoney[key],
-            currentMoney[key] || []
-        );
-
-    });
-
-
-    /* 月キー単位の比較 */
-
     const objectKeys = [
         "monthlySettings",
         "carryovers",
         "adjustments"
     ];
 
-    objectKeys.forEach(key => {
+    const scalarKeys = [
+        "categorySetupVersion"
+    ];
 
-        if(!hasOwn(backupMoney, key)) return;
-
-        if(
-            hasOwn(currentMoney, key) &&
-            !isObject(currentMoney[key])
-        ){
-
-            result.sections[key] = {
-                add: [],
-                same: [],
-                conflict: [],
-                invalid: [{
-                    reason: "PC側の保存形式がオブジェクトではありません",
-                    section: key
-                }]
-            };
-
-            return;
-
-        }
-
-        result.sections[key] = compareObjectKeys(
-            backupMoney[key],
-            currentMoney[key] || {}
-        );
-
-    });
-
-
-    /* 各比較結果を全体集計へ反映 */
-
-    Object.entries(result.sections).forEach(
-        ([section, comparison]) => {
-
-            comparison.add.forEach(item => {
-
-                result.add.push({
-                    section: section,
-                    item: item
-                });
-
-            });
-
-            comparison.same.forEach(item => {
-
-                result.same.push({
-                    section: section,
-                    item: item
-                });
-
-            });
-
-            comparison.conflict.forEach(item => {
-
-                result.conflict.push({
-                    section: section,
-                    item: item
-                });
-
-            });
-
-            comparison.invalid.forEach(item => {
-
-                result.invalid.push({
-                    section: section,
-                    item: item
-                });
-
-            });
-
-        }
-    );
-
-
-    /* categorySetupVersion */
-
-    if(hasOwn(backupMoney, "categorySetupVersion")){
-
-        const backupValue =
-            backupMoney.categorySetupVersion;
-
-        if(!hasOwn(currentMoney, "categorySetupVersion")){
-
-            result.add.push({
-                section: "categorySetupVersion",
-                key: "categorySetupVersion",
-                value: backupValue
-            });
-
-        }else if(
-            isSame(
-                backupValue,
-                currentMoney.categorySetupVersion
-            )
-        ){
-
-            result.same.push({
-                section: "categorySetupVersion",
-                value: backupValue
-            });
-
-        }else{
-
-            result.conflict.push({
-                section: "categorySetupVersion",
-                backup: backupValue,
-                current: currentMoney.categorySetupVersion
-            });
-
-        }
-
-    }
-
-
-    /* 推し表示スロット */
-
-    if(hasOwn(backupMoney, "oshiDisplaySlots")){
-
-        const backupValue =
-            backupMoney.oshiDisplaySlots;
-
-        if(!Array.isArray(backupValue)){
-
-            result.invalid.push({
-                section: "oshiDisplaySlots",
-                reason: "バックアップ側の保存形式が配列ではありません"
-            });
-
-        }else if(!hasOwn(currentMoney, "oshiDisplaySlots")){
-
-            result.add.push({
-                section: "oshiDisplaySlots",
-                key: "oshiDisplaySlots",
-                value: backupValue
-            });
-
-        }else if(
-            !Array.isArray(currentMoney.oshiDisplaySlots)
-        ){
-
-            result.invalid.push({
-                section: "oshiDisplaySlots",
-                reason: "PC側の保存形式が配列ではありません"
-            });
-
-        }else if(
-            isSame(
-                backupValue,
-                currentMoney.oshiDisplaySlots
-            )
-        ){
-
-            result.same.push({
-                section: "oshiDisplaySlots",
-                value: backupValue
-            });
-
-        }else{
-
-            result.conflict.push({
-                section: "oshiDisplaySlots",
-                backup: backupValue,
-                current: currentMoney.oshiDisplaySlots
-            });
-
-        }
-
-    }
-
-
-    /* 未対応のmoney項目は保留 */
+    const wholeArrayKeys = [
+        "oshiDisplaySlots"
+    ];
 
     const knownKeys = [
         ...arrayKeys,
         ...objectKeys,
-        "categorySetupVersion",
-        "oshiDisplaySlots"
+        ...scalarKeys,
+        ...wholeArrayKeys
     ];
+
+    function createResult(){
+        return {
+            add: [],
+            same: [],
+            conflict: [],
+            invalid: []
+        };
+    }
+
+    function addSection(section, comparison){
+
+        result.sections[section] = comparison;
+
+        comparison.add.forEach(item => {
+            result.add.push({
+                section,
+                item
+            });
+        });
+
+        comparison.same.forEach(item => {
+            result.same.push({
+                section,
+                item
+            });
+        });
+
+        comparison.conflict.forEach(item => {
+            result.conflict.push({
+                section,
+                item
+            });
+        });
+
+        comparison.invalid.forEach(item => {
+            result.invalid.push({
+                section,
+                item
+            });
+        });
+    }
+
+    /* ---------------------------------
+       ID単位で比較する配列
+    --------------------------------- */
+
+    arrayKeys.forEach(key => {
+
+        if(!hasOwn(backupMoney, key)) return;
+
+        const comparison = createResult();
+
+        if(!Array.isArray(backupMoney[key])){
+
+            comparison.invalid.push({
+                reason: "バックアップ側が配列ではありません"
+            });
+
+        }else if(
+            hasOwn(currentMoney, key) &&
+            !Array.isArray(currentMoney[key])
+        ){
+
+            comparison.invalid.push({
+                reason: "PC側が配列ではありません"
+            });
+
+        }else{
+
+            Object.assign(
+                comparison,
+                compareIdArray(
+                    backupMoney[key],
+                    currentMoney[key] || []
+                )
+            );
+
+        }
+
+        addSection(key, comparison);
+    });
+
+    /* ---------------------------------
+       キー単位で比較するオブジェクト
+    --------------------------------- */
+
+    objectKeys.forEach(key => {
+
+        if(!hasOwn(backupMoney, key)) return;
+
+        const comparison = createResult();
+
+        if(!isObject(backupMoney[key])){
+
+            comparison.invalid.push({
+                reason: "バックアップ側がオブジェクトではありません"
+            });
+
+        }else if(
+            hasOwn(currentMoney, key) &&
+            !isObject(currentMoney[key])
+        ){
+
+            comparison.invalid.push({
+                reason: "PC側がオブジェクトではありません"
+            });
+
+        }else{
+
+            Object.assign(
+                comparison,
+                compareObjectKeys(
+                    backupMoney[key],
+                    currentMoney[key] || {}
+                )
+            );
+
+        }
+
+        addSection(key, comparison);
+    });
+
+    /* ---------------------------------
+       単独の設定値
+    --------------------------------- */
+
+    scalarKeys.forEach(key => {
+
+        if(!hasOwn(backupMoney, key)) return;
+
+        const comparison = createResult();
+        const value = backupMoney[key];
+
+        if(!hasOwn(currentMoney, key)){
+
+            comparison.add.push({
+                key,
+                value
+            });
+
+        }else if(isSame(value, currentMoney[key])){
+
+            comparison.same.push({
+                key,
+                value
+            });
+
+        }else{
+
+            comparison.conflict.push({
+                key,
+                backup: value,
+                current: currentMoney[key]
+            });
+
+        }
+
+        addSection(key, comparison);
+    });
+
+    /* ---------------------------------
+       配列全体で比較する設定
+    --------------------------------- */
+
+    wholeArrayKeys.forEach(key => {
+
+        if(!hasOwn(backupMoney, key)) return;
+
+        const comparison = createResult();
+        const value = backupMoney[key];
+
+        if(!Array.isArray(value)){
+
+            comparison.invalid.push({
+                reason: "バックアップ側が配列ではありません"
+            });
+
+        }else if(!hasOwn(currentMoney, key)){
+
+            comparison.add.push({
+                key,
+                value
+            });
+
+        }else if(!Array.isArray(currentMoney[key])){
+
+            comparison.invalid.push({
+                reason: "PC側が配列ではありません"
+            });
+
+        }else if(isSame(value, currentMoney[key])){
+
+            comparison.same.push({
+                key,
+                value
+            });
+
+        }else{
+
+            comparison.conflict.push({
+                key,
+                backup: value,
+                current: currentMoney[key],
+                reason: "既存データ保護のため保留"
+            });
+
+        }
+
+        addSection(key, comparison);
+    });
+
+    /* ---------------------------------
+       未知の項目も型に応じて比較
+    --------------------------------- */
 
     Object.entries(backupMoney).forEach(([key, value]) => {
 
         if(knownKeys.includes(key)) return;
 
-        result.conflict.push({
-            section: key,
-            backup: value,
-            current: hasOwn(currentMoney, key)
-                ? currentMoney[key]
-                : undefined,
-            reason: "比較方法が未対応のため保留"
-        });
+        let comparison;
 
+        if(Array.isArray(value)){
+
+            comparison = createResult();
+
+            if(
+                hasOwn(currentMoney, key) &&
+                !Array.isArray(currentMoney[key])
+            ){
+
+                comparison.invalid.push({
+                    reason: "PC側の保存形式が配列ではありません"
+                });
+
+            }else{
+
+                Object.assign(
+                    comparison,
+                    compareIdArray(
+                        value,
+                        currentMoney[key] || []
+                    )
+                );
+
+            }
+
+        }else if(isObject(value)){
+
+            comparison = createResult();
+
+            if(
+                hasOwn(currentMoney, key) &&
+                !isObject(currentMoney[key])
+            ){
+
+                comparison.invalid.push({
+                    reason: "PC側の保存形式がオブジェクトではありません"
+                });
+
+            }else{
+
+                Object.assign(
+                    comparison,
+                    compareObjectKeys(
+                        value,
+                        currentMoney[key] || {}
+                    )
+                );
+
+            }
+
+        }else{
+
+            comparison = createResult();
+
+            if(!hasOwn(currentMoney, key)){
+
+                comparison.add.push({
+                    key,
+                    value
+                });
+
+            }else if(isSame(value, currentMoney[key])){
+
+                comparison.same.push({
+                    key,
+                    value
+                });
+
+            }else{
+
+                comparison.conflict.push({
+                    key,
+                    backup: value,
+                    current: currentMoney[key]
+                });
+
+            }
+        }
+
+        addSection(key, comparison);
     });
 
     return result;
-
 }
 
 
@@ -1031,7 +1168,7 @@ function compareFamilySchedule(backupFamily, currentFamily){
    既存データを変更しない読み取り専用
 ===================================================== */
 
-function compareMainData(backupData){
+function compareMainDataBase(backupData){
 
     const currentRaw =
         localStorage.getItem("oshi_app_data");
@@ -1048,37 +1185,28 @@ function compareMainData(backupData){
             held: [],
             invalid: []
         };
-
     }
 
     let currentData;
 
     try {
-
         currentData = JSON.parse(currentRaw);
-
     } catch(error) {
-
         throw new Error(
             "現在のPCメインデータを解析できません。"
         );
-
     }
 
     if(!isObject(currentData)){
-
         throw new Error(
             "現在のPCメインデータの形式が正しくありません。"
         );
-
     }
 
     if(!isObject(backupData.mainData)){
-
         throw new Error(
             "スマホ側メインデータの形式が正しくありません。"
         );
-
     }
 
     const backupMain = backupData.mainData;
@@ -1094,53 +1222,113 @@ function compareMainData(backupData){
         invalid: []
     };
 
+    /* 共通の比較結果 */
+    function createComparison(){
+        return {
+            add: [],
+            same: [],
+            conflict: [],
+            invalid: [],
+            sections: {}
+        };
+    }
 
-    /* 推し一覧 */
+    /* キー単位比較 */
+    function compareMap(backup, current, label){
+
+        const comparison = createComparison();
+
+        if(!isObject(backup)){
+            comparison.invalid.push({
+                reason: label + "のバックアップ形式が不正です"
+            });
+            return comparison;
+        }
+
+        if(current !== undefined && !isObject(current)){
+            comparison.invalid.push({
+                reason: label + "のPC側保存形式が不正です"
+            });
+            return comparison;
+        }
+
+        current = current || {};
+
+        Object.entries(backup).forEach(([key, value]) => {
+
+            if(!hasOwn(current, key)){
+                comparison.add.push({
+                    key,
+                    value
+                });
+            }else if(isSame(value, current[key])){
+                comparison.same.push({
+                    key,
+                    value
+                });
+            }else{
+                comparison.conflict.push({
+                    key,
+                    backup: value,
+                    current: current[key]
+                });
+            }
+        });
+
+        return comparison;
+    }
+
+    /* --------------------------------
+       推し一覧
+    -------------------------------- */
 
     if(hasOwn(backupMain, "oshiList")){
-
         result.oshiList = compareIdArray(
             backupMain.oshiList,
             currentData.oshiList
         );
-
     }
 
-
-    /* 推し詳細 */
+    /* --------------------------------
+       推し詳細
+    -------------------------------- */
 
     if(hasOwn(backupMain, "oshiDetails")){
-
         result.oshiDetails = compareObjectKeys(
             backupMain.oshiDetails,
             currentData.oshiDetails
         );
-
     }
 
-
-    /* 推し記録 */
+    /* --------------------------------
+       推し記録
+    -------------------------------- */
 
     if(hasOwn(backupMain, "oshiRecords")){
-
         result.oshiRecords = compareOshiRecords(
             backupMain.oshiRecords,
             currentData.oshiRecords
         );
-
     }
 
-
-    const arrayKeys = [
-        "events",
-        "categories",
-        "plannerNotes",
-        "plannerStickerPlacements",
-        "anniversaryDays"
-    ];
+    /* --------------------------------
+       ID付き配列
+    -------------------------------- */
 
 
-    /* ID付き配列 */
+    
+const arrayKeys = [
+    "events",
+    "categories",
+    "plannerNotes",
+    "plannerStickerPlacements",
+    "anniversaryDays",
+
+    /* 予定共有履歴 */
+    "eventShareHistory",
+    "eventShareImportHistory"
+];
+
 
     arrayKeys.forEach(key => {
 
@@ -1150,176 +1338,418 @@ function compareMainData(backupData){
             backupMain[key],
             currentData[key]
         );
-
     });
 
-
-    /* 日付キーの思い出 */
+    /* --------------------------------
+       日付キーの思い出
+    -------------------------------- */
 
     if(hasOwn(backupMain, "dayMemories")){
-
-        result.items.dayMemories = compareObjectKeys(
+        result.items.dayMemories = compareMap(
             backupMain.dayMemories,
-            currentData.dayMemories
+            currentData.dayMemories,
+            "思い出"
         );
-
     }
 
-
-    /* 設定 */
+    /* --------------------------------
+       設定
+    -------------------------------- */
 
     if(hasOwn(backupMain, "settings")){
-
-        result.items.settings = compareObjectKeys(
+        result.items.settings = compareMap(
             backupMain.settings,
-            currentData.settings
+            currentData.settings,
+            "設定"
         );
-
     }
 
-
-    /* お気に入り */
+    /* --------------------------------
+       お気に入り
+    -------------------------------- */
 
     if(hasOwn(backupMain, "favorites")){
+        result.items.favorites = compareMap(
+            backupMain.favorites,
+            currentData.favorites,
+            "お気に入り"
+        );
+    }
 
-        const backup = backupMain.favorites;
-        const current = currentData.favorites || {};
+    /* =================================
+       スポーツカレンダー
+       ================================= */
+
+    if(hasOwn(backupMain, "sportsCalendar")){
+
+        const backup = backupMain.sportsCalendar;
+        const current = currentData.sportsCalendar;
+
+        const comparison = createComparison();
 
         if(!isObject(backup)){
 
-            result.items.favorites = {
-                add: [],
-                same: [],
-                conflict: [],
-                invalid: [{
-                    reason: "お気に入りの形式が不正です"
-                }]
-            };
+            comparison.invalid.push({
+                reason: "スポーツカレンダーのバックアップ形式が不正です"
+            });
+
+        }else if(
+            current !== undefined &&
+            !isObject(current)
+        ){
+
+            comparison.invalid.push({
+                reason: "PC側スポーツカレンダーの形式が不正です"
+            });
 
         }else{
 
-            const favoriteResult = {
-                add: [],
-                same: [],
-                conflict: [],
-                invalid: []
-            };
+            const currentSports = current || {};
 
             Object.entries(backup).forEach(([key, value]) => {
 
-                if(!hasOwn(current, key)){
+                /* 試合データ */
+                if(key === "games"){
 
-                    favoriteResult.add.push({
-                        key,
-                        value
-                    });
+                    const gameComparison = createComparison();
 
-                }else if(isSame(value, current[key])){
+                    if(!isObject(value)){
 
-                    favoriteResult.same.push({
-                        key,
-                        value
-                    });
+                        gameComparison.invalid.push({
+                            reason: "試合データの形式が不正です"
+                        });
 
-                }else{
+                    }else if(
+                        hasOwn(currentSports, "games") &&
+                        !isObject(currentSports.games)
+                    ){
 
-                    favoriteResult.conflict.push({
-                        key,
-                        backup: value,
-                        current: current[key]
-                    });
+                        gameComparison.invalid.push({
+                            reason: "PC側試合データの形式が不正です"
+                        });
 
+                    }else{
+
+                        const currentGames =
+                            currentSports.games || {};
+
+                        const backupFavorites =
+                            backup.favoriteSports;
+
+                        const currentFavorites =
+                            currentSports.favoriteSports;
+
+                        /*
+                         * gamesの配列番号が別のスポーツを
+                         * 指す危険があるため、お気に入りの
+                         * 並びが違う場合は試合を保留する
+                         */
+                        const favoritesMatch = isSame(
+                            backupFavorites,
+                            currentFavorites
+                        );
+
+                        if(
+                            !favoritesMatch &&
+                            hasOwn(currentSports, "favoriteSports")
+                        ){
+
+                            gameComparison.conflict.push({
+                                key: "games",
+                                backup: value,
+                                current: currentGames,
+                                reason:
+                                    "お気に入りスポーツの並びが異なるため、試合の対応関係を安全に確認できません"
+                            });
+
+                        }else{
+
+                            Object.entries(value).forEach(
+                                ([sportIndex, dateRecords]) => {
+
+                                    const currentDates =
+                                        currentGames[sportIndex];
+
+                                    const dateComparison = compareMap(
+                                        dateRecords,
+                                        currentDates,
+                                        "スポーツ試合 " + sportIndex
+                                    );
+
+                                    gameComparison.sections[
+                                        sportIndex
+                                    ] = dateComparison;
+
+                                    dateComparison.add.forEach(item => {
+                                        gameComparison.add.push({
+                                            path: [
+                                                "games",
+                                                sportIndex,
+                                                item.key
+                                            ],
+                                            value: item.value
+                                        });
+                                    });
+
+                                    dateComparison.same.forEach(item => {
+                                        gameComparison.same.push({
+                                            path: [
+                                                "games",
+                                                sportIndex,
+                                                item.key
+                                            ],
+                                            value: item.value
+                                        });
+                                    });
+
+                                    dateComparison.conflict.forEach(item => {
+                                        gameComparison.conflict.push({
+                                            path: [
+                                                "games",
+                                                sportIndex,
+                                                item.key
+                                            ],
+                                            backup: item.backup,
+                                            current: item.current
+                                        });
+                                    });
+
+                                    dateComparison.invalid.forEach(item => {
+                                        gameComparison.invalid.push(item);
+                                    });
+                                }
+                            );
+                        }
+                    }
+
+                    comparison.sections.games = gameComparison;
+
+                    comparison.add.push(
+                        ...gameComparison.add
+                    );
+                    comparison.same.push(
+                        ...gameComparison.same
+                    );
+                    comparison.conflict.push(
+                        ...gameComparison.conflict
+                    );
+                    comparison.invalid.push(
+                        ...gameComparison.invalid
+                    );
+
+                    return;
                 }
 
+                /* お気に入りスポーツ */
+                if(key === "favoriteSports"){
+
+                    const favoriteComparison = createComparison();
+
+                    if(!Array.isArray(value)){
+
+                        favoriteComparison.invalid.push({
+                            reason: "お気に入りスポーツの形式が配列ではありません"
+                        });
+
+                    }else if(
+                        hasOwn(currentSports, key) &&
+                        !Array.isArray(currentSports[key])
+                    ){
+
+                        favoriteComparison.invalid.push({
+                            reason: "PC側のお気に入りスポーツの形式が不正です"
+                        });
+
+                    }else if(!hasOwn(currentSports, key)){
+
+                        favoriteComparison.add.push({
+                            key,
+                            value
+                        });
+
+                    }else if(isSame(value, currentSports[key])){
+
+                        favoriteComparison.same.push({
+                            key,
+                            value
+                        });
+
+                    }else{
+
+                        favoriteComparison.conflict.push({
+                            key,
+                            backup: value,
+                            current: currentSports[key],
+                            reason: "既存のお気に入りスポーツを保護するため保留"
+                        });
+
+                    }
+
+                    comparison.sections[key] = favoriteComparison;
+
+                    comparison.add.push(
+                        ...favoriteComparison.add
+                    );
+                    comparison.same.push(
+                        ...favoriteComparison.same
+                    );
+                    comparison.conflict.push(
+                        ...favoriteComparison.conflict
+                    );
+                    comparison.invalid.push(
+                        ...favoriteComparison.invalid
+                    );
+
+                    return;
+                }
+
+                /* その他のスポーツ保存項目 */
+                const otherComparison = compareMap(
+                    { [key]: value },
+                    currentSports,
+                    "スポーツカレンダー"
+                );
+
+                comparison.sections[key] = otherComparison;
+
+                comparison.add.push(...otherComparison.add);
+                comparison.same.push(...otherComparison.same);
+                comparison.conflict.push(...otherComparison.conflict);
+                comparison.invalid.push(...otherComparison.invalid);
             });
-
-            result.items.favorites = favoriteResult;
-
         }
 
+        result.items.sportsCalendar = comparison;
     }
 
+    /* =================================
+       健康カレンダー
+       ================================= */
 
-    /* スポーツ・健康カレンダー */
+    if(hasOwn(backupMain, "healthCalendar")){
 
-    ["sportsCalendar", "healthCalendar"].forEach(key => {
+        const backup = backupMain.healthCalendar;
+        const current = currentData.healthCalendar;
 
-        if(!hasOwn(backupMain, key)) return;
-
-        const backup = backupMain[key];
-        const current = currentData[key];
+        const comparison = createComparison();
 
         if(!isObject(backup)){
 
-            result.items[key] = {
-                add: [],
-                same: [],
-                conflict: [],
-                invalid: [{
-                    reason: "データ形式が不正です"
-                }]
-            };
+            comparison.invalid.push({
+                reason: "健康カレンダーのバックアップ形式が不正です"
+            });
 
-            return;
+        }else if(
+            current !== undefined &&
+            !isObject(current)
+        ){
 
+            comparison.invalid.push({
+                reason: "PC側健康カレンダーの形式が不正です"
+            });
+
+        }else{
+
+            const currentHealth = current || {};
+
+            Object.entries(backup).forEach(([key, value]) => {
+
+                if(key === "records"){
+
+                    const recordsComparison = compareMap(
+                        value,
+                        currentHealth.records,
+                        "健康記録"
+                    );
+
+                    comparison.sections.records =
+                        recordsComparison;
+
+                    comparison.add.push(
+                        ...recordsComparison.add.map(item => ({
+                            path: ["records", item.key],
+                            value: item.value
+                        }))
+                    );
+
+                    comparison.same.push(
+                        ...recordsComparison.same.map(item => ({
+                            path: ["records", item.key],
+                            value: item.value
+                        }))
+                    );
+
+                    comparison.conflict.push(
+                        ...recordsComparison.conflict.map(item => ({
+                            path: ["records", item.key],
+                            backup: item.backup,
+                            current: item.current
+                        }))
+                    );
+
+                    comparison.invalid.push(
+                        ...recordsComparison.invalid
+                    );
+
+                }else{
+
+                    const otherComparison = compareMap(
+                        { [key]: value },
+                        currentHealth,
+                        "健康カレンダー"
+                    );
+
+                    comparison.sections[key] =
+                        otherComparison;
+
+                    comparison.add.push(
+                        ...otherComparison.add
+                    );
+
+                    comparison.same.push(
+                        ...otherComparison.same
+                    );
+
+                    comparison.conflict.push(
+                        ...otherComparison.conflict
+                    );
+
+                    comparison.invalid.push(
+                        ...otherComparison.invalid
+                    );
+                }
+            });
         }
 
-        if(!isObject(current)){
+        result.items.healthCalendar = comparison;
+    }
 
-            result.items[key] = {
-                add: [],
-                same: [],
-                conflict: [{
-                    key: key,
-                    backup: backup,
-                    current: current
-                }],
-                invalid: []
-            };
-
-            return;
-
-        }
-
-        result.items[key] = {
-            add: [],
-            same: isSame(backup, current) ? [backup] : [],
-            conflict: isSame(backup, current) ? [] : [{
-                key: key,
-                backup: backup,
-                current: current
-            }],
-            invalid: []
-        };
-
-    });
-
-
-    /* 家計・推し活費 */
+    /* --------------------------------
+       家計・推し活費
+    -------------------------------- */
 
     if(hasOwn(backupMain, "money")){
-
         result.items.money = compareMoneyData(
             backupMain.money,
             currentData.money
         );
-
     }
 
-
-    /* 家族予定 */
+    /* --------------------------------
+       家族予定
+    -------------------------------- */
 
     if(hasOwn(backupMain, "familySchedule")){
-
         result.familySchedule = compareFamilySchedule(
             backupMain.familySchedule,
             currentData.familySchedule
         );
-
     }
 
-
-    /* 未対応項目は保留 */
+    /* --------------------------------
+       未知のメインDB項目
+       存在を見落とさず保留
+    -------------------------------- */
 
     const knownKeys = [
         "oshiList",
@@ -1342,8 +1772,372 @@ function compareMainData(backupData){
         result.held.push({
             key,
             value,
-            reason: "比較方法が未対応のため保留"
+            reason: "比較方法と安全な追加方法の確認が必要なため保留"
         });
+    });
+
+    return result;
+}
+
+
+
+
+/* =================================
+   追加3項目の安全な比較
+================================= */
+
+function compareMainData(backupData){
+
+    const result = compareMainDataBase(backupData);
+
+    const keys = [
+        "memorialDays",
+        "favoriteEvents",
+        "favoritePhotos"
+    ];
+
+    function createComparison(){
+
+        return {
+            add: [],
+            same: [],
+            conflict: [],
+            invalid: [],
+            sections: {}
+        };
+
+    }
+
+
+function compareAdditive(backup, current, path, comparison){
+
+    /* -----------------------------------------------
+       配列
+    ----------------------------------------------- */
+
+    if(Array.isArray(backup)){
+
+        if(
+            current !== undefined &&
+            !Array.isArray(current)
+        ){
+
+            comparison.invalid.push({
+                path,
+                reason: "PC側の保存形式が配列ではありません"
+            });
+
+            return;
+        }
+
+        /*
+         * 配列そのものがPC側に存在しない場合は、
+         * 配列全体をsetで追加する。
+         *
+         * これにより、復元先に配列がない場合も
+         * applyAdditiveComparisonで正常に追加できる。
+         */
+
+        if(current === undefined){
+
+            comparison.add.push({
+                path,
+                operation: "set",
+                value: backup
+            });
+
+            return;
+        }
+
+        const currentArray = current;
+
+        const backupHasIds =
+            backup.length > 0 &&
+            backup.every(item =>
+                item &&
+                typeof item === "object" &&
+                !Array.isArray(item) &&
+                typeof item.id === "string" &&
+                item.id.length > 0
+            );
+
+        const currentHasIds =
+            currentArray.length === 0 ||
+            currentArray.every(item =>
+                item &&
+                typeof item === "object" &&
+                !Array.isArray(item) &&
+                typeof item.id === "string" &&
+                item.id.length > 0
+            );
+
+        /* -------------------------------------------
+           ID付き配列
+        ------------------------------------------- */
+
+        if(backupHasIds && currentHasIds){
+
+            const backupIds = new Set();
+            const currentById = new Map();
+
+            currentArray.forEach(item => {
+
+                if(currentById.has(item.id)){
+
+                    comparison.invalid.push({
+                        path,
+                        id: item.id,
+                        reason: "PC側に重複IDがあります"
+                    });
+
+                }else{
+
+                    currentById.set(item.id, item);
+
+                }
+
+            });
+
+            backup.forEach(item => {
+
+                if(backupIds.has(item.id)){
+
+                    comparison.invalid.push({
+                        path,
+                        id: item.id,
+                        reason: "バックアップ内に重複IDがあります"
+                    });
+
+                    return;
+                }
+
+                backupIds.add(item.id);
+
+                if(!currentById.has(item.id)){
+
+                    comparison.add.push({
+                        path,
+                        operation: "append",
+                        value: item
+                    });
+
+                }else if(
+                    isSame(
+                        item,
+                        currentById.get(item.id)
+                    )
+                ){
+
+                    comparison.same.push({
+                        path,
+                        id: item.id,
+                        value: item
+                    });
+
+                }else{
+
+                    comparison.conflict.push({
+                        path,
+                        id: item.id,
+                        backup: item,
+                        current: currentById.get(item.id)
+                    });
+
+                }
+
+            });
+
+            return;
+        }
+
+        /* -------------------------------------------
+           IDなし配列
+           内容の重複を防いで追加する
+        ------------------------------------------- */
+
+        const backupSeen = [];
+
+        backup.forEach(item => {
+
+            /*
+             * バックアップ内の同一項目も重複追加しない
+             */
+
+            if(
+                backupSeen.some(previous =>
+                    isSame(previous, item)
+                )
+            ){
+
+                return;
+
+            }
+
+            backupSeen.push(item);
+
+            const exists = currentArray.some(
+                currentItem =>
+                    isSame(item, currentItem)
+            );
+
+            if(exists){
+
+                comparison.same.push({
+                    path,
+                    value: item
+                });
+
+            }else{
+
+                comparison.add.push({
+                    path,
+                    operation: "append",
+                    value: item
+                });
+
+            }
+
+        });
+
+        return;
+    }
+
+    /* -----------------------------------------------
+       オブジェクト
+    ----------------------------------------------- */
+
+    if(
+        backup !== null &&
+        typeof backup === "object"
+    ){
+
+        if(
+            current !== undefined &&
+            (
+                current === null ||
+                typeof current !== "object" ||
+                Array.isArray(current)
+            )
+        ){
+
+            comparison.invalid.push({
+                path,
+                reason: "PC側の保存形式が一致しません"
+            });
+
+            return;
+        }
+
+        const currentObject =
+            current === undefined ? {} : current;
+
+        Object.entries(backup).forEach(([key, value]) => {
+
+            const nextPath = path.concat(key);
+
+            if(!hasOwn(currentObject, key)){
+
+                comparison.add.push({
+                    path: nextPath,
+                    operation: "set",
+                    value
+                });
+
+                return;
+            }
+
+            compareAdditive(
+                value,
+                currentObject[key],
+                nextPath,
+                comparison
+            );
+
+        });
+
+        return;
+    }
+
+    /* -----------------------------------------------
+       文字列・数値・真偽値・null
+    ----------------------------------------------- */
+
+    if(current === undefined){
+
+        comparison.add.push({
+            path,
+            operation: "set",
+            value: backup
+        });
+
+    }else if(isSame(backup, current)){
+
+        comparison.same.push({
+            path,
+            value: backup
+        });
+
+    }else{
+
+        comparison.conflict.push({
+            path,
+            backup,
+            current
+        });
+
+    }
+
+}
+
+
+
+
+    keys.forEach(key => {
+
+        if(
+            !backupData.mainData ||
+            !hasOwn(backupData.mainData, key)
+        ){
+            return;
+        }
+
+        /* 未知項目としての保留から除外 */
+        result.held = result.held.filter(item =>
+            item.key !== key
+        );
+
+        const comparison = createComparison();
+
+        const backupValue =
+            backupData.mainData[key];
+
+        const currentRaw =
+            localStorage.getItem("oshi_app_data");
+
+        let currentData = {};
+
+        try{
+
+            currentData = currentRaw
+                ? JSON.parse(currentRaw)
+                : {};
+
+        }catch(error){
+
+            throw new Error(
+                "追加項目の比較中にPCデータを解析できません。"
+            );
+
+        }
+
+        compareAdditive(
+            backupValue,
+            currentData[key],
+            [key],
+            comparison
+        );
+
+        result.items[key] = comparison;
 
     });
 
@@ -1352,9 +2146,15 @@ function compareMainData(backupData){
 }
 
 
+
+
+
 /* =====================================================
    localStorage比較
 ===================================================== */
+
+
+
 
 function compareLocalStorage(backupStorage){
 
@@ -1365,17 +2165,245 @@ function compareLocalStorage(backupStorage){
         invalid: []
     };
 
+    const childrenKey = "oshi_app_children";
+
+    /* =====================
+       子どもデータ専用比較
+    ===================== */
+
+    const backupChildrenItem =
+        backupStorage?.[childrenKey];
+
+    if(
+        backupChildrenItem &&
+        typeof backupChildrenItem === "object" &&
+        !Array.isArray(backupChildrenItem) &&
+        backupChildrenItem.exists !== false
+    ){
+
+        const currentChildrenRaw =
+            localStorage.getItem(childrenKey);
+
+        let currentChildren = [];
+
+        let currentChildrenValid = true;
+
+        if(currentChildrenRaw !== null){
+
+            try{
+
+                currentChildren =
+                    JSON.parse(currentChildrenRaw);
+
+            }catch(error){
+
+                currentChildrenValid = false;
+
+            }
+
+            if(!Array.isArray(currentChildren)){
+                currentChildrenValid = false;
+            }
+
+        }
+
+        const backupChildren =
+            backupChildrenItem.value;
+
+        if(!Array.isArray(backupChildren)){
+
+            result.invalid.push({
+                key: childrenKey,
+                reason: "ZIP側の子どもデータが配列ではありません"
+            });
+
+        }else if(!currentChildrenValid){
+
+            result.invalid.push({
+                key: childrenKey,
+                reason: "PC側の子どもデータを正常に読み込めません"
+            });
+
+        }else{
+
+            const currentMap = new Map();
+            const backupMap = new Map();
+
+            let invalidChildren = false;
+
+            /* PC側のID確認 */
+
+            for(const child of currentChildren){
+
+                if(
+                    !child ||
+                    typeof child !== "object" ||
+                    Array.isArray(child) ||
+                    child.id === undefined ||
+                    child.id === null ||
+                    String(child.id) === "" ||
+                    currentMap.has(String(child.id))
+                ){
+
+                    invalidChildren = true;
+                    break;
+
+                }
+
+                currentMap.set(
+                    String(child.id),
+                    child
+                );
+
+            }
+
+            /* ZIP側のID確認 */
+
+            if(!invalidChildren){
+
+                for(const child of backupChildren){
+
+                    if(
+                        !child ||
+                        typeof child !== "object" ||
+                        Array.isArray(child) ||
+                        child.id === undefined ||
+                        child.id === null ||
+                        String(child.id) === "" ||
+                        backupMap.has(String(child.id))
+                    ){
+
+                        invalidChildren = true;
+                        break;
+
+                    }
+
+                    backupMap.set(
+                        String(child.id),
+                        child
+                    );
+
+                }
+
+            }
+
+            if(invalidChildren){
+
+                result.invalid.push({
+                    key: childrenKey,
+                    reason: "子どもデータにIDの欠落または重複があります"
+                });
+
+            }else{
+
+                const mergedChildren =
+                    currentChildren.slice();
+
+                const addedChildren = [];
+
+                for(const backupChild of backupChildren){
+
+                    const id = String(backupChild.id);
+
+                    if(!currentMap.has(id)){
+
+                        mergedChildren.push(
+                            JSON.parse(
+                                JSON.stringify(backupChild)
+                            )
+                        );
+
+                        addedChildren.push(id);
+
+                    }else if(
+                        !isSame(
+                            backupChild,
+                            currentMap.get(id)
+                        )
+                    ){
+
+                        result.conflict.push({
+                            key: childrenKey,
+                            childId: id,
+                            backup: backupChild,
+                            current: currentMap.get(id)
+                        });
+
+                    }
+
+                }
+
+                if(addedChildren.length){
+
+                    result.add.push({
+                        key: childrenKey,
+                        value: mergedChildren,
+                        mergeMode: "children",
+                        addedIds: addedChildren
+                    });
+
+                }else if(
+                    !result.conflict.some(
+                        item => item.key === childrenKey
+                    )
+                ){
+
+                    result.same.push(childrenKey);
+
+                }
+
+            }
+
+        }
+
+    }
+
+    /* =====================
+       その他の個別保存データ
+    ===================== */
+
     Object.entries(backupStorage || {})
         .forEach(([key, item]) => {
 
-            if(!item || typeof item !== "object"){
+            if(
+                !item ||
+                typeof item !== "object" ||
+                Array.isArray(item)
+            ){
 
-                result.invalid.push(key);
+                result.invalid.push({
+                    key: key,
+                    reason: "バックアップ項目の形式が不正です"
+                });
+
                 return;
 
             }
 
-            if(item.exists === false) return;
+            if(item.exists === false){
+                return;
+            }
+
+            /* rawValueの形式確認 */
+
+            if(
+                Object.prototype.hasOwnProperty.call(
+                    item,
+                    "rawValue"
+                ) &&
+                typeof item.rawValue !== "string"
+            ){
+
+                result.invalid.push({
+                    key: key,
+                    reason: "元の保存データの形式が不正です"
+                });
+
+                return;
+
+            }
+
+            /* メインDBは専用比較 */
 
             if(key === "oshi_app_data"){
 
@@ -1388,14 +2416,27 @@ function compareLocalStorage(backupStorage){
 
             }
 
+            /* 子どもデータは専用比較済み */
+
+            if(key === childrenKey){
+                return;
+            }
+
             const currentRaw =
                 localStorage.getItem(key);
+
+            /* PC側に存在しない場合だけ追加 */
 
             if(currentRaw === null){
 
                 result.add.push({
+
                     key: key,
-                    value: item.value
+
+                    value: item.value,
+
+                    rawValue: item.rawValue
+
                 });
 
                 return;
@@ -1414,16 +2455,29 @@ function compareLocalStorage(backupStorage){
 
             }
 
-            if(isSame(item.value, currentValue)){
+            /* 同じ内容なら取込済 */
+
+            if(
+                isSame(
+                    item.value,
+                    currentValue
+                )
+            ){
 
                 result.same.push(key);
 
             }else{
 
+                /* 既存データとの違いは上書きせず保留 */
+
                 result.conflict.push({
+
                     key: key,
+
                     backup: item.value,
+
                     current: currentValue
+
                 });
 
             }
@@ -1433,6 +2487,9 @@ function compareLocalStorage(backupStorage){
     return result;
 
 }
+
+
+
 
 
 /* =====================================================

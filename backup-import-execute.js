@@ -849,6 +849,8 @@ function rollbackMainData(baselineRaw, candidateJSON){
 
     }
 
+    
+
 
     localStorage.setItem(MAIN_KEY, baselineRaw);
 
@@ -953,146 +955,226 @@ async function verifyMediaIds(expectedRecords){
    保護バックアップを保存して、保存後に再検査
 ========================================================= */
 
+
 async function saveAndVerifySafetyBackup(){
 
-    if(typeof window.showSaveFilePicker !== "function"){
+    if(
+        !window.BackupSafety ||
+        typeof BackupSafety.createSafetyBackupFile !== "function" ||
+        typeof BackupSafety.verifyBackupContent !== "function"
+    ){
         throw new Error(
-            "このブラウザでは安全なファイル保存を確認できません。"
+            "保護バックアップの検査機能がありません。"
         );
     }
 
+    if(
+        !window.BackupManager ||
+        typeof BackupManager.inspectBackupFile !== "function"
+    ){
+        throw new Error(
+            "ZIP再検査機能がありません。"
+        );
+    }
 
-    /* クリック直後に保存先を選ぶ */
+    if(typeof window.showSaveFilePicker !== "function"){
+        throw new Error(
+            "安全な保存先を選択できません。対応ブラウザで開き直してください。"
+        );
+    }
+
+    /* =====================
+       元データから保護ZIPを作成
+    ===================== */
+
+    const safetyResult =
+        await BackupSafety.createSafetyBackupFile();
+
+    if(
+        !safetyResult ||
+        !safetyResult.file ||
+        !safetyResult.report ||
+        safetyResult.report.valid !== true ||
+        !safetyResult.snapshot
+    ){
+        throw new Error(
+            "保護バックアップの作成に失敗しました。"
+        );
+    }
+
+    /* =====================
+       保存先を選択
+    ===================== */
 
     const handle = await window.showSaveFilePicker({
 
         suggestedName:
             "推し活手帳_復元前保護バックアップ.zip",
 
-        types:[{
-            description:"推し活手帳 保護バックアップ",
-            accept:{
-                "application/zip":[".zip"]
+        types: [{
+            description: "ZIPバックアップ",
+            accept: {
+                "application/zip": [".zip"]
             }
         }]
 
     });
 
+    /* =====================
+       ZIPを保存
+    ===================== */
 
-    /* 最新のPCデータから保護ZIPを作成 */
-
-    if(
-        !window.BackupSafety ||
-        typeof window.BackupSafety.createSafetyBackupFile !== "function"
-    ){
-        throw new Error(
-            "保護バックアップ機能が見つかりません。"
-        );
-    }
-
-
-    const safety =
-        await window.BackupSafety.createSafetyBackupFile();
-
-
-    if(
-        !safety ||
-        !(safety.file instanceof Blob) ||
-        !safety.report ||
-        safety.report.valid !== true
-    ){
-        throw new Error(
-            "保護バックアップの作成・検査に失敗しました。"
-        );
-    }
-
-
-    /* 選択した保存先へ書き込む */
-
-    const writable = await handle.createWritable();
+    let writable = null;
 
     try{
 
-        await writable.write(safety.file);
+        writable = await handle.createWritable();
+
+        await writable.write(safetyResult.file);
+
         await writable.close();
+
+        writable = null;
 
     }catch(error){
 
-        try{
-            await writable.abort();
-        }catch(ignore){}
+        if(writable){
 
-        throw new Error(
-            "保護バックアップを保存できませんでした: " +
-            error.message
-        );
+            try{
+                await writable.abort();
+            }catch(abortError){
+                console.error(abortError);
+            }
+
+        }
+
+        throw error;
 
     }
 
-
-    /* 保存された実ファイルを読み直す */
+    /* =====================
+       保存先から読み戻す
+    ===================== */
 
     const savedFile = await handle.getFile();
 
-    if(savedFile.size !== safety.file.size){
+    if(savedFile.size !== safetyResult.file.size){
         throw new Error(
-            "保存後の保護バックアップ容量が一致しません。"
+            "保存前後のZIP容量が一致しません。"
         );
     }
 
-
-    const checked =
-        await window.BackupManager.inspectBackupFile(savedFile);
-
+    const savedInspection =
+        await BackupManager.inspectBackupFile(savedFile);
 
     if(
-        !checked ||
-        !checked.report ||
-        checked.report.valid !== true
+        !savedInspection ||
+        !savedInspection.report ||
+        savedInspection.report.valid !== true ||
+        !savedInspection.backupData
     ){
         throw new Error(
-            "保存後の保護バックアップ再検査に失敗しました。"
+            "保存先から読み戻したZIPの検査に失敗しました。"
         );
     }
 
+    const originalReport = safetyResult.report;
+    const savedReport = savedInspection.report;
 
-    const report = checked.report;
+    /* =====================
+       検査項目の一致確認
+    ===================== */
 
+    function sameItems(a, b){
+
+        if(
+            !Array.isArray(a) ||
+            !Array.isArray(b) ||
+            a.length !== b.length
+        ){
+            return false;
+        }
+
+        const left = [...a].sort();
+        const right = [...b].sort();
+
+        return left.every(
+            (value, index) => value === right[index]
+        );
+
+    }
+
+    if(!sameItems(
+        originalReport.mainDataItems,
+        savedReport.mainDataItems
+    )){
+        throw new Error(
+            "保存後のメインデータ項目が一致しません。"
+        );
+    }
+
+    if(!sameItems(
+        originalReport.localStorageItems,
+        savedReport.localStorageItems
+    )){
+        throw new Error(
+            "保存後のlocalStorage項目が一致しません。"
+        );
+    }
 
     if(
-        report.zipSize !== undefined &&
-        report.zipSize !== savedFile.size
+        originalReport.mediaCount !== savedReport.mediaCount ||
+        originalReport.mediaSize !== savedReport.mediaSize ||
+        originalReport.zipEntryCount !== savedReport.zipEntryCount ||
+        originalReport.checkedCRCCount !== savedReport.checkedCRCCount
     ){
         throw new Error(
-            "保存後のZIP容量検査に失敗しました。"
+            "保存前後のZIP検査結果が一致しません。"
         );
     }
 
+    /* =====================
+       元データと読み戻しデータの完全照合
+    ===================== */
 
-    if(
-        report.mediaCount !== safety.report.mediaCount ||
-        report.mediaSize !== safety.report.mediaSize ||
-        report.zipEntryCount !== safety.report.zipEntryCount ||
-        report.checkedCRCCount !== safety.report.checkedCRCCount
-    ){
+    const contentVerified =
+        await BackupSafety.verifyBackupContent(
+            safetyResult.snapshot,
+            savedInspection.backupData
+        );
+
+    if(contentVerified !== true){
         throw new Error(
-            "保存前後の保護バックアップ検査結果が一致しません。"
+            "保存先から読み戻したデータが元データと一致しません。"
         );
     }
 
+    /* =====================
+       全検査成功
+    ===================== */
 
     return {
-        fileName:savedFile.name,
-        fileSize:savedFile.size,
-        report:report
+
+        fileName: savedFile.name,
+
+        fileSize: savedFile.size,
+
+        report: savedReport,
+
+        verified: true
+
     };
 
 }
 
 
+
 /* =========================================================
    実行
 ========================================================= */
+
+
+
 
 
 async function executeImport(preview){
@@ -1103,7 +1185,6 @@ async function executeImport(preview){
         );
     }
 
-
     if(
         !window.BackupImportPlan ||
         typeof window.BackupImportPlan.createImportPlan !== "function"
@@ -1113,15 +1194,19 @@ async function executeImport(preview){
         );
     }
 
+    if(
+        !window.BackupManager ||
+        typeof window.BackupManager.getSources !== "function"
+    ){
+        throw new Error(
+            "バックアップ項目の登録情報が見つかりません。"
+        );
+    }
 
-    /* 現在のPCデータを取得 */
+    /* 現在のデータを取得 */
 
     const baselineData = readCurrentMainData();
-
-    /* JSON比較用 */
     const baseline = toJSON(baselineData);
-
-    /* 復元用に生の文字列も保持 */
     const baselineRaw = localStorage.getItem(MAIN_KEY);
 
     if(baselineRaw === null){
@@ -1130,14 +1215,20 @@ async function executeImport(preview){
         );
     }
 
+    const CHILDREN_KEY = "oshi_app_children";
+    const CHILDREN_SELECTED_KEY =
+        "oshi_app_children_selected";
+
+    const baselineChildrenRaw =
+        localStorage.getItem(CHILDREN_KEY);
+
+    const baselineSelectedRaw =
+        localStorage.getItem(CHILDREN_SELECTED_KEY);
 
     /* 取り込み計画を作成 */
 
     const plan =
         await window.BackupImportPlan.createImportPlan(preview);
-
-
-    /* 取り込み計画の形式を確認 */
 
     if(
         !plan ||
@@ -1150,35 +1241,471 @@ async function executeImport(preview){
         );
     }
 
-
-    /* 計画作成時のエラーがあれば中止 */
-
     if(plan.errors && plan.errors.length){
         throw new Error(
             "取り込み計画にエラーがあるため中止しました。"
         );
     }
 
+    /* =================================================
+       localStorageの許可項目を登録情報から取得
+    ================================================= */
 
-    /* 未確認のlocalStorage追加があれば中止 */
+    const registeredLocalStorageKeys = new Set(
+        window.BackupManager.getSources()
+            .filter(source =>
+                source.storage === "localStorage" &&
+                source.id !== "main" &&
+                typeof source.key === "string"
+            )
+            .map(source => source.key)
+    );
 
-    if(
-        plan.localStorageAdd &&
-        plan.localStorageAdd.length > 0
-    ){
-        throw new Error(
-            "未確認のlocalStorage追加項目があるため中止しました。"
+    const localStorageAdd =
+        Array.isArray(plan.localStorageAdd)
+            ? plan.localStorageAdd
+            : [];
+
+    const childrenAddItem =
+        localStorageAdd.find(
+            item => item && item.key === CHILDREN_KEY
         );
+
+    const selectedAddItem =
+        localStorageAdd.find(
+            item => item && item.key === CHILDREN_SELECTED_KEY
+        );
+
+    const genericLocalStorageItems =
+        localStorageAdd.filter(
+            item =>
+                item &&
+                item.key !== CHILDREN_KEY &&
+                item.key !== CHILDREN_SELECTED_KEY
+        );
+
+    /* 未登録キー・重複キーを拒否 */
+
+    const checkedKeys = new Set();
+
+    for(const item of localStorageAdd){
+
+        if(
+            !item ||
+            typeof item.key !== "string" ||
+            !registeredLocalStorageKeys.has(item.key)
+        ){
+            throw new Error(
+                "未登録のlocalStorage項目があるため中止しました。"
+            );
+        }
+
+        if(checkedKeys.has(item.key)){
+            throw new Error(
+                "同じlocalStorage項目が重複しています: " +
+                item.key
+            );
+        }
+
+        checkedKeys.add(item.key);
+
     }
 
+    /* =================================================
+       子どもデータの追加候補を検証
+    ================================================= */
 
-    /* =====================================================
-       既存のお金データの保護
+    let childrenCandidateRaw = null;
+    let childrenCandidate = null;
 
-       ・既存データを削除しない
-       ・既存データを上書きしない
-       ・新規データの追加は許可
-    ===================================================== */
+    if(childrenAddItem){
+
+        if(
+            childrenAddItem.mergeMode !== "children" ||
+            !Array.isArray(childrenAddItem.value) ||
+            !Array.isArray(childrenAddItem.addedIds)
+        ){
+            throw new Error(
+                "子どもの追加候補の形式が正しくありません。"
+            );
+        }
+
+        if(
+            localStorage.getItem(CHILDREN_KEY) !==
+            baselineChildrenRaw
+        ){
+            throw new Error(
+                "子どもデータが計画作成中に変更されたため中止しました。"
+            );
+        }
+
+        let currentChildren = [];
+
+        if(baselineChildrenRaw !== null){
+
+            try{
+                currentChildren =
+                    JSON.parse(baselineChildrenRaw);
+            }catch(error){
+                throw new Error(
+                    "PC側の子どもデータを読み取れません。"
+                );
+            }
+
+            if(!Array.isArray(currentChildren)){
+                throw new Error(
+                    "PC側の子どもデータが配列ではありません。"
+                );
+            }
+
+        }
+
+        const candidateChildren =
+            childrenAddItem.value;
+
+        const addedIds =
+            childrenAddItem.addedIds.map(String);
+
+        const currentMap = new Map();
+        const candidateMap = new Map();
+
+        for(const child of currentChildren){
+
+            if(
+                !child ||
+                typeof child !== "object" ||
+                Array.isArray(child) ||
+                child.id === undefined ||
+                child.id === null ||
+                String(child.id) === "" ||
+                currentMap.has(String(child.id))
+            ){
+                throw new Error(
+                    "PC側の子どもデータにIDの欠落または重複があります。"
+                );
+            }
+
+            currentMap.set(String(child.id), child);
+
+        }
+
+        for(const child of candidateChildren){
+
+            if(
+                !child ||
+                typeof child !== "object" ||
+                Array.isArray(child) ||
+                child.id === undefined ||
+                child.id === null ||
+                String(child.id) === "" ||
+                candidateMap.has(String(child.id))
+            ){
+                throw new Error(
+                    "取り込み候補の子どもデータにIDの欠落または重複があります。"
+                );
+            }
+
+            candidateMap.set(String(child.id), child);
+
+        }
+
+        /* 既存の子どもを完全に保持しているか確認 */
+
+        for(const [id, currentChild] of currentMap){
+
+            if(
+                !candidateMap.has(id) ||
+                toJSON(candidateMap.get(id)) !==
+                toJSON(currentChild)
+            ){
+                throw new Error(
+                    "既存の子どもデータが変更される候補のため中止しました: " +
+                    id
+                );
+            }
+
+        }
+
+        /* 追加IDと候補の差分を確認 */
+
+        const actualAddedIds =
+            candidateChildren
+                .filter(
+                    child =>
+                        !currentMap.has(String(child.id))
+                )
+                .map(child => String(child.id));
+
+        if(
+            toJSON(actualAddedIds.slice().sort()) !==
+            toJSON(addedIds.slice().sort())
+        ){
+            throw new Error(
+                "子どもの追加IDと取り込み候補が一致しません。"
+            );
+        }
+
+        if(!actualAddedIds.length){
+            throw new Error(
+                "子どもの追加対象がありません。"
+            );
+        }
+
+        childrenCandidate =
+            candidateChildren;
+
+        childrenCandidateRaw =
+            JSON.stringify(candidateChildren);
+
+        if(typeof childrenCandidateRaw !== "string"){
+            throw new Error(
+                "子どもデータを保存形式に変換できません。"
+            );
+        }
+
+    }
+
+    /* =================================================
+       選択中の子どもの追加候補を検証
+    ================================================= */
+
+    let selectedCandidateRaw = null;
+
+    if(selectedAddItem){
+
+        if(
+            typeof selectedAddItem.value !== "string" ||
+            !selectedAddItem.value
+        ){
+            throw new Error(
+                "選択中の子どもIDが正しくありません。"
+            );
+        }
+
+        if(
+            localStorage.getItem(CHILDREN_SELECTED_KEY) !==
+            baselineSelectedRaw
+        ){
+            throw new Error(
+                "選択中の子どもが計画作成中に変更されたため中止しました。"
+            );
+        }
+
+        const availableChildren =
+            childrenCandidate ||
+            (
+                baselineChildrenRaw === null
+                    ? []
+                    : JSON.parse(baselineChildrenRaw)
+            );
+
+        if(
+            !Array.isArray(availableChildren) ||
+            !availableChildren.some(
+                child =>
+                    child &&
+                    String(child.id) ===
+                    selectedAddItem.value
+            )
+        ){
+            throw new Error(
+                "選択中の子どもIDに対応する子どもデータがありません。"
+            );
+        }
+
+        selectedCandidateRaw =
+            selectedAddItem.value;
+
+    }
+
+    /* =================================================
+       その他のlocalStorage追加候補を検証
+    ================================================= */
+
+    const genericWrites = [];
+
+    for(const item of genericLocalStorageItems){
+
+        if(
+            !Object.prototype.hasOwnProperty.call(
+                item,
+                "value"
+            )
+        ){
+            throw new Error(
+                "追加するデータがありません: " + item.key
+            );
+        }
+
+        /* 新規追加専用。既存キーには触れない */
+
+        if(localStorage.getItem(item.key) !== null){
+            throw new Error(
+                "追加予定の保存先に既存データがあるため中止しました: " +
+                item.key
+            );
+        }
+
+        let rawValue;
+
+        if(
+            Object.prototype.hasOwnProperty.call(
+                item,
+                "rawValue"
+            )
+        ){
+
+            if(typeof item.rawValue !== "string"){
+                throw new Error(
+                    "元の保存文字列が不正です: " + item.key
+                );
+            }
+
+            rawValue = item.rawValue;
+
+            /* rawValueと解析済みvalueの整合性を確認 */
+
+            let parsedRawValue;
+
+            try{
+                parsedRawValue = JSON.parse(rawValue);
+            }catch(error){
+                parsedRawValue = rawValue;
+            }
+
+            if(
+                toJSON(parsedRawValue) !==
+                toJSON(item.value)
+            ){
+                throw new Error(
+                    "元の保存文字列とデータ内容が一致しません: " +
+                    item.key
+                );
+            }
+
+        }else{
+
+            /* 旧形式ZIPとの互換処理 */
+
+            rawValue =
+                typeof item.value === "string"
+                    ? item.value
+                    : JSON.stringify(item.value);
+
+        }
+
+        if(typeof rawValue !== "string"){
+            throw new Error(
+                "保存形式に変換できません: " + item.key
+            );
+        }
+
+        genericWrites.push({
+            key: item.key,
+            rawValue: rawValue
+        });
+
+    }
+
+    /* =================================================
+       既存データの保護検査
+       既存内容の変更は禁止
+       配列末尾・オブジェクトへの新規追加は許可
+    ================================================= */
+
+    function assertExistingDataPreserved(
+        original,
+        candidate,
+        path
+    ){
+
+        /* 配列 */
+
+        if(Array.isArray(original)){
+
+            if(!Array.isArray(candidate)){
+                throw new Error(
+                    path + "：既存の配列形式が変更されています。"
+                );
+            }
+
+            if(candidate.length < original.length){
+                throw new Error(
+                    path + "：既存の配列項目が失われています。"
+                );
+            }
+
+            for(let i = 0; i < original.length; i++){
+
+                assertExistingDataPreserved(
+                    original[i],
+                    candidate[i],
+                    path + "[" + i + "]"
+                );
+
+            }
+
+            return;
+        }
+
+        /* オブジェクト */
+
+        if(
+            original !== null &&
+            typeof original === "object"
+        ){
+
+            if(
+                candidate === null ||
+                typeof candidate !== "object" ||
+                Array.isArray(candidate)
+            ){
+                throw new Error(
+                    path + "：既存のオブジェクト形式が変更されています。"
+                );
+            }
+
+            for(const key of Object.keys(original)){
+
+                if(
+                    !Object.prototype.hasOwnProperty.call(
+                        candidate,
+                        key
+                    )
+                ){
+                    throw new Error(
+                        path + "." + key +
+                        "：既存データが失われています。"
+                    );
+                }
+
+                assertExistingDataPreserved(
+                    original[key],
+                    candidate[key],
+                    path + "." + key
+                );
+
+            }
+
+            return;
+        }
+
+        /* 文字列・数値・真偽値・null */
+
+        if(
+            toJSON(original) !==
+            toJSON(candidate)
+        ){
+            throw new Error(
+                path + "：既存の値が変更されています。"
+            );
+        }
+
+    }
+
+    /* =================================================
+       お金データの既存内容を保護
+    ================================================= */
 
     if(
         Object.prototype.hasOwnProperty.call(
@@ -1194,10 +1721,9 @@ async function executeImport(preview){
             )
         ){
             throw new Error(
-                "取り込み計画で既存のお金データが失われています"
+                "取り込み計画で既存のお金データが失われています。"
             );
         }
-
 
         assertExistingMoneyDataPreserved(
             baselineData.money,
@@ -1207,17 +1733,7 @@ async function executeImport(preview){
 
     }
 
-
-    /* =====================================================
-       家族予定の既存データ保護
-
-       ・既存メンバーを保持
-       ・既存予定を保持
-       ・既存繰り返しルールを保持
-       ・既存例外を保持
-       ・既存データの上書き・削除を防止
-       ・新規データの追加は許可
-    ===================================================== */
+    /* 家族予定の既存内容を保護 */
 
     if(
         Object.prototype.hasOwnProperty.call(
@@ -1233,10 +1749,9 @@ async function executeImport(preview){
             )
         ){
             throw new Error(
-                "取り込み計画で既存の家族予定データが失われています"
+                "取り込み計画で既存の家族予定データが失われています。"
             );
         }
-
 
         assertExistingMoneyDataPreserved(
             baselineData.familySchedule,
@@ -1246,128 +1761,335 @@ async function executeImport(preview){
 
     }
 
+    /* スポーツカレンダーの既存内容を保護 */
 
-    /* 既存PCデータのトップレベル項目が残ることを確認 */
+    if(
+        Object.prototype.hasOwnProperty.call(
+            baselineData,
+            "sportsCalendar"
+        )
+    ){
 
-    for(const key of Object.keys(baselineData)){
-
-        if(!Object.prototype.hasOwnProperty.call(
-            plan.mainDataCandidate,
-            key
-        )){
+        if(
+            !Object.prototype.hasOwnProperty.call(
+                plan.mainDataCandidate,
+                "sportsCalendar"
+            )
+        ){
             throw new Error(
-                "PC既存データが取り込み候補から欠落しています: " + key
+                "取り込み計画で既存のスポーツカレンダーが失われています。"
             );
         }
 
+        assertExistingMoneyDataPreserved(
+            baselineData.sportsCalendar,
+            plan.mainDataCandidate.sportsCalendar,
+            "sportsCalendar"
+        );
+
     }
 
+    /* 健康カレンダーの既存内容を保護 */
 
-    /* =====================================================
-       競合・保留対象の重要データを変更していないことを確認
+    if(
+        Object.prototype.hasOwnProperty.call(
+            baselineData,
+            "healthCalendar"
+        )
+    ){
 
-       familyScheduleは上で個別に保護確認するため、
-       ここでは追加取り込みを許可する。
-    ===================================================== */
+        if(
+            !Object.prototype.hasOwnProperty.call(
+                plan.mainDataCandidate,
+                "healthCalendar"
+            )
+        ){
+            throw new Error(
+                "取り込み計画で既存の健康カレンダーが失われています。"
+            );
+        }
 
-    const protectedKeys = [
-        "memorialDays",
-        "favoriteEvents",
-        "favoritePhotos",
-        "sportsCalendar",
-        "healthCalendar"
-    ];
+        assertExistingMoneyDataPreserved(
+            baselineData.healthCalendar,
+            plan.mainDataCandidate.healthCalendar,
+            "healthCalendar"
+        );
+
+    }
+
+    /* 記念日・お気に入りデータの既存内容を保護 */
+
+const protectedKeys = [
+    "memorialDays",
+    "favoriteEvents",
+    "favoritePhotos",
+
+    /* 予定共有履歴 */
+    "eventShareHistory",
+    "eventShareImportHistory"
+];
 
 
     for(const key of protectedKeys){
 
-        if(
+        const existed =
             Object.prototype.hasOwnProperty.call(
                 baselineData,
                 key
-            ) &&
-            toJSON(baselineData[key]) !==
-            toJSON(plan.mainDataCandidate[key])
+            );
+
+        const candidateExists =
+            Object.prototype.hasOwnProperty.call(
+                plan.mainDataCandidate,
+                key
+            );
+
+        if(existed && !candidateExists){
+            throw new Error(
+                "既存の保護対象データが欠落しています: " +
+                key
+            );
+        }
+
+        if(existed){
+
+            assertExistingDataPreserved(
+                baselineData[key],
+                plan.mainDataCandidate[key],
+                key
+            );
+
+        }
+
+    }
+
+    /* 既存トップレベルデータをすべて保護 */
+
+    for(const key of Object.keys(baselineData)){
+
+        if(
+            !Object.prototype.hasOwnProperty.call(
+                plan.mainDataCandidate,
+                key
+            )
         ){
             throw new Error(
-                "保護対象データが変更される計画のため中止しました: " + key
+                "PC既存データが取り込み候補から欠落しています: " +
+                key
             );
         }
 
     }
 
-
-    /* 保護バックアップの保存と再検査 */
+    /* =================================================
+       保護バックアップを保存・再検査
+    ================================================= */
 
     const safetyResult =
         await saveAndVerifySafetyBackup();
 
+    if(
+        !safetyResult ||
+        safetyResult.verified !== true
+    ){
+        throw new Error(
+            "保護バックアップの保存後検査が完了していないため、取り込みを中止しました。"
+        );
+    }
 
-    /* 保護バックアップ作成中にPCデータが変わっていないか確認 */
+    /* 保護バックアップ作成中の変更を確認 */
 
     assertMainDataUnchanged(baseline);
 
+    if(
+        localStorage.getItem(CHILDREN_KEY) !==
+        baselineChildrenRaw ||
+        localStorage.getItem(CHILDREN_SELECTED_KEY) !==
+        baselineSelectedRaw
+    ){
+        throw new Error(
+            "保護バックアップ作成中に子どもデータが変更されたため中止しました。"
+        );
+    }
 
-    /* ここから変更処理 */
+    for(const item of genericWrites){
+
+        if(localStorage.getItem(item.key) !== null){
+            throw new Error(
+                "保護バックアップ作成中に追加先が変更されたため中止しました: " +
+                item.key
+            );
+        }
+
+    }
+
+    /* =================================================
+       ここから実際の変更処理
+    ================================================= */
 
     let mediaResult = null;
     let candidateJSON = null;
     let mainDataWriteAttempted = false;
 
+    let childrenWriteAttempted = false;
+    let selectedWriteAttempted = false;
+
+    const writtenGenericItems = [];
 
     try{
 
-        /* メディアを追加専用で取り込む */
+        /* 写真・動画を既存IDに上書きせず追加 */
 
         mediaResult =
             await addMediaWithoutOverwrite(plan.mediaAdd);
 
-
-        /* メディア追加中にPCのメインデータが変わっていないか確認 */
-
         assertMainDataUnchanged(baseline);
 
+        /* 子どもデータを新規追加 */
 
-        /* メインデータを追加候補で保存 */
+        if(childrenCandidateRaw !== null){
+
+            if(
+                localStorage.getItem(CHILDREN_KEY) !==
+                baselineChildrenRaw
+            ){
+                throw new Error(
+                    "子どもデータが変更されたため追加を中止しました。"
+                );
+            }
+
+            childrenWriteAttempted = true;
+
+            localStorage.setItem(
+                CHILDREN_KEY,
+                childrenCandidateRaw
+            );
+
+            const savedChildren =
+                localStorage.getItem(CHILDREN_KEY);
+
+            if(savedChildren !== childrenCandidateRaw){
+                throw new Error(
+                    "子どもデータの保存後確認が一致しません。"
+                );
+            }
+
+            if(
+                toJSON(JSON.parse(savedChildren)) !==
+                toJSON(childrenCandidate)
+            ){
+                throw new Error(
+                    "子どもデータの内容確認が一致しません。"
+                );
+            }
+
+        }
+
+        /* 選択中の子どもを追加 */
+
+        if(selectedCandidateRaw !== null){
+
+            if(
+                localStorage.getItem(CHILDREN_SELECTED_KEY) !==
+                baselineSelectedRaw
+            ){
+                throw new Error(
+                    "選択中の子どもが変更されたため追加を中止しました。"
+                );
+            }
+
+            selectedWriteAttempted = true;
+
+            localStorage.setItem(
+                CHILDREN_SELECTED_KEY,
+                selectedCandidateRaw
+            );
+
+            if(
+                localStorage.getItem(CHILDREN_SELECTED_KEY) !==
+                selectedCandidateRaw
+            ){
+                throw new Error(
+                    "選択中の子どもの保存後確認が一致しません。"
+                );
+            }
+
+        }
+
+        /* その他の独立保存データを新規追加 */
+
+        for(const item of genericWrites){
+
+            if(localStorage.getItem(item.key) !== null){
+                throw new Error(
+                    "保存先に既存データがあるため追加を中止しました: " +
+                    item.key
+                );
+            }
+
+            localStorage.setItem(
+                item.key,
+                item.rawValue
+            );
+
+            writtenGenericItems.push(item);
+
+            if(
+                localStorage.getItem(item.key) !==
+                item.rawValue
+            ){
+                throw new Error(
+                    "保存後確認が一致しません: " + item.key
+                );
+            }
+
+        }
+
+        /* メインデータを保存 */
 
         candidateJSON =
             JSON.stringify(plan.mainDataCandidate);
 
+        if(typeof candidateJSON !== "string"){
+            throw new Error(
+                "取り込み候補をJSONに変換できませんでした。"
+            );
+        }
+
         mainDataWriteAttempted = true;
 
-        localStorage.setItem(MAIN_KEY,candidateJSON);
+        assertMainDataUnchanged(baseline);
 
+        localStorage.setItem(
+            MAIN_KEY,
+            candidateJSON
+        );
 
-        /* メインデータ保存後の確認 */
+        /* メインデータの保存後検査 */
 
         const savedMainData = readCurrentMainData();
 
-        if(toJSON(savedMainData) !== toJSON(plan.mainDataCandidate)){
+        if(
+            toJSON(savedMainData) !==
+            toJSON(plan.mainDataCandidate)
+        ){
             throw new Error(
                 "メインデータの保存後確認が一致しません。"
             );
         }
 
-
-        /* メディア保存後の確認 */
+        /* 写真・動画の保存後検査 */
 
         const mediaVerification =
             await verifyMediaIds(plan.mediaAdd);
 
-
-        /*
-           すべての保存後確認が終わった後、
-           今回追加したメディアの一時識別印を取り除く。
-
-           この処理が失敗した場合はcatchで巻き戻す。
-        */
+        /* メディアの一時識別印を取り除く */
 
         const finalizeResult =
             await finalizeAddedMedia(
                 mediaResult.addedIds,
                 mediaResult.importToken
             );
-
 
         return {
 
@@ -1376,7 +2098,26 @@ async function executeImport(preview){
             safetyBackup:safetyResult,
 
             mainData:{
-                addedCandidates:plan.summary.mainDataAddCandidates,
+                addedCandidates:
+                    plan.summary.mainDataAddCandidates,
+                verified:true
+            },
+
+            localStorage:{
+                added:writtenGenericItems.length,
+                keys:writtenGenericItems.map(item=>item.key),
+                verified:true
+            },
+
+            children:{
+                added:
+                    childrenAddItem
+                        ? childrenAddItem.addedIds.length
+                        : 0,
+
+                selectedAdded:
+                    selectedWriteAttempted,
+
                 verified:true
             },
 
@@ -1399,21 +2140,22 @@ async function executeImport(preview){
 
         const rollbackResults = [];
 
-
-        /* メインデータを書き換えようとした場合 */
+        /* メインデータの巻き戻し */
 
         if(mainDataWriteAttempted){
 
             try{
 
                 const mainRollback =
-                    rollbackMainData(baselineRaw,candidateJSON);
-
+                    rollbackMainData(
+                        baselineRaw,
+                        candidateJSON
+                    );
 
                 rollbackResults.push(
-                    "メインデータ：" + mainRollback.message
+                    "メインデータ：" +
+                    mainRollback.message
                 );
-
 
                 if(!mainRollback.success){
                     rollbackResults.push(
@@ -1432,10 +2174,144 @@ async function executeImport(preview){
 
         }
 
+        /* 選択中の子どもの巻き戻し */
 
-        /* 今回追加したメディアだけを識別印付きで取り消す */
+        if(selectedWriteAttempted){
 
-        if(mediaResult && Array.isArray(mediaResult.addedIds)){
+            try{
+
+                const currentSelected =
+                    localStorage.getItem(CHILDREN_SELECTED_KEY);
+
+                if(currentSelected === selectedCandidateRaw){
+
+                    if(baselineSelectedRaw === null){
+                        localStorage.removeItem(
+                            CHILDREN_SELECTED_KEY
+                        );
+                    }else{
+                        localStorage.setItem(
+                            CHILDREN_SELECTED_KEY,
+                            baselineSelectedRaw
+                        );
+                    }
+
+                    rollbackResults.push(
+                        "選択中の子ども：追加を取り消しました。"
+                    );
+
+                }else{
+
+                    rollbackResults.push(
+                        "選択中の子ども：別の変更が確認されたため触れていません。"
+                    );
+
+                }
+
+            }catch(rollbackError){
+
+                rollbackResults.push(
+                    "選択中の子どもの復元失敗：" +
+                    rollbackError.message
+                );
+
+            }
+
+        }
+
+        /* 子どもデータの巻き戻し */
+
+        if(childrenWriteAttempted){
+
+            try{
+
+                const currentChildren =
+                    localStorage.getItem(CHILDREN_KEY);
+
+                if(currentChildren === childrenCandidateRaw){
+
+                    if(baselineChildrenRaw === null){
+                        localStorage.removeItem(CHILDREN_KEY);
+                    }else{
+                        localStorage.setItem(
+                            CHILDREN_KEY,
+                            baselineChildrenRaw
+                        );
+                    }
+
+                    rollbackResults.push(
+                        "子どもデータ：今回の追加を取り消しました。"
+                    );
+
+                }else{
+
+                    rollbackResults.push(
+                        "子どもデータ：別の変更が確認されたため触れていません。"
+                    );
+
+                }
+
+            }catch(rollbackError){
+
+                rollbackResults.push(
+                    "子どもデータの復元失敗：" +
+                    rollbackError.message
+                );
+
+            }
+
+        }
+
+        /* その他のlocalStorage追加分を巻き戻す */
+
+        for(
+            let i = writtenGenericItems.length - 1;
+            i >= 0;
+            i--
+        ){
+
+            const item = writtenGenericItems[i];
+
+            try{
+
+                if(
+                    localStorage.getItem(item.key) ===
+                    item.rawValue
+                ){
+
+                    localStorage.removeItem(item.key);
+
+                    rollbackResults.push(
+                        item.key + "：今回の追加を取り消しました。"
+                    );
+
+                }else{
+
+                    rollbackResults.push(
+                        item.key +
+                        "：別の変更が確認されたため触れていません。"
+                    );
+
+                }
+
+            }catch(rollbackError){
+
+                rollbackResults.push(
+                    item.key +
+                    "：復元失敗：" +
+                    rollbackError.message
+                );
+
+            }
+
+        }
+
+        /* 今回追加した写真・動画だけを巻き戻す */
+
+        if(
+            mediaResult &&
+            Array.isArray(mediaResult.addedIds)
+        ){
 
             try{
 
@@ -1445,7 +2321,6 @@ async function executeImport(preview){
                         mediaResult.importToken
                     );
 
-
                 rollbackResults.push(
                     "写真・動画：" +
                     mediaRollback.removed +
@@ -1453,7 +2328,8 @@ async function executeImport(preview){
                     (
                         mediaRollback.skipped
                             ? "（安全確認のため対象外：" +
-                              mediaRollback.skipped + "件）"
+                              mediaRollback.skipped +
+                              "件）"
                             : ""
                     )
                 );
@@ -1469,24 +2345,28 @@ async function executeImport(preview){
 
         }
 
-
         const detail = rollbackResults.length
             ? "\n\n【巻き戻し結果】\n" +
               rollbackResults.join("\n")
             : "\n\n【巻き戻し結果】\n変更処理前のため、取り消すデータはありません。";
 
-
         throw new Error(
             "取り込み処理を完了できませんでした。\n" +
-            "原因：" + error.message +
+            "原因：" +
+            error.message +
             detail +
             "\n\n保護バックアップ：" +
-            safetyResult.fileName
+            (
+                safetyResult.fileName ||
+                "保存済み"
+            )
         );
 
     }
 
 }
+
+
 
 
 

@@ -183,6 +183,20 @@ const MAIN_DATA_ITEMS = [
     },
 
     {
+        id:"eventShareHistory",
+        name:"予定共有履歴",
+        category:"予定共有",
+        path:"eventShareHistory"
+    },
+
+    {
+        id:"eventShareImportHistory",
+        name:"予定取り込み履歴",
+        category:"予定共有",
+        path:"eventShareImportHistory"
+    },
+
+    {
         id:"categories",
         name:"予定カテゴリー",
         category:"予定",
@@ -282,13 +296,14 @@ const MAIN_DATA_ITEMS = [
 
 function readLocalStorage(key){
 
-    const value = localStorage.getItem(key);
+    const rawValue = localStorage.getItem(key);
 
-    if(value === null){
+    if(rawValue === null){
 
         return {
-            exists:false,
-            value:null
+            exists: false,
+            value: null,
+            rawValue: null
         };
 
     }
@@ -296,15 +311,17 @@ function readLocalStorage(key){
     try{
 
         return {
-            exists:true,
-            value:JSON.parse(value)
+            exists: true,
+            value: JSON.parse(rawValue),
+            rawValue: rawValue
         };
 
     }catch(error){
 
         return {
-            exists:true,
-            value:value
+            exists: true,
+            value: rawValue,
+            rawValue: rawValue
         };
 
     }
@@ -443,10 +460,7 @@ async function collectSelectedData(selectedIds){
 
     ]);
 
-
-    /* -----------------------------
-       未登録項目の確認
-    ----------------------------- */
+    /* 未登録項目の確認 */
 
     for(const id of selected){
 
@@ -460,10 +474,7 @@ async function collectSelectedData(selectedIds){
 
     }
 
-
-    /* -----------------------------
-       収集結果の入れ物
-    ----------------------------- */
+    /* 収集結果 */
 
     const result = {
 
@@ -483,27 +494,28 @@ async function collectSelectedData(selectedIds){
 
     };
 
-
     /* =================================================
-       7-1. メインDBの収集
+       1. メインDBの収集
     ================================================= */
 
     const mainSelected = selected.has("main");
 
     const selectedMainItems = MAIN_DATA_ITEMS.filter(item=>
-
-        mainSelected || selected.has(item.id)
-
+        selected.has(item.id)
     );
 
-    if(selectedMainItems.length > 0){
+    if(
+        mainSelected ||
+        selectedMainItems.length > 0
+    ){
 
         const main = readMainData();
 
         if(
             !main.exists ||
             !main.value ||
-            typeof main.value !== "object"
+            typeof main.value !== "object" ||
+            Array.isArray(main.value)
         ){
 
             throw new Error(
@@ -512,17 +524,34 @@ async function collectSelectedData(selectedIds){
 
         }
 
-        for(const item of selectedMainItems){
+        if(mainSelected){
 
-            if(
-                Object.prototype.hasOwnProperty.call(
-                    main.value,
-                    item.path
-                )
-            ){
+            /* メインDB全体を収集 */
 
-                result.mainData[item.path] =
-                    main.value[item.path];
+            for(const key of Object.keys(main.value)){
+
+                result.mainData[key] =
+                    main.value[key];
+
+            }
+
+        }else{
+
+            /* 選択された項目だけを収集 */
+
+            for(const item of selectedMainItems){
+
+                if(
+                    Object.prototype.hasOwnProperty.call(
+                        main.value,
+                        item.path
+                    )
+                ){
+
+                    result.mainData[item.path] =
+                        main.value[item.path];
+
+                }
 
             }
 
@@ -530,9 +559,11 @@ async function collectSelectedData(selectedIds){
 
     }
 
-
     /* =================================================
-       7-2. 独立したlocalStorageの収集
+       2. 独立したlocalStorageの収集
+
+       元の値と解析後の値を両方保存する。
+       これにより復元時に保存形式も再現できる。
     ================================================= */
 
     for(const source of BACKUP_SOURCES){
@@ -559,28 +590,36 @@ async function collectSelectedData(selectedIds){
 
             exists:data.exists,
 
-            value:data.value
+            value:data.value,
+
+            rawValue:data.rawValue
 
         };
 
     }
 
-
     /* =================================================
-       7-3. 写真・動画の収集
+       3. 写真・動画の収集
     ================================================= */
 
     if(selected.has("media")){
 
         const media = await readMediaData();
 
+        if(!Array.isArray(media)){
+
+            throw new Error(
+                "写真・動画を正しく収集できませんでした。"
+            );
+
+        }
+
         result.media = media;
 
     }
 
-
     /* =================================================
-       7-4. 収集件数
+       4. 収集結果の件数
     ================================================= */
 
     result.summary = {
@@ -595,7 +634,6 @@ async function collectSelectedData(selectedIds){
             result.media.length
 
     };
-
 
     return result;
 
