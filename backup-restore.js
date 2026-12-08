@@ -694,20 +694,46 @@ function getExtension(type){
 }
 
 
+
 function getExpectedMediaPath(item){
 
-    return (
-        "media/" +
-        safeFileName(item.id) +
-        getExtension(item.type)
-    );
+    const baseName = safeFileName(item.id);
+    const extension = getExtension(item.type);
+
+    /*
+     * 新形式：
+     * media/ID-配列番号.拡張子
+     *
+     * 旧形式：
+     * media/ID.拡張子
+     *
+     * 実際の保存先との照合は
+     * inspectBackupFile() 側で行う。
+     */
+
+    return {
+        legacy:
+            "media/" +
+            baseName +
+            extension,
+
+        numberedPrefix:
+            "media/" +
+            baseName +
+            "-",
+
+        extension:
+            extension
+    };
 
 }
+
 
 
 /* =====================================================
    8. バックアップJSONの検証
 ===================================================== */
+
 
 function validateManifest(manifest){
 
@@ -715,61 +741,42 @@ function validateManifest(manifest){
         !manifest ||
         manifest.format !== "oshi-app-backup"
     ){
-
         throw new Error(
             "バックアップファイルの形式が正しくありません。"
         );
-
     }
 
-
     if(manifest.version !== 1){
-
         throw new Error(
             "対応していないバックアップ形式です。"
         );
-
     }
-
 
     if(
         !manifest.mainData ||
         typeof manifest.mainData !== "object" ||
         Array.isArray(manifest.mainData)
     ){
-
         throw new Error(
             "メインデータが不正です。"
         );
-
     }
-
 
     if(
         !manifest.localStorage ||
         typeof manifest.localStorage !== "object" ||
         Array.isArray(manifest.localStorage)
     ){
-
         throw new Error(
             "localStorageデータが不正です。"
         );
-
     }
 
-
     if(!Array.isArray(manifest.media)){
-
         throw new Error(
             "メディア情報が不正です。"
         );
-
     }
-
-
-    /*
-     * 不正な特殊キーを拒否
-     */
 
     const forbiddenKeys = [
         "__proto__",
@@ -777,32 +784,23 @@ function validateManifest(manifest){
         "constructor"
     ];
 
-
     for(const key of Object.keys(manifest.mainData)){
 
         if(forbiddenKeys.includes(key)){
-
             throw new Error(
                 "メインデータに不正なキーがあります。"
             );
-
         }
-
     }
-
 
     for(const key of Object.keys(manifest.localStorage)){
 
         if(forbiddenKeys.includes(key)){
-
             throw new Error(
                 "localStorageに不正なキーがあります。"
             );
-
         }
-
     }
-
 
     if(
         manifest.summary !== undefined &&
@@ -812,18 +810,13 @@ function validateManifest(manifest){
             Array.isArray(manifest.summary)
         )
     ){
-
         throw new Error(
             "バックアップの概要情報が不正です。"
         );
-
     }
 
-
     const mediaIds = new Set();
-
     const mediaPaths = new Set();
-
 
     for(const item of manifest.media){
 
@@ -840,52 +833,58 @@ function validateManifest(manifest){
             typeof item.type !== "string" ||
             item.type.length === 0
         ){
-
             throw new Error(
                 "メディア情報に不正な項目があります。"
             );
-
         }
-
 
         const idKey = String(item.id);
 
-
         if(mediaIds.has(idKey)){
-
             throw new Error(
                 "メディアIDが重複しています: " +
                 idKey
             );
-
         }
 
         mediaIds.add(idKey);
 
-
         if(mediaPaths.has(item.backupPath)){
-
             throw new Error(
                 "メディア保存先が重複しています: " +
                 item.backupPath
             );
-
         }
 
         mediaPaths.add(item.backupPath);
 
+        const expected = getExpectedMediaPath(item);
 
-        const expectedPath =
-            getExpectedMediaPath(item);
+        const isLegacy =
+            item.backupPath === expected.legacy;
 
+        const isNumbered =
+            item.backupPath.startsWith(
+                expected.numberedPrefix
+            ) &&
+            item.backupPath.endsWith(
+                expected.extension
+            ) &&
+            new RegExp(
+                "^" +
+                expected.numberedPrefix
+                    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+                "[0-9]+" +
+                expected.extension
+                    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+                "$"
+            ).test(item.backupPath);
 
-        if(item.backupPath !== expectedPath){
-
+        if(!isLegacy && !isNumbered){
             throw new Error(
                 "メディアIDと保存先の対応が一致しません: " +
                 idKey
             );
-
         }
 
     }
