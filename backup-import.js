@@ -1121,33 +1121,24 @@ function compareFamilySchedule(backupFamily, currentFamily){
     }
 
 
+
+
     /* -------------------------------------------------
        利用可能なルールIDを作成
-       ID競合しているルールは利用可能にしない
+
+       PC側に存在するルールは、
+       内容が競合していても参照可能とする。
+
+       バックアップ側から安全に追加するルールも
+       参照可能とする。
     ------------------------------------------------- */
-
-    const conflictedRuleIds = new Set();
-
-    result.rules.conflict.forEach(item => {
-
-        if(item && item.id != null){
-            conflictedRuleIds.add(String(item.id));
-        }
-
-    });
 
     const ruleIds = new Set();
 
     currentLists.rules.forEach(item => {
 
-        if(
-            item &&
-            item.id != null &&
-            !conflictedRuleIds.has(String(item.id))
-        ){
-
+        if(item && item.id != null){
             ruleIds.add(String(item.id));
-
         }
 
     });
@@ -1162,7 +1153,7 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
         });
 
-    }
+    }    
 
 
     /* -------------------------------------------------
