@@ -3716,6 +3716,43 @@ if(
 
 
 
+/* =================================================
+   メディア比較用 SHA-256 計算
+================================================= */
+
+async function calculateSHA256(blob){
+
+    if(!(blob instanceof Blob)){
+        throw new Error(
+            "SHA-256計算対象がファイルではありません。"
+        );
+    }
+
+    if(
+        !globalThis.crypto ||
+        !globalThis.crypto.subtle
+    ){
+        throw new Error(
+            "このブラウザではSHA-256計算機能を利用できません。HTTPS環境で開いてください。"
+        );
+    }
+
+    const buffer = await blob.arrayBuffer();
+
+    const hashBuffer =
+        await globalThis.crypto.subtle.digest(
+            "SHA-256",
+            buffer
+        );
+
+    return Array.from(
+        new Uint8Array(hashBuffer)
+    ).map(byte =>
+        byte.toString(16).padStart(2, "0")
+    ).join("");
+
+}
+
 
 
 /* =====================================================
