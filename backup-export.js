@@ -248,9 +248,41 @@ async function createZipBlob(backupData){
 
     const mediaMetadata = [];
 
+    const usedMediaIds = new Set();
+
+    const usedPaths = new Set([
+        "backup.json"
+    ]);
+
     for(let i = 0; i < backupData.media.length; i++){
 
         const item = backupData.media[i];
+
+        if(
+            !item ||
+            item.id === undefined ||
+            item.id === null
+        ){
+
+            throw new Error(
+                "IDがないメディアがあります。"
+            );
+
+        }
+
+        const mediaId = String(item.id);
+
+        if(usedMediaIds.has(mediaId)){
+
+            throw new Error(
+                "メディアIDが重複しています: " +
+                mediaId
+            );
+
+        }
+
+        usedMediaIds.add(mediaId);
+
 
         if(!(item.file instanceof Blob)){
 
@@ -261,10 +293,35 @@ async function createZipBlob(backupData){
 
         }
 
+
+        const extension = getExtension(item.file);
+
+        const baseName = safeFileName(item.id);
+
+        /*
+           配列番号を付けてファイル名を一意にする。
+           IDの安全化による名前の衝突を防止する。
+        */
+
         const path =
             "media/" +
-            safeFileName(item.id) +
-            getExtension(item.file);
+            baseName +
+            "-" +
+            i +
+            extension;
+
+
+        if(usedPaths.has(path)){
+
+            throw new Error(
+                "ZIP内の保存先が重複しています: " +
+                path
+            );
+
+        }
+
+        usedPaths.add(path);
+
 
         const metadata = {};
 
@@ -276,17 +333,20 @@ async function createZipBlob(backupData){
 
         }
 
+
         /* 実ファイルからサイズと形式を取得 */
 
         metadata.size = item.file.size;
 
         metadata.type = item.file.type;
 
+
         /* ZIP内の保存先 */
 
         metadata.backupPath = path;
 
         mediaMetadata.push(metadata);
+
 
         entries.push({
 

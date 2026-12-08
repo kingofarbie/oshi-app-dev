@@ -28,25 +28,43 @@ function toJSON(value){
 
 function readCurrentMainData(){
 
-    const raw = localStorage.getItem(MAIN_KEY);
+    const raw =
+        localStorage.getItem(MAIN_KEY);
+
+    /* メインデータが存在しない場合 */
 
     if(raw === null){
-        throw new Error("PCのメインデータが見つかりません。");
+        return {};
     }
 
     let data;
 
     try{
+
         data = JSON.parse(raw);
+
     }catch(error){
-        throw new Error("PCのメインデータを読み取れません。");
+
+        throw new Error(
+            "PC側のメインデータを解析できません。"
+        );
+
     }
 
-    if(!data || typeof data !== "object" || Array.isArray(data)){
-        throw new Error("PCのメインデータ形式が正しくありません。");
+    if(
+        !data ||
+        typeof data !== "object" ||
+        Array.isArray(data)
+    ){
+
+        throw new Error(
+            "PC側のメインデータ形式が不正です。"
+        );
+
     }
 
     return data;
+
 }
 
 
@@ -72,11 +90,39 @@ function assertMainDataUnchanged(baseline){
    既存のお金データが保持されているか検査
 ===================================================== */
 
-function assertExistingMoneyDataPreserved(current, candidate, path){
+
+function assertExistingMoneyDataPreserved(
+    current,
+    candidate,
+    path,
+    choices,
+    pathParts
+){
 
     const label = path || "money";
 
+    const conflictChoices =
+        choices &&
+        typeof choices === "object"
+            ? choices
+            : {};
+
+    const currentPath = Array.isArray(pathParts)
+        ? pathParts
+        : [label];
+
+    function isBackupChoice(parts, identity){
+
+        const key = JSON.stringify([
+            parts,
+            identity
+        ]);
+
+        return conflictChoices[key] === "backup";
+    }
+
     /* 配列 */
+
     if(Array.isArray(current)){
 
         if(!Array.isArray(candidate)){
@@ -93,10 +139,42 @@ function assertExistingMoneyDataPreserved(current, candidate, path){
 
         for(let i = 0; i < current.length; i++){
 
+            const item = current[i];
+
+            /* ID付き競合はIDで確認 */
+
+            if(
+                item &&
+                typeof item === "object" &&
+                !Array.isArray(item) &&
+                Object.prototype.hasOwnProperty.call(item, "id") &&
+                isBackupChoice(currentPath, item.id)
+            ){
+
+                const exists = candidate.some(candidateItem =>
+                    candidateItem &&
+                    typeof candidateItem === "object" &&
+                    !Array.isArray(candidateItem) &&
+                    String(candidateItem.id) === String(item.id)
+                );
+
+                if(!exists){
+                    throw new Error(
+                        label +
+                        "：選択した競合IDが失われています：" +
+                        String(item.id)
+                    );
+                }
+
+                continue;
+            }
+
             assertExistingMoneyDataPreserved(
-                current[i],
+                item,
                 candidate[i],
-                label + "[" + i + "]"
+                label + "[" + i + "]",
+                conflictChoices,
+                currentPath
             );
 
         }
@@ -104,8 +182,8 @@ function assertExistingMoneyDataPreserved(current, candidate, path){
         return;
     }
 
-
     /* オブジェクト */
+
     if(
         current !== null &&
         typeof current === "object"
@@ -137,7 +215,9 @@ function assertExistingMoneyDataPreserved(current, candidate, path){
             assertExistingMoneyDataPreserved(
                 current[key],
                 candidate[key],
-                label + "." + key
+                label + "." + key,
+                conflictChoices,
+                currentPath.concat(key)
             );
 
         }
@@ -145,8 +225,12 @@ function assertExistingMoneyDataPreserved(current, candidate, path){
         return;
     }
 
-
     /* 文字列・数値・真偽値・null */
+
+    if(isBackupChoice(currentPath, null)){
+        return;
+    }
+
     if(!Object.is(current, candidate)){
 
         throw new Error(
@@ -156,6 +240,7 @@ function assertExistingMoneyDataPreserved(current, candidate, path){
     }
 
 }
+
 
 
 /* =========================================================
@@ -818,58 +903,82 @@ async function finalizeAddedMedia(addedIds, importToken){
    今回保存しようとした取り込み候補
 ========================================================= */
 
-function rollbackMainData(baselineRaw, candidateJSON){
+function rollbackMainData(
+    baselineRaw,
+    candidateJSON
+){
 
-    const current = localStorage.getItem(MAIN_KEY);
+    const currentRaw =
+        localStorage.getItem(MAIN_KEY);
 
+    /* すでに取り込み前の状態なら復元不要 */
 
-    /* まだ変更されていない場合 */
-
-    if(current === baselineRaw){
-        return {
-            success:true,
-            restored:false,
-            message:"メインデータは変更前の状態のままです。"
-        };
-    }
-
-
-    /*
-       現在の内容が今回の取り込み候補と完全一致する場合だけ戻す。
-       別の処理による変更があれば上書きしない。
-    */
-
-    if(current !== candidateJSON){
+    if(currentRaw === baselineRaw){
 
         return {
-            success:false,
-            restored:false,
-            message:"メインデータが別の内容に変更されているため、安全のため自動復元を行いませんでした。"
+            success: true,
+            message: "すでに取り込み前の状態です。"
         };
 
     }
 
-    
+    /* 今回の取り込み結果と一致しなければ触らない */
 
-
-    localStorage.setItem(MAIN_KEY, baselineRaw);
-
-
-    if(localStorage.getItem(MAIN_KEY) !== baselineRaw){
+    if(currentRaw !== candidateJSON){
 
         return {
-            success:false,
-            restored:false,
-            message:"メインデータの復元後確認に失敗しました。"
+            success: false,
+            message:
+                "別の変更が確認されたため、メインデータには触れていません。"
         };
 
     }
 
+    /* 取り込み前にキーが存在しなかった場合 */
+
+    if(baselineRaw === null){
+
+        localStorage.removeItem(MAIN_KEY);
+
+        if(
+            localStorage.getItem(MAIN_KEY) !== null
+        ){
+
+            throw new Error(
+                "メインデータの削除確認に失敗しました。"
+            );
+
+        }
+
+        return {
+            success: true,
+            message: "今回追加したメインデータを取り消しました。"
+        };
+
+    }
+
+    /* 取り込み前の内容に戻す */
+
+    localStorage.setItem(
+        MAIN_KEY,
+        baselineRaw
+    );
+
+    /* 復元後の確認 */
+
+    if(
+        localStorage.getItem(MAIN_KEY) !== baselineRaw
+    ){
+
+        throw new Error(
+            "メインデータの復元確認に失敗しました。"
+        );
+
+    }
 
     return {
-        success:true,
-        restored:true,
-        message:"メインデータを取り込み前の状態に戻しました。"
+        success: true,
+        message: "取り込み前のメインデータに復元しました。"
     };
 
 }
@@ -1209,11 +1318,6 @@ async function executeImport(preview){
     const baseline = toJSON(baselineData);
     const baselineRaw = localStorage.getItem(MAIN_KEY);
 
-    if(baselineRaw === null){
-        throw new Error(
-            "PCのメインデータが見つかりません。"
-        );
-    }
 
     const CHILDREN_KEY = "oshi_app_children";
     const CHILDREN_SELECTED_KEY =
@@ -1227,8 +1331,11 @@ async function executeImport(preview){
 
     /* 取り込み計画を作成 */
 
-    const plan =
-        await window.BackupImportPlan.createImportPlan(preview);
+const plan =
+    await BackupImportPlan.createImportPlan(
+        preview,
+        preview.conflictChoices || {}
+    );
 
     if(
         !plan ||
@@ -1311,6 +1418,7 @@ async function executeImport(preview){
 
     }
 
+
     /* =================================================
        子どもデータの追加候補を検証
     ================================================= */
@@ -1323,7 +1431,9 @@ async function executeImport(preview){
         if(
             childrenAddItem.mergeMode !== "children" ||
             !Array.isArray(childrenAddItem.value) ||
-            !Array.isArray(childrenAddItem.addedIds)
+            !Array.isArray(childrenAddItem.addedIds) ||
+            !Array.isArray(childrenAddItem.newChildIds) ||
+            typeof childrenAddItem.containerAdded !== "boolean"
         ){
             throw new Error(
                 "子どもの追加候補の形式が正しくありません。"
@@ -1363,92 +1473,259 @@ async function executeImport(preview){
         const candidateChildren =
             childrenAddItem.value;
 
-        const addedIds =
-            childrenAddItem.addedIds.map(String);
-
         const currentMap = new Map();
         const candidateMap = new Map();
 
-        for(const child of currentChildren){
+        function getChildId(child){
 
             if(
                 !child ||
                 typeof child !== "object" ||
                 Array.isArray(child) ||
+                !Object.prototype.hasOwnProperty.call(
+                    child,
+                    "id"
+                ) ||
                 child.id === undefined ||
-                child.id === null ||
-                String(child.id) === "" ||
-                currentMap.has(String(child.id))
+                child.id === null
             ){
                 throw new Error(
-                    "PC側の子どもデータにIDの欠落または重複があります。"
+                    "子どもデータにIDがありません。"
                 );
             }
 
-            currentMap.set(String(child.id), child);
+            return String(child.id);
 
         }
+
+        /* PC側のIDを確認 */
+
+        for(const child of currentChildren){
+
+            const id = getChildId(child);
+
+            if(currentMap.has(id)){
+                throw new Error(
+                    "PC側の子どもIDが重複しています: " + id
+                );
+            }
+
+            currentMap.set(id, child);
+
+        }
+
+        /* 取り込み候補のIDを確認 */
 
         for(const child of candidateChildren){
 
-            if(
-                !child ||
-                typeof child !== "object" ||
-                Array.isArray(child) ||
-                child.id === undefined ||
-                child.id === null ||
-                String(child.id) === "" ||
-                candidateMap.has(String(child.id))
-            ){
+            const id = getChildId(child);
+
+            if(candidateMap.has(id)){
                 throw new Error(
-                    "取り込み候補の子どもデータにIDの欠落または重複があります。"
+                    "取り込み候補の子どもIDが重複しています: " + id
                 );
             }
 
-            candidateMap.set(String(child.id), child);
+            candidateMap.set(id, child);
 
         }
 
-        /* 既存の子どもを完全に保持しているか確認 */
+        /*
+           既存データの追加専用検査
+
+           ・既存の値は変更しない
+           ・既存の配列項目は変更しない
+           ・配列末尾への追加だけ許可
+           ・オブジェクトへの新規キー追加だけ許可
+           ・既存キーの削除は禁止
+        */
+
+        function assertChildAddition(
+            original,
+            candidate,
+            path
+        ){
+
+            if(Array.isArray(original)){
+
+                if(!Array.isArray(candidate)){
+                    throw new Error(
+                        path + "：既存の配列形式が変更されています。"
+                    );
+                }
+
+                if(candidate.length < original.length){
+                    throw new Error(
+                        path + "：既存の配列項目が失われています。"
+                    );
+                }
+
+                for(let i = 0; i < original.length; i++){
+
+                    if(
+                        toJSON(original[i]) !==
+                        toJSON(candidate[i])
+                    ){
+                        throw new Error(
+                            path + "[" + i +
+                            "]：既存の配列項目が変更されています。"
+                        );
+                    }
+
+                }
+
+                return;
+            }
+
+            if(
+                original !== null &&
+                typeof original === "object"
+            ){
+
+                if(
+                    candidate === null ||
+                    typeof candidate !== "object" ||
+                    Array.isArray(candidate)
+                ){
+                    throw new Error(
+                        path + "：既存のオブジェクト形式が変更されています。"
+                    );
+                }
+
+                for(const key of Object.keys(original)){
+
+                    if(
+                        !Object.prototype.hasOwnProperty.call(
+                            candidate,
+                            key
+                        )
+                    ){
+                        throw new Error(
+                            path + "." + key +
+                            "：既存データが失われています。"
+                        );
+                    }
+
+                    assertChildAddition(
+                        original[key],
+                        candidate[key],
+                        path + "." + key
+                    );
+
+                }
+
+                return;
+            }
+
+            if(
+                toJSON(original) !==
+                toJSON(candidate)
+            ){
+                throw new Error(
+                    path + "：既存の値が変更されています。"
+                );
+            }
+
+        }
+
+        /* 既存の子どもが全員残っているか確認 */
+
+        const actualAddedIds = [];
+        const actualNewChildIds = [];
 
         for(const [id, currentChild] of currentMap){
 
-            if(
-                !candidateMap.has(id) ||
-                toJSON(candidateMap.get(id)) !==
-                toJSON(currentChild)
-            ){
+            if(!candidateMap.has(id)){
                 throw new Error(
-                    "既存の子どもデータが変更される候補のため中止しました: " +
+                    "既存の子どもが取り込み候補から失われています: " +
                     id
                 );
             }
 
+            const candidateChild =
+                candidateMap.get(id);
+
+            assertChildAddition(
+                currentChild,
+                candidateChild,
+                "children[" + id + "]"
+            );
+
+            if(
+                toJSON(currentChild) !==
+                toJSON(candidateChild)
+            ){
+                actualAddedIds.push(id);
+            }
+
         }
 
-        /* 追加IDと候補の差分を確認 */
+        /* 新しい子どもを確認 */
 
-        const actualAddedIds =
-            candidateChildren
-                .filter(
-                    child =>
-                        !currentMap.has(String(child.id))
-                )
-                .map(child => String(child.id));
+        for(const [id] of candidateMap){
+
+            if(!currentMap.has(id)){
+
+                actualAddedIds.push(id);
+                actualNewChildIds.push(id);
+
+            }
+
+        }
+
+        /* 追加IDの整合性 */
+
+        const expectedAddedIds =
+            childrenAddItem.addedIds.map(String);
+
+        const expectedNewChildIds =
+            childrenAddItem.newChildIds.map(String);
+
+        function sortedIds(ids){
+
+            return ids.slice().sort();
+
+        }
 
         if(
-            toJSON(actualAddedIds.slice().sort()) !==
-            toJSON(addedIds.slice().sort())
+            toJSON(sortedIds(actualAddedIds)) !==
+            toJSON(sortedIds(expectedAddedIds))
         ){
             throw new Error(
                 "子どもの追加IDと取り込み候補が一致しません。"
             );
         }
 
-        if(!actualAddedIds.length){
+        if(
+            toJSON(sortedIds(actualNewChildIds)) !==
+            toJSON(sortedIds(expectedNewChildIds))
+        ){
+            throw new Error(
+                "新しい子どものIDと取り込み候補が一致しません。"
+            );
+        }
+
+        /* 空の保存容器の追加を確認 */
+
+        if(childrenAddItem.containerAdded){
+
+            if(
+                baselineChildrenRaw !== null ||
+                currentChildren.length !== 0 ||
+                candidateChildren.length !== 0 ||
+                actualAddedIds.length !== 0
+            ){
+                throw new Error(
+                    "空の子どもデータ保存容器の追加条件が一致しません。"
+                );
+            }
+
+        }else if(actualAddedIds.length === 0){
+
             throw new Error(
                 "子どもの追加対象がありません。"
             );
+
         }
 
         childrenCandidate =
@@ -1465,6 +1742,10 @@ async function executeImport(preview){
 
     }
 
+
+
+
+
     /* =================================================
        選択中の子どもの追加候補を検証
     ================================================= */
@@ -1474,8 +1755,7 @@ async function executeImport(preview){
     if(selectedAddItem){
 
         if(
-            typeof selectedAddItem.value !== "string" ||
-            !selectedAddItem.value
+            typeof selectedAddItem.value !== "string"
         ){
             throw new Error(
                 "選択中の子どもIDが正しくありません。"
@@ -1504,6 +1784,12 @@ async function executeImport(preview){
             !availableChildren.some(
                 child =>
                     child &&
+                    Object.prototype.hasOwnProperty.call(
+                        child,
+                        "id"
+                    ) &&
+                    child.id !== undefined &&
+                    child.id !== null &&
                     String(child.id) ===
                     selectedAddItem.value
             )
@@ -1517,6 +1803,8 @@ async function executeImport(preview){
             selectedAddItem.value;
 
     }
+
+
 
     /* =================================================
        その他のlocalStorage追加候補を検証
@@ -1613,96 +1901,159 @@ async function executeImport(preview){
        配列末尾・オブジェクトへの新規追加は許可
     ================================================= */
 
-    function assertExistingDataPreserved(
-        original,
-        candidate,
-        path
-    ){
 
-        /* 配列 */
+function assertExistingDataPreserved(
+    original,
+    candidate,
+    path,
+    choices,
+    pathParts
+){
 
-        if(Array.isArray(original)){
+    const conflictChoices =
+        choices &&
+        typeof choices === "object"
+            ? choices
+            : {};
 
-            if(!Array.isArray(candidate)){
-                throw new Error(
-                    path + "：既存の配列形式が変更されています。"
-                );
-            }
+    const currentPath = Array.isArray(pathParts)
+        ? pathParts
+        : [path];
 
-            if(candidate.length < original.length){
-                throw new Error(
-                    path + "：既存の配列項目が失われています。"
-                );
-            }
+    function isBackupChoice(parts, identity){
 
-            for(let i = 0; i < original.length; i++){
+        const key = JSON.stringify([
+            parts,
+            identity
+        ]);
 
-                assertExistingDataPreserved(
-                    original[i],
-                    candidate[i],
-                    path + "[" + i + "]"
-                );
+        return conflictChoices[key] === "backup";
+    }
 
-            }
+    /* 配列 */
 
-            return;
-        }
+    if(Array.isArray(original)){
 
-        /* オブジェクト */
-
-        if(
-            original !== null &&
-            typeof original === "object"
-        ){
-
-            if(
-                candidate === null ||
-                typeof candidate !== "object" ||
-                Array.isArray(candidate)
-            ){
-                throw new Error(
-                    path + "：既存のオブジェクト形式が変更されています。"
-                );
-            }
-
-            for(const key of Object.keys(original)){
-
-                if(
-                    !Object.prototype.hasOwnProperty.call(
-                        candidate,
-                        key
-                    )
-                ){
-                    throw new Error(
-                        path + "." + key +
-                        "：既存データが失われています。"
-                    );
-                }
-
-                assertExistingDataPreserved(
-                    original[key],
-                    candidate[key],
-                    path + "." + key
-                );
-
-            }
-
-            return;
-        }
-
-        /* 文字列・数値・真偽値・null */
-
-        if(
-            toJSON(original) !==
-            toJSON(candidate)
-        ){
+        if(!Array.isArray(candidate)){
             throw new Error(
-                path + "：既存の値が変更されています。"
+                path + "：既存の配列形式が変更されています。"
             );
         }
 
+        if(candidate.length < original.length){
+            throw new Error(
+                path + "：既存の配列項目が失われています。"
+            );
+        }
+
+        for(let i = 0; i < original.length; i++){
+
+            const item = original[i];
+
+            /* ID付き競合はIDで確認 */
+
+            if(
+                item &&
+                typeof item === "object" &&
+                !Array.isArray(item) &&
+                Object.prototype.hasOwnProperty.call(item, "id") &&
+                isBackupChoice(currentPath, item.id)
+            ){
+
+                const exists = candidate.some(candidateItem =>
+                    candidateItem &&
+                    typeof candidateItem === "object" &&
+                    !Array.isArray(candidateItem) &&
+                    String(candidateItem.id) === String(item.id)
+                );
+
+                if(!exists){
+                    throw new Error(
+                        path + "：選択した競合IDが失われています：" +
+                        String(item.id)
+                    );
+                }
+
+                continue;
+            }
+
+            assertExistingDataPreserved(
+                item,
+                candidate[i],
+                path + "[" + i + "]",
+                conflictChoices,
+                currentPath
+            );
+
+        }
+
+        return;
     }
 
+    /* オブジェクト */
+
+    if(
+        original !== null &&
+        typeof original === "object"
+    ){
+
+        if(
+            candidate === null ||
+            typeof candidate !== "object" ||
+            Array.isArray(candidate)
+        ){
+            throw new Error(
+                path + "：既存のオブジェクト形式が変更されています。"
+            );
+        }
+
+        for(const key of Object.keys(original)){
+
+            if(
+                !Object.prototype.hasOwnProperty.call(
+                    candidate,
+                    key
+                )
+            ){
+                throw new Error(
+                    path + "." + key +
+                    "：既存データが失われています。"
+                );
+            }
+
+            assertExistingDataPreserved(
+                original[key],
+                candidate[key],
+                path + "." + key,
+                conflictChoices,
+                currentPath.concat(key)
+            );
+
+        }
+
+        return;
+    }
+
+    /* プリミティブ値の競合 */
+
+    if(isBackupChoice(currentPath, null)){
+        return;
+    }
+
+    if(
+        toJSON(original) !==
+        toJSON(candidate)
+    ){
+        throw new Error(
+            path + "：既存の値が変更されています。"
+        );
+    }
+
+}
+
+
+
+    
     /* =================================================
        お金データの既存内容を保護
     ================================================= */
@@ -1725,11 +2076,18 @@ async function executeImport(preview){
             );
         }
 
+
         assertExistingMoneyDataPreserved(
-            baselineData.money,
-            plan.mainDataCandidate.money,
-            "money"
-        );
+    baselineData.money,
+    plan.mainDataCandidate.money,
+    "money",
+    plan.conflictChoices || {},
+    ["money"]
+);
+
+
+
+        
 
     }
 
@@ -1753,11 +2111,15 @@ async function executeImport(preview){
             );
         }
 
+
+
         assertExistingMoneyDataPreserved(
-            baselineData.familySchedule,
-            plan.mainDataCandidate.familySchedule,
-            "familySchedule"
-        );
+    baselineData.familySchedule,
+    plan.mainDataCandidate.familySchedule,
+    "familySchedule",
+    plan.conflictChoices || {},
+    ["familySchedule"]
+);
 
     }
 
@@ -1782,10 +2144,13 @@ async function executeImport(preview){
         }
 
         assertExistingMoneyDataPreserved(
-            baselineData.sportsCalendar,
-            plan.mainDataCandidate.sportsCalendar,
-            "sportsCalendar"
-        );
+    baselineData.sportsCalendar,
+    plan.mainDataCandidate.sportsCalendar,
+    "sportsCalendar",
+    plan.conflictChoices || {},
+    ["sportsCalendar"]
+);
+
 
     }
 
@@ -1809,59 +2174,52 @@ async function executeImport(preview){
             );
         }
 
+
+
         assertExistingMoneyDataPreserved(
-            baselineData.healthCalendar,
-            plan.mainDataCandidate.healthCalendar,
-            "healthCalendar"
-        );
+    baselineData.healthCalendar,
+    plan.mainDataCandidate.healthCalendar,
+    "healthCalendar",
+    plan.conflictChoices || {},
+    ["healthCalendar"]
+);
 
     }
 
     /* 記念日・お気に入りデータの既存内容を保護 */
 
-const protectedKeys = [
-    "memorialDays",
-    "favoriteEvents",
-    "favoritePhotos",
 
-    /* 予定共有履歴 */
-    "eventShareHistory",
-    "eventShareImportHistory"
-];
+/* =================================================
+   既存データ全項目の内容を保護
+   既存内容は原則変更禁止
+   選択された競合だけバックアップ側への変更を許可
+   新規追加は許可
+================================================= */
 
+for(const key of Object.keys(baselineData)){
 
-    for(const key of protectedKeys){
-
-        const existed =
-            Object.prototype.hasOwnProperty.call(
-                baselineData,
-                key
-            );
-
-        const candidateExists =
-            Object.prototype.hasOwnProperty.call(
-                plan.mainDataCandidate,
-                key
-            );
-
-        if(existed && !candidateExists){
-            throw new Error(
-                "既存の保護対象データが欠落しています: " +
-                key
-            );
-        }
-
-        if(existed){
-
-            assertExistingDataPreserved(
-                baselineData[key],
-                plan.mainDataCandidate[key],
-                key
-            );
-
-        }
-
+    if(
+        !Object.prototype.hasOwnProperty.call(
+            plan.mainDataCandidate,
+            key
+        )
+    ){
+        throw new Error(
+            "PC既存データが取り込み候補から欠落しています: " +
+            key
+        );
     }
+
+    assertExistingDataPreserved(
+        baselineData[key],
+        plan.mainDataCandidate[key],
+        key,
+        plan.conflictChoices || {},
+        [key]
+    );
+
+}
+
 
     /* 既存トップレベルデータをすべて保護 */
 
@@ -1880,6 +2238,14 @@ const protectedKeys = [
         }
 
     }
+
+
+
+
+
+
+
+    
 
     /* =================================================
        保護バックアップを保存・再検査

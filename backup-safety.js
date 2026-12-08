@@ -609,6 +609,17 @@ async function verifyBackupContent(snapshot, backupData){
 
     for(const item of snapshot.media){
 
+        if(
+            !item ||
+            item.id === undefined ||
+            item.id === null ||
+            !item.file
+        ){
+            throw new Error(
+                "保存前のメディア情報が不正です。"
+            );
+        }
+
         const id = String(item.id);
 
         if(expectedMedia.has(id)){
@@ -622,6 +633,17 @@ async function verifyBackupContent(snapshot, backupData){
     }
 
     for(const item of backupData.media){
+
+        if(
+            !item ||
+            item.id === undefined ||
+            item.id === null ||
+            !item.file
+        ){
+            throw new Error(
+                "ZIP内のメディア情報が不正です。"
+            );
+        }
 
         const id = String(item.id);
 
@@ -649,6 +671,42 @@ async function verifyBackupContent(snapshot, backupData){
             );
         }
 
+
+        /* メディアの保存情報を照合 */
+
+        for(const key of Object.keys(original)){
+
+            if(key === "file"){
+                continue;
+            }
+
+            if(
+                !Object.prototype.hasOwnProperty.call(
+                    restored,
+                    key
+                )
+            ){
+                throw new Error(
+                    "メディアの保存情報が不足しています: " +
+                    id + " / " + key
+                );
+            }
+
+            if(
+                stableJSON(original[key]) !==
+                stableJSON(restored[key])
+            ){
+                throw new Error(
+                    "メディアの保存情報が一致しません: " +
+                    id + " / " + key
+                );
+            }
+
+        }
+
+
+        /* メディア本体の情報を照合 */
+
         if(
             original.type !== restored.type ||
             original.file.size !== restored.file.size
@@ -657,6 +715,9 @@ async function verifyBackupContent(snapshot, backupData){
                 "メディア情報が一致しません: " + id
             );
         }
+
+
+        /* メディア本体の実データを照合 */
 
         const originalHash = await calculateSHA256(
             original.file

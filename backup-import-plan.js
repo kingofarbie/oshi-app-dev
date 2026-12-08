@@ -1,4 +1,3 @@
-
 /* =====================================================
    💾 安全な取り込み計画作成
    backup-import-plan.js
@@ -237,72 +236,582 @@ function collectInvalidErrors(preview, errors){
    ID付き配列へ未登録データだけを追加
 ===================================================== */
 
-function addArrayItems(target, comparison, label, errors){
+
+
+function addArrayItems(
+    target,
+    comparison,
+    label,
+    errors,
+    choices,
+    conflictPath
+){
 
     if(!Array.isArray(target)){
-        errors.push(label + "：PC側の形式が配列ではありません");
+        errors.push(
+            label + "：PC側の形式が配列ではありません"
+        );
         return;
     }
 
-    const ids = new Set();
+    function hasId(item){
+        return (
+            item !== null &&
+            typeof item === "object" &&
+            !Array.isArray(item) &&
+            Object.prototype.hasOwnProperty.call(
+                item,
+                "id"
+            )
+        );
+    }
+
+    function sameValue(a, b){
+        try{
+            return (
+                JSON.stringify(a) ===
+                JSON.stringify(b)
+            );
+        }catch(error){
+            return false;
+        }
+    }
+
+    const existingIds = new Set();
+
+    /* =========================================
+       PC側の既存IDを確認
+    ========================================= */
 
     for(const item of target){
 
-        if(!item || item.id == null) continue;
+        if(!hasId(item)) continue;
 
-        const id = String(item.id);
+        const id = item.id;
 
-        if(ids.has(id)){
+        if(
+            id === "" ||
+            id === null
+        ){
+            continue;
+        }
+
+        const key = JSON.stringify(id);
+
+        if(existingIds.has(key)){
             errors.push(
-                label + "：PC側に重複IDがあります：" + id
+                label +
+                "：PC側に重複IDがあります：" +
+                String(id)
             );
             return;
         }
 
-        ids.add(id);
+        existingIds.add(key);
     }
+
+    /* =========================================
+       追加候補を確認
+    ========================================= */
 
     for(const item of getComparisonItems(comparison)){
 
-        if(!item || item.id == null){
-            errors.push(label + "：追加候補にIDがありません");
+        if(
+            target.some(existing =>
+                sameValue(existing, item)
+            )
+        ){
             continue;
         }
 
-        const id = String(item.id);
+        if(!hasId(item)){
+            target.push(cloneJSON(item));
+            continue;
+        }
 
-        if(ids.has(id)){
+        const id = item.id;
+
+        if(
+            id === "" ||
+            id === null
+        ){
+            target.push(cloneJSON(item));
+            continue;
+        }
+
+        const key = JSON.stringify(id);
+
+        if(existingIds.has(key)){
             errors.push(
-                label + "：追加候補のIDが既存データと重複：" + id
+                label +
+                "：追加候補のIDが既存データと重複：" +
+                String(id)
             );
             continue;
         }
 
-        ids.add(id);
+        existingIds.add(key);
         target.push(cloneJSON(item));
     }
+
+    /* =========================================
+       IDが同じで内容が異なる競合
+    ========================================= */
+
+    const conflicts =
+        comparison &&
+        Array.isArray(comparison.conflict)
+            ? comparison.conflict
+            : [];
+
+    for(const conflict of conflicts){
+
+        if(
+            !conflict ||
+            conflict.id === undefined ||
+            conflict.id === null ||
+            !hasId(conflict.backup) ||
+            !hasId(conflict.current)
+        ){
+            errors.push(
+                label + "：競合データの形式が不正です"
+            );
+            continue;
+        }
+
+        const id = conflict.id;
+
+        if(
+            String(conflict.backup.id) !== String(id) ||
+            String(conflict.current.id) !== String(id)
+        ){
+            errors.push(
+                label + "：競合データのIDが一致しません"
+            );
+            continue;
+        }
+
+        const path = Array.isArray(conflictPath)
+            ? conflictPath.map(String)
+            : [String(label)];
+
+        const choice = getConflictChoice(
+            choices,
+            path,
+            id
+        );
+
+        if(choice === "pc"){
+            continue;
+        }
+
+        if(choice !== "backup"){
+            errors.push(
+                label +
+                "：ID " + String(id) +
+                " の採用先が選択されていません"
+            );
+            continue;
+        }
+
+        const index = target.findIndex(item =>
+            hasId(item) &&
+            String(item.id) === String(id)
+        );
+
+        if(index < 0){
+            errors.push(
+                label +
+                "：競合するIDがPC側に見つかりません：" +
+                String(id)
+            );
+            continue;
+        }
+
+        if(!sameValue(target[index], conflict.current)){
+            errors.push(
+                label +
+                "：比較後にPC側のデータが変更されています：" +
+                String(id)
+            );
+            continue;
+        }
+
+        target[index] = cloneJSON(conflict.backup);
+    }
 }
+
+
+
+
+
+
+
+function getConflictChoice(choices, path, identity){
+
+    if(!choices || typeof choices !== "object"){
+        return null;
+    }
+
+    const key = JSON.stringify([
+        path,
+        identity
+    ]);
+
+    return choices[key] || null;
+}
+
+
+/* =========================================
+   階層パスの競合を反映
+========================================= */
+
+function applyPathConflict(
+    target,
+    conflict,
+    choices,
+    errors
+){
+
+    if(
+        !conflict ||
+        !Array.isArray(conflict.path) ||
+        conflict.path.length === 0
+    ){
+        errors.push("階層データ：競合パスが不正です");
+        return;
+    }
+
+    const path = conflict.path.map(String);
+
+    if(path.some(key =>
+        key.length === 0 ||
+        key === "__proto__" ||
+        key === "prototype" ||
+        key === "constructor"
+    )){
+        errors.push("階層データ：安全でない競合パスです");
+        return;
+    }
+
+    const identity =
+        Object.prototype.hasOwnProperty.call(
+            conflict,
+            "id"
+        )
+            ? conflict.id
+            : null;
+
+    const choice = getConflictChoice(
+        choices,
+        path,
+        identity
+    );
+
+    if(choice === "pc"){
+        return;
+    }
+
+    if(choice !== "backup"){
+        errors.push(
+            "階層データ：採用先が選択されていません：" +
+            path.join(".")
+        );
+        return;
+    }
+
+    let parent = target;
+
+    for(let i = 0; i < path.length - 1; i++){
+
+        const key = path[i];
+
+        if(
+            !parent ||
+            typeof parent !== "object" ||
+            !Object.prototype.hasOwnProperty.call(
+                parent,
+                key
+            )
+        ){
+            errors.push(
+                "階層データ：競合対象が見つかりません：" +
+                path.join(".")
+            );
+            return;
+        }
+
+        parent = parent[key];
+    }
+
+    const finalKey = path[path.length - 1];
+
+    if(
+        !parent ||
+        typeof parent !== "object" ||
+        !Object.prototype.hasOwnProperty.call(
+            parent,
+            finalKey
+        )
+    ){
+        errors.push(
+            "階層データ：競合対象が見つかりません：" +
+            path.join(".")
+        );
+        return;
+    }
+
+    if(
+        JSON.stringify(parent[finalKey]) !==
+        JSON.stringify(conflict.current)
+    ){
+        errors.push(
+            "階層データ：比較後にPC側の値が変更されています：" +
+            path.join(".")
+        );
+        return;
+    }
+
+    parent[finalKey] = cloneJSON(conflict.backup);
+}
+
+/* =========================================
+   配列の競合を選択結果に従って反映
+========================================= */
+
+function applyArrayConflicts(
+    target,
+    comparison,
+    path,
+    choices,
+    errors
+){
+
+    if(!Array.isArray(target)){
+        errors.push(path + "：競合反映先が配列ではありません");
+        return;
+    }
+
+    const conflicts =
+        comparison &&
+        Array.isArray(comparison.conflict)
+            ? comparison.conflict
+            : [];
+
+    for(const conflict of conflicts){
+
+        if(
+            !conflict ||
+            !Object.prototype.hasOwnProperty.call(
+                conflict,
+                "id"
+            )
+        ){
+            errors.push(path + "：競合情報のIDが不正です");
+            continue;
+        }
+
+        const choice = getConflictChoice(
+            choices,
+            path,
+            conflict.id
+        );
+
+        if(choice === "pc"){
+            continue;
+        }
+
+        if(choice !== "backup"){
+            errors.push(
+                path + "：競合の採用先が選択されていません：" +
+                String(conflict.id)
+            );
+            continue;
+        }
+
+        const index = target.findIndex(item =>
+            item !== null &&
+            typeof item === "object" &&
+            !Array.isArray(item) &&
+            Object.prototype.hasOwnProperty.call(item, "id") &&
+            JSON.stringify(item.id) ===
+                JSON.stringify(conflict.id)
+        );
+
+        if(index < 0){
+            errors.push(
+                path + "：競合対象がPC側に見つかりません：" +
+                String(conflict.id)
+            );
+            continue;
+        }
+
+        if(
+            JSON.stringify(target[index]) !==
+            JSON.stringify(conflict.current)
+        ){
+            errors.push(
+                path + "：比較後にPC側のデータが変更されています：" +
+                String(conflict.id)
+            );
+            continue;
+        }
+
+        target[index] = cloneJSON(conflict.backup);
+    }
+}
+
+
+/* =========================================
+   オブジェクトの競合を選択結果に従って反映
+========================================= */
+
+function applyObjectConflicts(
+    target,
+    comparison,
+    path,
+    choices,
+    errors
+){
+
+    if(!isObject(target)){
+        errors.push(path + "：競合反映先がオブジェクトではありません");
+        return;
+    }
+
+    const conflicts =
+        comparison &&
+        Array.isArray(comparison.conflict)
+            ? comparison.conflict
+            : [];
+
+    for(const conflict of conflicts){
+
+        if(
+            !conflict ||
+            typeof conflict.key !== "string" ||
+            conflict.key.length === 0 ||
+            conflict.key === "__proto__" ||
+            conflict.key === "prototype" ||
+            conflict.key === "constructor"
+        ){
+            errors.push(path + "：競合情報のキーが不正です");
+            continue;
+        }
+
+        const choice = getConflictChoice(
+            choices,
+            path,
+            conflict.key
+        );
+
+        if(choice === "pc"){
+            continue;
+        }
+
+        if(choice !== "backup"){
+            errors.push(
+                path + "：競合の採用先が選択されていません：" +
+                conflict.key
+            );
+            continue;
+        }
+
+        if(!hasOwn(target, conflict.key)){
+            errors.push(
+                path + "：競合対象のキーがPC側にありません：" +
+                conflict.key
+            );
+            continue;
+        }
+
+        if(
+            JSON.stringify(target[conflict.key]) !==
+            JSON.stringify(conflict.current)
+        ){
+            errors.push(
+                path + "：比較後にPC側のデータが変更されています：" +
+                conflict.key
+            );
+            continue;
+        }
+
+        target[conflict.key] = cloneJSON(conflict.backup);
+    }
+}
+
 
 
 /* =====================================================
    オブジェクトの未登録キーだけを追加
 ===================================================== */
 
-function addObjectItems(target, comparison, label, errors){
+
+function addObjectItems(
+    target,
+    comparison,
+    label,
+    errors,
+    choices,
+    conflictPath
+){
 
     if(!isObject(target)){
-        errors.push(label + "：PC側の形式がオブジェクトではありません");
+        errors.push(
+            label + "：PC側の形式がオブジェクトではありません"
+        );
         return;
     }
 
+    function sameValue(a, b){
+        try{
+            return JSON.stringify(a) === JSON.stringify(b);
+        }catch(error){
+            return false;
+        }
+    }
+
+    function isSafeKey(key){
+        return (
+            typeof key === "string" &&
+            key.length > 0 &&
+            key !== "__proto__" &&
+            key !== "prototype" &&
+            key !== "constructor"
+        );
+    }
+
+    /* =========================================
+       新規キーの追加
+    ========================================= */
+
     for(const item of getComparisonItems(comparison)){
 
-        if(!item || typeof item.key !== "string"){
-            errors.push(label + "：追加候補のキーが不正です");
+        if(
+            !item ||
+            typeof item.key !== "string" ||
+            !Object.prototype.hasOwnProperty.call(item, "value")
+        ){
+            errors.push(
+                label + "：追加候補のキーまたは内容が不正です"
+            );
+            continue;
+        }
+
+        if(!isSafeKey(item.key)){
+            errors.push(
+                label + "：追加候補のキーが安全ではありません：" +
+                item.key
+            );
             continue;
         }
 
         if(hasOwn(target, item.key)){
+
+            if(sameValue(target[item.key], item.value)){
+                continue;
+            }
+
             errors.push(
                 label + "：追加候補のキーが既存と重複：" +
                 item.key
@@ -313,6 +822,73 @@ function addObjectItems(target, comparison, label, errors){
         target[item.key] = cloneJSON(item.value);
     }
 
+    /* =========================================
+       同じキーの競合
+    ========================================= */
+
+    const conflicts =
+        comparison &&
+        Array.isArray(comparison.conflict)
+            ? comparison.conflict
+            : [];
+
+    for(const conflict of conflicts){
+
+        if(
+            !conflict ||
+            typeof conflict.key !== "string" ||
+            !isSafeKey(conflict.key) ||
+            !Object.prototype.hasOwnProperty.call(conflict, "backup") ||
+            !Object.prototype.hasOwnProperty.call(conflict, "current")
+        ){
+            errors.push(
+                label + "：競合データの形式が不正です"
+            );
+            continue;
+        }
+
+        const path = Array.isArray(conflictPath)
+            ? conflictPath.map(String).concat(conflict.key)
+            : [String(label), conflict.key];
+
+        const choice = getConflictChoice(
+            choices,
+            path,
+            null
+        );
+
+        if(choice === "pc"){
+            continue;
+        }
+
+        if(choice !== "backup"){
+            errors.push(
+                label + "：" +
+                conflict.key +
+                " の採用先が選択されていません"
+            );
+            continue;
+        }
+
+        if(!hasOwn(target, conflict.key)){
+            errors.push(
+                label + "：競合するキーがPC側に見つかりません：" +
+                conflict.key
+            );
+            continue;
+        }
+
+        if(!sameValue(target[conflict.key], conflict.current)){
+            errors.push(
+                label +
+                "：比較後にPC側のデータが変更されています：" +
+                conflict.key
+            );
+            continue;
+        }
+
+        target[conflict.key] = cloneJSON(conflict.backup);
+    }
 }
 
 
@@ -327,7 +903,23 @@ function addObjectItems(target, comparison, label, errors){
    ・競合項目は保留
 ===================================================== */
 
-function buildMoneyCandidate(currentMoney, comparison, errors){
+
+function buildMoneyCandidate(
+    currentMoney,
+    comparison,
+    errors,
+    choices
+){
+
+    if(
+        currentMoney !== undefined &&
+        !isObject(currentMoney)
+    ){
+        errors.push(
+            "money：PC側の保存形式が不正なため、既存データを保持して保留しました"
+        );
+        return currentMoney;
+    }
 
     const candidate = isObject(currentMoney)
         ? cloneJSON(currentMoney)
@@ -360,7 +952,71 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
         "oshiDisplaySlots"
     ];
 
-    /* 既知の配列 */
+    function sameValue(a, b){
+        try{
+            return JSON.stringify(a) === JSON.stringify(b);
+        }catch(error){
+            return false;
+        }
+    }
+
+    function applyWholeValueConflicts(key, section){
+
+        const conflicts =
+            section && Array.isArray(section.conflict)
+                ? section.conflict
+                : [];
+
+        conflicts.forEach(conflict => {
+
+            if(
+                !conflict ||
+                conflict.key !== key ||
+                !hasOwn(conflict, "backup") ||
+                !hasOwn(conflict, "current")
+            ){
+                errors.push(
+                    "money." + key + "：競合データの形式が不正です"
+                );
+                return;
+            }
+
+            const choice = getConflictChoice(
+                choices,
+                ["money", key],
+                null
+            );
+
+            if(choice === "pc"){
+                return;
+            }
+
+            if(choice !== "backup"){
+                errors.push(
+                    "money." + key + "：採用先が選択されていません"
+                );
+                return;
+            }
+
+            if(
+                !hasOwn(candidate, key) ||
+                !sameValue(candidate[key], conflict.current)
+            ){
+                errors.push(
+                    "money." + key +
+                    "：比較後にPC側のデータが変更されています"
+                );
+                return;
+            }
+
+            candidate[key] = cloneJSON(conflict.backup);
+        });
+    }
+
+    /* =========================================
+       既知の配列
+    ========================================= */
+
     arrayKeys.forEach(key => {
 
         const section = sections[key];
@@ -369,7 +1025,9 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
 
         if(!Array.isArray(candidate[key])){
             if(hasOwn(candidate, key)){
-                errors.push(key + "：PC側の保存形式が不正です");
+                errors.push(
+                    key + "：PC側の保存形式が不正です"
+                );
                 return;
             }
             candidate[key] = [];
@@ -379,11 +1037,16 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
             candidate[key],
             section,
             "money." + key,
-            errors
+            errors,
+            choices,
+            ["money", key]
         );
     });
 
-    /* 既知のオブジェクト */
+    /* =========================================
+       既知のオブジェクト
+    ========================================= */
+
     objectKeys.forEach(key => {
 
         const section = sections[key];
@@ -392,7 +1055,9 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
 
         if(!isObject(candidate[key])){
             if(hasOwn(candidate, key)){
-                errors.push(key + "：PC側の保存形式が不正です");
+                errors.push(
+                    key + "：PC側の保存形式が不正です"
+                );
                 return;
             }
             candidate[key] = {};
@@ -402,11 +1067,16 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
             candidate[key],
             section,
             "money." + key,
-            errors
+            errors,
+            choices,
+            ["money", key]
         );
     });
 
-    /* 単独の設定値 */
+    /* =========================================
+       単独の設定値
+    ========================================= */
+
     scalarKeys.forEach(key => {
 
         const section = sections[key];
@@ -417,21 +1087,39 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
 
         items.forEach(item => {
 
-            if(!item || item.key !== key){
-                errors.push(key + "：追加候補の形式が不正です");
+            if(
+                !item ||
+                item.key !== key ||
+                !hasOwn(item, "value")
+            ){
+                errors.push(
+                    key + "：追加候補の形式が不正です"
+                );
                 return;
             }
 
             if(hasOwn(candidate, key)){
-                errors.push(key + "：既存設定があるため保留しました");
+
+                if(sameValue(candidate[key], item.value)){
+                    return;
+                }
+
+                errors.push(
+                    key + "：既存設定と競合しています"
+                );
                 return;
             }
 
             candidate[key] = cloneJSON(item.value);
         });
+
+        applyWholeValueConflicts(key, section);
     });
 
-    /* 配列全体で扱う設定 */
+    /* =========================================
+       配列全体で扱う設定
+    ========================================= */
+
     wholeArrayKeys.forEach(key => {
 
         const section = sections[key];
@@ -442,26 +1130,40 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
 
         items.forEach(item => {
 
-            if(!item || item.key !== key){
-                errors.push(key + "：追加候補の形式が不正です");
-                return;
-            }
-
-            if(!Array.isArray(item.value)){
-                errors.push(key + "：バックアップ側の形式が不正です");
+            if(
+                !item ||
+                item.key !== key ||
+                !hasOwn(item, "value") ||
+                !Array.isArray(item.value)
+            ){
+                errors.push(
+                    key + "：バックアップ側の形式が不正です"
+                );
                 return;
             }
 
             if(hasOwn(candidate, key)){
-                errors.push(key + "：既存データがあるため保留しました");
+
+                if(sameValue(candidate[key], item.value)){
+                    return;
+                }
+
+                errors.push(
+                    key + "：既存データと競合しています"
+                );
                 return;
             }
 
             candidate[key] = cloneJSON(item.value);
         });
+
+        applyWholeValueConflicts(key, section);
     });
 
-    /* 未知の項目も候補に反映 */
+    /* =========================================
+       未知の項目も候補に反映
+    ========================================= */
+
     Object.keys(sections).forEach(key => {
 
         if(
@@ -479,20 +1181,40 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
 
         const items = getComparisonItems(section);
 
-        if(!items.length) return;
+        const conflicts =
+            Array.isArray(section.conflict)
+                ? section.conflict
+                : [];
+
+        if(
+            items.length === 0 &&
+            conflicts.length === 0
+        ){
+            return;
+        }
 
         /* 配列形式の追加候補 */
-        const isArrayItems = items.every(item =>
-            item &&
-            typeof item === "object" &&
-            !hasOwn(item, "key")
-        );
+        const isArrayItems =
+            items.length > 0 &&
+            items.every(item =>
+                item &&
+                typeof item === "object" &&
+                !hasOwn(item, "key")
+            );
 
-        if(isArrayItems){
+        if(
+            isArrayItems ||
+            (
+                items.length === 0 &&
+                Array.isArray(candidate[key])
+            )
+        ){
 
             if(!Array.isArray(candidate[key])){
                 if(hasOwn(candidate, key)){
-                    errors.push(key + "：PC側の保存形式が不正です");
+                    errors.push(
+                        key + "：PC側の保存形式が不正です"
+                    );
                     return;
                 }
                 candidate[key] = [];
@@ -502,7 +1224,9 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
                 candidate[key],
                 section,
                 "money." + key,
-                errors
+                errors,
+                choices,
+                ["money", key]
             );
 
             return;
@@ -516,27 +1240,49 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
             hasOwn(item, "value")
         );
 
-        if(!isKeyValueItems){
-            errors.push(key + "：未知の項目の追加形式を確認できません");
+        if(
+            items.length > 0 &&
+            !isKeyValueItems
+        ){
+            errors.push(
+                key + "：未知の項目の追加形式を確認できません"
+            );
             return;
         }
 
         /* 項目自身の値なら単独設定として扱う */
-        if(items.every(item => item.key === key)){
+        if(
+            items.length > 0 &&
+            items.every(item => item.key === key)
+        ){
 
-            if(hasOwn(candidate, key)){
-                errors.push(key + "：既存データがあるため保留しました");
-                return;
-            }
+            items.forEach(item => {
 
-            candidate[key] = cloneJSON(items[0].value);
+                if(hasOwn(candidate, key)){
+
+                    if(sameValue(candidate[key], item.value)){
+                        return;
+                    }
+
+                    errors.push(
+                        key + "：既存データと競合しています"
+                    );
+                    return;
+                }
+
+                candidate[key] = cloneJSON(item.value);
+            });
+
+            applyWholeValueConflicts(key, section);
             return;
         }
 
         /* それ以外はオブジェクトのキー単位 */
         if(!isObject(candidate[key])){
             if(hasOwn(candidate, key)){
-                errors.push(key + "：PC側の保存形式が不正です");
+                errors.push(
+                    key + "：PC側の保存形式が不正です"
+                );
                 return;
             }
             candidate[key] = {};
@@ -546,7 +1292,9 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
             candidate[key],
             section,
             "money." + key,
-            errors
+            errors,
+            choices,
+            ["money", key]
         );
     });
 
@@ -558,16 +1306,17 @@ function buildMoneyCandidate(currentMoney, comparison, errors){
    👨‍👩‍👧‍👦 家族予定の追加候補作成
 ===================================================== */
 
+
 function buildFamilyScheduleCandidate(
     currentFamily,
     comparison,
-    errors
+    errors,
+    choices
 ){
 
     if(!comparison){
         return currentFamily;
     }
-
 
     const keys = [
         "members",
@@ -576,25 +1325,43 @@ function buildFamilyScheduleCandidate(
         "exceptions"
     ];
 
-    const hasAdditions = keys.some(key =>
-        getComparisonItems(comparison[key]).length > 0
+    const unknownItems =
+        Array.isArray(comparison.unknown)
+            ? comparison.unknown
+            : [];
+
+    const unknownAdditions = unknownItems.filter(
+        item => item && item.status === "add"
     );
+
+    const unknownConflicts = unknownItems.filter(
+        item => item && item.status === "conflict"
+    );
+
+    const hasAdditions =
+        keys.some(key => {
+            const section = comparison[key];
+
+            return (
+                getComparisonItems(section).length > 0 ||
+                (
+                    section &&
+                    Array.isArray(section.conflict) &&
+                    section.conflict.length > 0
+                )
+            );
+        }) ||
+        unknownAdditions.length > 0 ||
+        unknownConflicts.length > 0;
 
     if(!hasAdditions){
         return currentFamily;
     }
 
-
-    let candidate = currentFamily;
-
-
-    /* -----------------------------------------------
-       家族予定データがまだない場合だけ新規作成
-    ----------------------------------------------- */
-
-    if(candidate === undefined || candidate === null){
-        candidate = {};
-    }
+    let candidate =
+        currentFamily === undefined || currentFamily === null
+            ? {}
+            : cloneJSON(currentFamily);
 
     if(!isObject(candidate)){
         errors.push(
@@ -603,16 +1370,8 @@ function buildFamilyScheduleCandidate(
         return currentFamily;
     }
 
-
     /* -----------------------------------------------
-       4項目を個別に追加
-
-       members
-       events
-       rules
-       exceptions
-
-       既存配列は変更せず、未登録IDだけ追加する。
+       家族予定4項目
     ----------------------------------------------- */
 
     keys.forEach(key => {
@@ -623,17 +1382,21 @@ function buildFamilyScheduleCandidate(
 
         const additions = getComparisonItems(section);
 
-        if(additions.length === 0) return;
+        const conflicts =
+            Array.isArray(section.conflict)
+                ? section.conflict
+                : [];
 
-
-        /* -------------------------------------------
-           既存プロパティがない場合のみ空配列を用意
-        ------------------------------------------- */
+        if(
+            additions.length === 0 &&
+            conflicts.length === 0
+        ){
+            return;
+        }
 
         if(!hasOwn(candidate, key)){
             candidate[key] = [];
         }
-
 
         if(!Array.isArray(candidate[key])){
             errors.push(
@@ -643,19 +1406,126 @@ function buildFamilyScheduleCandidate(
             return;
         }
 
-
         addArrayItems(
             candidate[key],
             section,
             "familySchedule." + key,
-            errors
+            errors,
+            choices,
+            ["familySchedule", key]
         );
 
     });
 
+    /* -----------------------------------------------
+       未知の家族予定項目の追加
+    ----------------------------------------------- */
+
+    unknownAdditions.forEach(item => {
+
+        const key = item.key;
+
+        if(
+            typeof key !== "string" ||
+            key.length === 0 ||
+            key === "__proto__" ||
+            key === "prototype" ||
+            key === "constructor" ||
+            !hasOwn(item, "backup")
+        ){
+            errors.push(
+                "familySchedule：未知の項目の追加形式が不正です"
+            );
+            return;
+        }
+
+        if(!hasOwn(candidate, key)){
+
+            candidate[key] = cloneJSON(item.backup);
+            return;
+        }
+
+        let same = false;
+
+        try{
+            same =
+                JSON.stringify(candidate[key]) ===
+                JSON.stringify(item.backup);
+        }catch(error){
+            same = false;
+        }
+
+        if(!same){
+            errors.push(
+                "familySchedule." + key +
+                "：既存データと競合しています"
+            );
+        }
+
+    });
+
+    /* -----------------------------------------------
+       未知の家族予定項目の競合
+    ----------------------------------------------- */
+
+    unknownConflicts.forEach(item => {
+
+        const key = item.key;
+
+        if(
+            typeof key !== "string" ||
+            key.length === 0 ||
+            key === "__proto__" ||
+            key === "prototype" ||
+            key === "constructor" ||
+            !hasOwn(item, "backup") ||
+            !hasOwn(item, "current")
+        ){
+            errors.push(
+                "familySchedule：未知の項目の競合形式が不正です"
+            );
+            return;
+        }
+
+        const choice = getConflictChoice(
+            choices,
+            ["familySchedule", key],
+            null
+        );
+
+        if(choice === "pc"){
+            return;
+        }
+
+        if(choice !== "backup"){
+            errors.push(
+                "familySchedule." + key +
+                "：採用先が選択されていません"
+            );
+            return;
+        }
+
+        if(
+            !hasOwn(candidate, key) ||
+            JSON.stringify(candidate[key]) !==
+                JSON.stringify(item.current)
+        ){
+            errors.push(
+                "familySchedule." + key +
+                "：比較後にPC側のデータが変更されています"
+            );
+            return;
+        }
+
+        candidate[key] = cloneJSON(item.backup);
+
+    });
 
     return candidate;
 }
+
+
+
 
 
 /* =====================================================
@@ -663,30 +1533,85 @@ function buildFamilyScheduleCandidate(
 ===================================================== */
 
 
+
+
 function buildMainDataCandidate(currentData, comparison){
 
-    const candidate = cloneJSON(currentData);
+    const candidate = cloneJSON(
+        isObject(currentData) ? currentData : {}
+    );
+
     const errors = [];
+    const items = comparison?.items || {};
+    const choices = comparison?.conflictChoices || {};
+
+    function sameValue(a, b){
+        try{
+            return JSON.stringify(a) === JSON.stringify(b);
+        }catch(error){
+            return false;
+        }
+    }
+
+    function isSafeKey(key){
+        return (
+            typeof key === "string" &&
+            key.length > 0 &&
+            key !== "__proto__" &&
+            key !== "prototype" &&
+            key !== "constructor"
+        );
+    }
+
+    function prepareArray(key, label){
+
+        if(!hasOwn(candidate, key)){
+            candidate[key] = [];
+            return true;
+        }
+
+        if(!Array.isArray(candidate[key])){
+            errors.push(
+                label + "：PC側の形式が配列ではないため保留"
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    function prepareObject(key, label){
+
+        if(!hasOwn(candidate, key)){
+            candidate[key] = {};
+            return true;
+        }
+
+        if(!isObject(candidate[key])){
+            errors.push(
+                label + "：PC側の形式が不正なため保留"
+            );
+            return false;
+        }
+
+        return true;
+    }
 
     /* -----------------------------------------------
        推し一覧
     ----------------------------------------------- */
 
-    if(comparison.oshiList){
+    if(comparison?.oshiList){
 
-        if(!Array.isArray(candidate.oshiList)){
-
-            errors.push(
-                "oshiList：PC側の形式が配列ではありません"
-            );
-
-        }else{
+        if(prepareArray("oshiList", "oshiList")){
 
             addArrayItems(
                 candidate.oshiList,
                 comparison.oshiList,
                 "oshiList",
-                errors
+                errors,
+                choices,
+                ["oshiList"]
             );
         }
     }
@@ -695,21 +1620,17 @@ function buildMainDataCandidate(currentData, comparison){
        推し詳細
     ----------------------------------------------- */
 
-    if(comparison.oshiDetails){
+    if(comparison?.oshiDetails){
 
-        if(!isObject(candidate.oshiDetails)){
-
-            errors.push(
-                "oshiDetails：PC側の形式が不正です"
-            );
-
-        }else{
+        if(prepareObject("oshiDetails", "oshiDetails")){
 
             addObjectItems(
                 candidate.oshiDetails,
                 comparison.oshiDetails,
                 "oshiDetails",
-                errors
+                errors,
+                choices,
+                ["oshiDetails"]
             );
         }
     }
@@ -718,15 +1639,9 @@ function buildMainDataCandidate(currentData, comparison){
        推し記録
     ----------------------------------------------- */
 
-    if(comparison.oshiRecords){
+    if(comparison?.oshiRecords){
 
-        if(!isObject(candidate.oshiRecords)){
-
-            errors.push(
-                "oshiRecords：PC側がオブジェクト形式ではないため保留"
-            );
-
-        }else{
+        if(prepareObject("oshiRecords", "oshiRecords")){
 
             const recordIds = new Set();
 
@@ -742,14 +1657,15 @@ function buildMainDataCandidate(currentData, comparison){
                 });
             });
 
-            getComparisonItems(comparison.oshiRecords).forEach(record => {
+            getComparisonItems(
+                comparison.oshiRecords
+            ).forEach(record => {
 
                 if(
                     !record ||
                     record.id == null ||
                     !record.oshiId
                 ){
-
                     errors.push(
                         "oshiRecords：追加候補の情報が不足しています"
                     );
@@ -757,22 +1673,19 @@ function buildMainDataCandidate(currentData, comparison){
                 }
 
                 const id = String(record.id);
+                const oshiId = String(record.oshiId);
 
                 if(recordIds.has(id)){
-
                     errors.push(
-                        "oshiRecords：ID重複のため保留：" + id
+                        "oshiRecords：ID重複のため追加できません：" + id
                     );
                     return;
                 }
-
-                const oshiId = String(record.oshiId);
 
                 if(
                     hasOwn(candidate.oshiRecords, oshiId) &&
                     !Array.isArray(candidate.oshiRecords[oshiId])
                 ){
-
                     errors.push(
                         "oshiRecords：" + oshiId +
                         " の保存形式が不正です"
@@ -790,6 +1703,133 @@ function buildMainDataCandidate(currentData, comparison){
 
                 recordIds.add(id);
             });
+
+            /* 同じIDの競合を選択に従って処理 */
+
+            (comparison.oshiRecords.conflict || []).forEach(conflict => {
+
+                if(
+                    !conflict ||
+                    conflict.id == null ||
+                    !conflict.backup ||
+                    !conflict.current
+                ){
+                    errors.push(
+                        "oshiRecords：競合データの形式が不正です"
+                    );
+                    return;
+                }
+
+                const choice = getConflictChoice(
+                    choices,
+                    ["oshiRecords"],
+                    conflict.id
+                );
+
+                if(choice === "pc"){
+                    return;
+                }
+
+                if(choice !== "backup"){
+                    errors.push(
+                        "oshiRecords：" + conflict.id +
+                        " の採用先が選択されていません"
+                    );
+                    return;
+                }
+
+                const backupRecord = conflict.backup;
+                const currentRecord = conflict.current;
+
+                if(
+                    backupRecord.id == null ||
+                    String(backupRecord.id) !== String(conflict.id) ||
+                    !backupRecord.oshiId ||
+                    currentRecord.id == null ||
+                    String(currentRecord.id) !== String(conflict.id)
+                ){
+                    errors.push(
+                        "oshiRecords：" + conflict.id +
+                        " の競合情報が一致しません"
+                    );
+                    return;
+                }
+
+                let found = null;
+
+                Object.entries(candidate.oshiRecords).some(
+                    ([key, records]) => {
+
+                        if(!Array.isArray(records)) return false;
+
+                        const index = records.findIndex(record =>
+                            record &&
+                            record.id != null &&
+                            String(record.id) === String(conflict.id)
+                        );
+
+                        if(index < 0) return false;
+
+                        found = {
+                            key,
+                            records,
+                            index
+                        };
+
+                        return true;
+                    }
+                );
+
+                if(!found){
+                    errors.push(
+                        "oshiRecords：" + conflict.id +
+                        " の既存データが見つかりません"
+                    );
+                    return;
+                }
+
+                if(!sameValue(
+                    found.records[found.index],
+                    currentRecord
+                )){
+                    errors.push(
+                        "oshiRecords：" + conflict.id +
+                        " は比較後にPC側のデータが変更されています"
+                    );
+                    return;
+                }
+
+                const newOshiId = String(backupRecord.oshiId);
+
+                if(
+                    hasOwn(candidate.oshiRecords, newOshiId) &&
+                    !Array.isArray(candidate.oshiRecords[newOshiId])
+                ){
+                    errors.push(
+                        "oshiRecords：" + newOshiId +
+                        " の保存形式が不正です"
+                    );
+                    return;
+                }
+
+                if(found.key === newOshiId){
+
+                    found.records[found.index] =
+                        cloneJSON(backupRecord);
+
+                }else{
+
+                    found.records.splice(found.index, 1);
+
+                    if(!hasOwn(candidate.oshiRecords, newOshiId)){
+                        candidate.oshiRecords[newOshiId] = [];
+                    }
+
+                    candidate.oshiRecords[newOshiId].push(
+                        cloneJSON(backupRecord)
+                    );
+                }
+            });
         }
     }
 
@@ -802,93 +1842,41 @@ function buildMainDataCandidate(currentData, comparison){
         "categories",
         "plannerNotes",
         "plannerStickerPlacements",
-        "anniversaryDays"
-    ].forEach(key => {
-
-        const item = comparison.items[key];
-
-        if(!item) return;
-
-        if(!Array.isArray(candidate[key])){
-
-            errors.push(
-                key + "：PC側の形式が配列ではありません"
-            );
-            return;
-        }
-
-        addArrayItems(
-            candidate[key],
-            item,
-            key,
-            errors
-        );
-    });
-
-
-
-        /* -----------------------------------------------
-       予定共有履歴
-       既存履歴を保持して新規IDだけ追加
-    ----------------------------------------------- */
-
-    [
+        "anniversaryDays",
         "eventShareHistory",
         "eventShareImportHistory"
     ].forEach(key => {
 
-        const item = comparison.items[key];
+        const item = items[key];
 
         if(!item) return;
-
-        /*
-         * PC側にまだ履歴の保存先がない場合だけ
-         * 空配列を準備する
-         */
-
-        if(!hasOwn(candidate, key)){
-            candidate[key] = [];
-        }
-
-        if(!Array.isArray(candidate[key])){
-
-            errors.push(
-                key + "：PC側の形式が配列ではないため保留"
-            );
-            return;
-        }
+        if(!prepareArray(key, key)) return;
 
         addArrayItems(
             candidate[key],
             item,
             key,
-            errors
+            errors,
+            choices,
+            [key]
         );
     });
-
-
-
-
 
     /* -----------------------------------------------
        日付キーの思い出
     ----------------------------------------------- */
 
-    if(comparison.items.dayMemories){
+    if(items.dayMemories){
 
-        if(!isObject(candidate.dayMemories)){
-
-            errors.push(
-                "dayMemories：PC側の形式が不正です"
-            );
-
-        }else{
+        if(prepareObject("dayMemories", "dayMemories")){
 
             addObjectItems(
                 candidate.dayMemories,
-                comparison.items.dayMemories,
+                items.dayMemories,
                 "dayMemories",
-                errors
+                errors,
+                choices,
+                ["dayMemories"]
             );
         }
     }
@@ -897,58 +1885,18 @@ function buildMainDataCandidate(currentData, comparison){
        設定
     ----------------------------------------------- */
 
-    if(comparison.items.settings){
+    if(items.settings){
 
-        if(!isObject(candidate.settings)){
-
-            errors.push(
-                "settings：PC側の形式が不正です"
-            );
-
-        }else{
-
-            const settingResult = comparison.items.settings;
+        if(prepareObject("settings", "settings")){
 
             addObjectItems(
                 candidate.settings,
-                settingResult,
+                items.settings,
                 "settings",
-                errors
+                errors,
+                choices,
+                ["settings"]
             );
-
-            /*
-             * notificationsは内部キー単位で追加。
-             * 既存の通知設定は変更しない。
-             */
-
-            const notificationConflict =
-                (settingResult.conflict || []).find(
-                    item => item.key === "notifications"
-                );
-
-            if(notificationConflict){
-
-                const backupValue =
-                    notificationConflict.backup;
-
-                const currentValue =
-                    candidate.settings.notifications;
-
-                if(
-                    isObject(backupValue) &&
-                    isObject(currentValue)
-                ){
-
-                    Object.entries(backupValue).forEach(
-                        ([key, value]) => {
-
-                            if(!hasOwn(currentValue, key)){
-                                currentValue[key] = cloneJSON(value);
-                            }
-                        }
-                    );
-                }
-            }
         }
     }
 
@@ -956,44 +1904,40 @@ function buildMainDataCandidate(currentData, comparison){
        お気に入り
     ----------------------------------------------- */
 
-    if(comparison.items.favorites){
+    if(items.favorites){
 
-        if(!isObject(candidate.favorites)){
-
-            errors.push(
-                "favorites：PC側の形式が不正です"
-            );
-
-        }else{
+        if(prepareObject("favorites", "favorites")){
 
             addObjectItems(
                 candidate.favorites,
-                comparison.items.favorites,
+                items.favorites,
                 "favorites",
-                errors
+                errors,
+                choices,
+                ["favorites"]
             );
         }
     }
 
     /* ===============================================
-       スポーツ・健康の階層データ追加
+       階層データ追加共通処理
     =============================================== */
 
     function applyNestedAdd(target, path, value, label){
 
         if(
+            !isObject(target) ||
             !Array.isArray(path) ||
             path.length === 0 ||
             path.some(part =>
                 typeof part !== "string" ||
-                part.length === 0
+                !isSafeKey(part)
             )
         ){
-
             errors.push(
                 label + "：追加先の階層情報が不正です"
             );
-            return;
+            return false;
         }
 
         let parent = target;
@@ -1007,12 +1951,12 @@ function buildMainDataCandidate(currentData, comparison){
             }
 
             if(!isObject(parent[key])){
-
                 errors.push(
-                    label + "：" + path.slice(0, i + 1).join(".") +
+                    label + "：" +
+                    path.slice(0, i + 1).join(".") +
                     " の保存形式が不正です"
                 );
-                return;
+                return false;
             }
 
             parent = parent[key];
@@ -1022,109 +1966,329 @@ function buildMainDataCandidate(currentData, comparison){
 
         if(hasOwn(parent, finalKey)){
 
+            if(sameValue(parent[finalKey], value)){
+                return true;
+            }
+
             errors.push(
-                label + "：既存データがあるため保留：" +
+                label +
+                "：既存データがあるため保留：" +
                 path.join(".")
+            );
+            return false;
+        }
+
+        parent[finalKey] = cloneJSON(value);
+
+        return true;
+    }
+
+    /* ===============================================
+       階層データ競合共通処理
+    =============================================== */
+
+    function applyNestedConflicts(target, conflicts, label){
+
+        if(conflicts === undefined) return;
+
+        if(!Array.isArray(conflicts)){
+            errors.push(
+                label + "：競合候補の形式が不正です"
             );
             return;
         }
 
-        parent[finalKey] = cloneJSON(value);
+        conflicts.forEach(conflict => {
+
+            if(
+                !conflict ||
+                !Array.isArray(conflict.path) ||
+                !hasOwn(conflict, "backup") ||
+                !hasOwn(conflict, "current")
+            ){
+                errors.push(
+                    label + "：競合データの形式が不正です"
+                );
+                return;
+            }
+
+            const originalPath =
+                conflict.path.map(String);
+
+            let path = originalPath.slice();
+
+            if(path[0] === label){
+                path = path.slice(1);
+            }
+
+            if(path.some(part => !isSafeKey(part))){
+                errors.push(
+                    label + "：競合パスが不正です"
+                );
+                return;
+            }
+
+            const identity =
+                hasOwn(conflict, "id")
+                    ? conflict.id
+                    : null;
+
+            const choice = getConflictChoice(
+                choices,
+                originalPath,
+                identity
+            );
+
+            if(choice === "pc"){
+                return;
+            }
+
+            if(choice !== "backup"){
+                errors.push(
+                    label + "：" +
+                    path.join(".") +
+                    " の採用先が選択されていません"
+                );
+                return;
+            }
+
+            if(identity !== null){
+
+                let targetArray = target;
+
+                for(const key of path){
+
+                    if(
+                        !targetArray ||
+                        typeof targetArray !== "object" ||
+                        !hasOwn(targetArray, key)
+                    ){
+                        errors.push(
+                            label + "：競合配列が見つかりません"
+                        );
+                        return;
+                    }
+
+                    targetArray = targetArray[key];
+                }
+
+                if(!Array.isArray(targetArray)){
+                    errors.push(
+                        label + "：競合対象が配列ではありません"
+                    );
+                    return;
+                }
+
+                const index = targetArray.findIndex(value =>
+                    value &&
+                    typeof value === "object" &&
+                    !Array.isArray(value) &&
+                    hasOwn(value, "id") &&
+                    String(value.id) === String(identity)
+                );
+
+                if(index < 0){
+                    errors.push(
+                        label + "：競合するIDが見つかりません"
+                    );
+                    return;
+                }
+
+                if(!sameValue(
+                    targetArray[index],
+                    conflict.current
+                )){
+                    errors.push(
+                        label + "：比較後にPC側のデータが変更されています"
+                    );
+                    return;
+                }
+
+                targetArray[index] =
+                    cloneJSON(conflict.backup);
+
+                return;
+            }
+
+            if(path.length === 0){
+
+                if(!sameValue(target, conflict.current)){
+                    errors.push(
+                        label + "：比較後にPC側のデータが変更されています"
+                    );
+                    return;
+                }
+
+                Object.keys(target).forEach(key => {
+                    delete target[key];
+                });
+
+                if(!isObject(conflict.backup)){
+                    errors.push(
+                        label + "：バックアップ側の形式が不正です"
+                    );
+                    return;
+                }
+
+                Object.assign(
+                    target,
+                    cloneJSON(conflict.backup)
+                );
+
+                return;
+            }
+
+            let parent = target;
+
+            for(let i = 0; i < path.length - 1; i++){
+
+                const key = path[i];
+
+                if(
+                    !parent ||
+                    typeof parent !== "object" ||
+                    !hasOwn(parent, key)
+                ){
+                    errors.push(
+                        label + "：競合対象が見つかりません"
+                    );
+                    return;
+                }
+
+                parent = parent[key];
+            }
+
+            const finalKey = path[path.length - 1];
+
+            if(
+                !parent ||
+                typeof parent !== "object" ||
+                !hasOwn(parent, finalKey)
+            ){
+                errors.push(
+                    label + "：競合対象が見つかりません"
+                );
+                return;
+            }
+
+            if(!sameValue(
+                parent[finalKey],
+                conflict.current
+            )){
+                errors.push(
+                    label + "：比較後にPC側のデータが変更されています"
+                );
+                return;
+            }
+
+            parent[finalKey] = cloneJSON(conflict.backup);
+        });
     }
 
     /* -----------------------------------------------
        スポーツカレンダー
     ----------------------------------------------- */
 
-    if(comparison.items.sportsCalendar){
+    if(items.sportsCalendar){
 
-        const item = comparison.items.sportsCalendar;
+        const item = items.sportsCalendar;
 
-        if(!isObject(candidate.sportsCalendar)){
+        if(!Array.isArray(item.add)){
 
             errors.push(
-                "sportsCalendar：PC側の形式が不正です"
+                "sportsCalendar：追加候補の形式が不正です"
             );
 
         }else{
 
-            const sports = candidate.sportsCalendar;
+            const wasMissing =
+                !hasOwn(candidate, "sportsCalendar");
 
-            /*
-             * 比較結果のaddだけを反映する。
-             * conflict / invalidは変更しない。
-             */
+            let sports = null;
 
-            (item.add || []).forEach(entry => {
+            if(wasMissing){
+                sports = {};
+            }else if(isObject(candidate.sportsCalendar)){
+                sports = cloneJSON(candidate.sportsCalendar);
+            }else{
+                errors.push(
+                    "sportsCalendar：PC側の形式が不正です"
+                );
+            }
 
-                if(!entry || typeof entry !== "object"){
-                    errors.push(
-                        "sportsCalendar：追加候補が不正です"
-                    );
-                    return;
-                }
+            if(sports){
 
-                /* games[index][date] */
-                if(Array.isArray(entry.path)){
+                item.add.forEach(entry => {
 
                     if(
-                        entry.path.length !== 3 ||
-                        entry.path[0] !== "games"
+                        !entry ||
+                        typeof entry !== "object" ||
+                        Array.isArray(entry)
                     ){
-
                         errors.push(
-                            "sportsCalendar：試合データの階層が不正です"
+                            "sportsCalendar：追加候補が不正です"
                         );
                         return;
                     }
 
-                    if(!isObject(sports.games)){
+                    if(Array.isArray(entry.path)){
 
-                        if(hasOwn(sports, "games")){
+                        if(
+                            ![1, 2, 3].includes(entry.path.length) ||
+                            entry.path[0] !== "games" ||
+                            !hasOwn(entry, "value")
+                        ){
                             errors.push(
-                                "sportsCalendar：gamesの形式が不正です"
+                                "sportsCalendar：試合データの階層が不正です"
                             );
                             return;
                         }
 
-                        sports.games = {};
+                        applyNestedAdd(
+                            sports,
+                            entry.path,
+                            entry.value,
+                            "sportsCalendar"
+                        );
+
+                        return;
                     }
 
-                    applyNestedAdd(
-                        sports,
-                        entry.path,
-                        entry.value,
-                        "sportsCalendar"
-                    );
+                    if(
+                        !isSafeKey(entry.key) ||
+                        !hasOwn(entry, "value")
+                    ){
+                        errors.push(
+                            "sportsCalendar：追加項目の形式が不正です"
+                        );
+                        return;
+                    }
 
-                    return;
-                }
+                    if(hasOwn(sports, entry.key)){
 
-                /*
-                 * favoriteSportsなどの通常キー
-                 */
-                if(
-                    typeof entry.key !== "string" ||
-                    !hasOwn(entry, "value")
-                ){
+                        if(sameValue(sports[entry.key], entry.value)){
+                            return;
+                        }
 
-                    errors.push(
-                        "sportsCalendar：追加項目の形式が不正です"
-                    );
-                    return;
-                }
+                        errors.push(
+                            "sportsCalendar：" +
+                            entry.key +
+                            " は既存データがあるため保留"
+                        );
+                        return;
+                    }
 
-                if(hasOwn(sports, entry.key)){
+                    sports[entry.key] = cloneJSON(entry.value);
+                });
 
-                    errors.push(
-                        "sportsCalendar：" + entry.key +
-                        " は既存データがあるため保留"
-                    );
-                    return;
-                }
+                applyNestedConflicts(
+                    sports,
+                    item.conflict,
+                    "sportsCalendar"
+                );
 
-                sports[entry.key] = cloneJSON(entry.value);
-            });
+                candidate.sportsCalendar = sports;
+            }
         }
     }
 
@@ -1132,92 +2296,131 @@ function buildMainDataCandidate(currentData, comparison){
        健康カレンダー
     ----------------------------------------------- */
 
-    if(comparison.items.healthCalendar){
+    if(items.healthCalendar){
 
-        const item = comparison.items.healthCalendar;
+        const item = items.healthCalendar;
 
-        if(!isObject(candidate.healthCalendar)){
+        if(!Array.isArray(item.add)){
 
             errors.push(
-                "healthCalendar：PC側の形式が不正です"
+                "healthCalendar：追加候補の形式が不正です"
             );
 
         }else{
 
-            const health = candidate.healthCalendar;
+            const wasMissing =
+                !hasOwn(candidate, "healthCalendar");
 
-            (item.add || []).forEach(entry => {
+            let health = null;
 
-                if(!entry || typeof entry !== "object"){
-                    errors.push(
-                        "healthCalendar：追加候補が不正です"
-                    );
-                    return;
-                }
+            if(wasMissing){
+                health = {};
+            }else if(isObject(candidate.healthCalendar)){
+                health = cloneJSON(candidate.healthCalendar);
+            }else{
+                errors.push(
+                    "healthCalendar：PC側の形式が不正です"
+                );
+            }
 
-                /*
-                 * records[日付] の追加
-                 */
-                if(Array.isArray(entry.path)){
+            if(health){
+
+                item.add.forEach(entry => {
 
                     if(
-                        entry.path.length !== 2 ||
-                        entry.path[0] !== "records"
+                        !entry ||
+                        typeof entry !== "object" ||
+                        Array.isArray(entry)
                     ){
-
                         errors.push(
-                            "healthCalendar：記録の階層が不正です"
+                            "healthCalendar：追加候補が不正です"
                         );
                         return;
                     }
 
-                    if(!isObject(health.records)){
+                    if(Array.isArray(entry.path)){
 
-                        if(hasOwn(health, "records")){
+                        if(entry.path.length === 0){
+
+                            if(
+                                !isObject(entry.value) ||
+                                Array.isArray(entry.value) ||
+                                Object.keys(entry.value).length !== 0
+                            ){
+                                errors.push(
+                                    "healthCalendar：空のルート追加候補が不正です"
+                                );
+                                return;
+                            }
+
+                            if(
+                                !wasMissing ||
+                                Object.keys(health).length > 0
+                            ){
+                                errors.push(
+                                    "healthCalendar：既存データがあるためルート追加を保留"
+                                );
+                            }
+
+                            return;
+                        }
+
+                        if(
+                            ![1, 2].includes(entry.path.length) ||
+                            entry.path[0] !== "records" ||
+                            !hasOwn(entry, "value")
+                        ){
                             errors.push(
-                                "healthCalendar：recordsの形式が不正です"
+                                "healthCalendar：記録の階層情報が不正です"
                             );
                             return;
                         }
 
-                        health.records = {};
+                        applyNestedAdd(
+                            health,
+                            entry.path,
+                            entry.value,
+                            "healthCalendar"
+                        );
+
+                        return;
                     }
 
-                    applyNestedAdd(
-                        health,
-                        entry.path,
-                        entry.value,
-                        "healthCalendar"
-                    );
+                    if(
+                        !isSafeKey(entry.key) ||
+                        !hasOwn(entry, "value")
+                    ){
+                        errors.push(
+                            "healthCalendar：追加項目の形式が不正です"
+                        );
+                        return;
+                    }
 
-                    return;
-                }
+                    if(hasOwn(health, entry.key)){
 
-                /*
-                 * records以外の追加項目
-                 */
-                if(
-                    typeof entry.key !== "string" ||
-                    !hasOwn(entry, "value")
-                ){
+                        if(sameValue(health[entry.key], entry.value)){
+                            return;
+                        }
 
-                    errors.push(
-                        "healthCalendar：追加項目の形式が不正です"
-                    );
-                    return;
-                }
+                        errors.push(
+                            "healthCalendar：" +
+                            entry.key +
+                            " は既存データがあるため保留"
+                        );
+                        return;
+                    }
 
-                if(hasOwn(health, entry.key)){
+                    health[entry.key] = cloneJSON(entry.value);
+                });
 
-                    errors.push(
-                        "healthCalendar：" + entry.key +
-                        " は既存データがあるため保留"
-                    );
-                    return;
-                }
+                applyNestedConflicts(
+                    health,
+                    item.conflict,
+                    "healthCalendar"
+                );
 
-                health[entry.key] = cloneJSON(entry.value);
-            });
+                candidate.healthCalendar = health;
+            }
         }
     }
 
@@ -1225,12 +2428,13 @@ function buildMainDataCandidate(currentData, comparison){
        家計・推し活費
     ----------------------------------------------- */
 
-    if(comparison.items.money){
+    if(items.money){
 
         candidate.money = buildMoneyCandidate(
             candidate.money,
-            comparison.items.money,
-            errors
+            items.money,
+            errors,
+            choices
         );
     }
 
@@ -1238,32 +2442,41 @@ function buildMainDataCandidate(currentData, comparison){
        家族予定
     ----------------------------------------------- */
 
-    if(comparison.familySchedule){
+    if(comparison?.familySchedule){
 
         candidate.familySchedule =
             buildFamilyScheduleCandidate(
                 candidate.familySchedule,
                 comparison.familySchedule,
-                errors
+                errors,
+                choices
             );
     }
 
-
-
     /* ===============================================
        記念日・お気に入り予定・お気に入り写真
-       既存データを残して新規項目だけ追加
     =============================================== */
 
-    function applyAdditiveComparison(currentValue, item, label){
+    function applyAdditiveComparison(
+        currentValue,
+        item,
+        label,
+        conflictChoices
+    ){
 
         let result =
-    currentValue === undefined
-        ? undefined
-        : cloneJSON(currentValue);
+            currentValue === undefined
+                ? undefined
+                : cloneJSON(currentValue);
 
+        if(!item){
+            return result;
+        }
 
-        if(!item || !Array.isArray(item.add)){
+        if(!Array.isArray(item.add)){
+            errors.push(
+                label + "：追加候補の形式が不正です"
+            );
             return result;
         }
 
@@ -1275,53 +2488,300 @@ function buildMainDataCandidate(currentData, comparison){
                 !["set", "append"].includes(entry.operation) ||
                 !hasOwn(entry, "value")
             ){
-
                 errors.push(
                     label + "：追加候補の形式が不正です"
                 );
                 return;
             }
 
-            const path = entry.path;
+            let path = entry.path.slice();
 
-            /*
-             * ルート自体への追加
-             */
+            if(path.length > 0 && path[0] === label){
+                path = path.slice(1);
+            }
+
+            if(path.some(part => !isSafeKey(String(part)))){
+                errors.push(
+                    label + "：追加先の階層名が不正です"
+                );
+                return;
+            }
 
             if(path.length === 0){
 
                 if(entry.operation === "set"){
 
-                    if(result !== undefined){
-
-                        errors.push(
-                            label + "：既存データがあるため保留"
-                        );
+                    if(result === undefined){
+                        result = cloneJSON(entry.value);
                         return;
                     }
 
-                    result = cloneJSON(entry.value);
+                    if(sameValue(result, entry.value)){
+                        return;
+                    }
+
+                    errors.push(
+                        label + "：既存データと競合しています"
+                    );
                     return;
                 }
 
                 if(entry.operation === "append"){
 
                     if(!Array.isArray(result)){
-
                         errors.push(
                             label + "：追加先が配列ではありません"
                         );
                         return;
                     }
 
-                    result.push(cloneJSON(entry.value));
+                    if(!result.some(value =>
+                        sameValue(value, entry.value)
+                    )){
+                        result.push(cloneJSON(entry.value));
+                    }
+
                     return;
                 }
             }
 
-            /*
-             * 追加先まで移動
-             */
+            if(result === undefined){
+
+                if(entry.operation !== "set"){
+                    errors.push(
+                        label + "：" +
+                        path.join(".") +
+                        " の追加先がありません"
+                    );
+                    return;
+                }
+
+                result = {};
+            }
+
+            if(!isObject(result)){
+                errors.push(
+                    label + "：既存の保存形式が不正です"
+                );
+                return;
+            }
+
+            let parent = result;
+            let failed = false;
+
+            for(let i = 0; i < path.length - 1; i++){
+
+                const key = String(path[i]);
+
+                if(!hasOwn(parent, key)){
+
+                    if(entry.operation === "append"){
+                        errors.push(
+                            label + "：" +
+                            path.join(".") +
+                            " の追加先がありません"
+                        );
+                        failed = true;
+                        break;
+                    }
+
+                    parent[key] = {};
+                }
+
+                if(!isObject(parent[key])){
+                    errors.push(
+                        label + "：" +
+                        path.slice(0, i + 1).join(".") +
+                        " の保存形式が不正です"
+                    );
+                    failed = true;
+                    break;
+                }
+
+                parent = parent[key];
+            }
+
+            if(failed) return;
+
+            const finalKey = String(
+                path[path.length - 1]
+            );
+
+            if(entry.operation === "set"){
+
+                if(hasOwn(parent, finalKey)){
+
+                    if(sameValue(parent[finalKey], entry.value)){
+                        return;
+                    }
+
+                    errors.push(
+                        label + "：" +
+                        path.join(".") +
+                        " は既存データと競合しています"
+                    );
+                    return;
+                }
+
+                parent[finalKey] = cloneJSON(entry.value);
+                return;
+            }
+
+            if(entry.operation === "append"){
+
+                if(
+                    !hasOwn(parent, finalKey) ||
+                    !Array.isArray(parent[finalKey])
+                ){
+                    errors.push(
+                        label + "：" +
+                        path.join(".") +
+                        " の追加先が配列ではありません"
+                    );
+                    return;
+                }
+
+                const targetArray = parent[finalKey];
+
+                if(!targetArray.some(value =>
+                    sameValue(value, entry.value)
+                )){
+                    targetArray.push(cloneJSON(entry.value));
+                }
+            }
+        });
+
+        /* 競合候補 */
+
+        if(!Array.isArray(item.conflict)){
+            errors.push(
+                label + "：競合候補の形式が不正です"
+            );
+            return result;
+        }
+
+        item.conflict.forEach(conflict => {
+
+            if(
+                !conflict ||
+                !Array.isArray(conflict.path) ||
+                !hasOwn(conflict, "backup") ||
+                !hasOwn(conflict, "current")
+            ){
+                errors.push(
+                    label + "：競合データの形式が不正です"
+                );
+                return;
+            }
+
+            let path = conflict.path.map(String);
+
+            if(path[0] === label){
+                path = path.slice(1);
+            }
+
+            if(path.some(part => !isSafeKey(part))){
+                errors.push(
+                    label + "：競合パスが不正です"
+                );
+                return;
+            }
+
+            const identity = hasOwn(conflict, "id")
+                ? conflict.id
+                : null;
+
+            const choice = getConflictChoice(
+                conflictChoices,
+                conflict.path.map(String),
+                identity
+            );
+
+            if(choice === "pc"){
+                return;
+            }
+
+            if(choice !== "backup"){
+                errors.push(
+                    label + "：" +
+                    path.join(".") +
+                    " の採用先が選択されていません"
+                );
+                return;
+            }
+
+            if(result === undefined){
+                errors.push(
+                    label + "：競合対象が見つかりません"
+                );
+                return;
+            }
+
+            if(identity !== null){
+
+                let target = result;
+
+                for(const key of path){
+
+                    if(
+                        !target ||
+                        typeof target !== "object" ||
+                        !hasOwn(target, key)
+                    ){
+                        errors.push(
+                            label + "：競合配列が見つかりません"
+                        );
+                        return;
+                    }
+
+                    target = target[key];
+                }
+
+                if(!Array.isArray(target)){
+                    errors.push(
+                        label + "：競合対象が配列ではありません"
+                    );
+                    return;
+                }
+
+                const index = target.findIndex(value =>
+                    value &&
+                    typeof value === "object" &&
+                    !Array.isArray(value) &&
+                    hasOwn(value, "id") &&
+                    String(value.id) === String(identity)
+                );
+
+                if(index < 0){
+                    errors.push(
+                        label + "：競合するIDが見つかりません"
+                    );
+                    return;
+                }
+
+                if(!sameValue(target[index], conflict.current)){
+                    errors.push(
+                        label + "：比較後にPC側のデータが変更されています"
+                    );
+                    return;
+                }
+
+                target[index] = cloneJSON(conflict.backup);
+                return;
+            }
+
+            if(path.length === 0){
+
+                if(!sameValue(result, conflict.current)){
+                    errors.push(
+                        label + "：比較後にPC側のデータが変更されています"
+                    );
+                    return;
+                }
+
+                result = cloneJSON(conflict.backup);
+                return;
+            }
 
             let parent = result;
 
@@ -1330,14 +2790,12 @@ function buildMainDataCandidate(currentData, comparison){
                 const key = path[i];
 
                 if(
-                    parent === null ||
+                    !parent ||
                     typeof parent !== "object" ||
                     !hasOwn(parent, key)
                 ){
-
                     errors.push(
-                        label + "：" + path.join(".") +
-                        " の追加先が見つかりません"
+                        label + "：競合対象が見つかりません"
                     );
                     return;
                 }
@@ -1347,53 +2805,25 @@ function buildMainDataCandidate(currentData, comparison){
 
             const finalKey = path[path.length - 1];
 
-            /*
-             * オブジェクトの新規キー追加
-             */
-
-            if(entry.operation === "set"){
-
-                if(
-                    parent === null ||
-                    typeof parent !== "object" ||
-                    hasOwn(parent, finalKey)
-                ){
-
-                    errors.push(
-                        label + "：" + path.join(".") +
-                        " は既存データがあるため保留"
-                    );
-                    return;
-                }
-
-                parent[finalKey] = cloneJSON(entry.value);
+            if(
+                !parent ||
+                typeof parent !== "object" ||
+                !hasOwn(parent, finalKey)
+            ){
+                errors.push(
+                    label + "：競合対象が見つかりません"
+                );
                 return;
             }
 
-            /*
-             * 配列への新規項目追加
-             */
-
-            if(entry.operation === "append"){
-
-                if(
-                    parent === null ||
-                    typeof parent !== "object" ||
-                    !hasOwn(parent, finalKey) ||
-                    !Array.isArray(parent[finalKey])
-                ){
-
-                    errors.push(
-                        label + "：" + path.join(".") +
-                        " の追加先が配列ではありません"
-                    );
-                    return;
-                }
-
-                parent[finalKey].push(
-                    cloneJSON(entry.value)
+            if(!sameValue(parent[finalKey], conflict.current)){
+                errors.push(
+                    label + "：比較後にPC側のデータが変更されています"
                 );
+                return;
             }
+
+            parent[finalKey] = cloneJSON(conflict.backup);
         });
 
         return result;
@@ -1405,7 +2835,7 @@ function buildMainDataCandidate(currentData, comparison){
         "favoritePhotos"
     ].forEach(key => {
 
-        const item = comparison.items[key];
+        const item = items[key];
 
         if(!item) return;
 
@@ -1416,18 +2846,14 @@ function buildMainDataCandidate(currentData, comparison){
         const mergedValue = applyAdditiveComparison(
             currentValue,
             item,
-            key
+            key,
+            choices
         );
 
         if(mergedValue !== undefined){
             candidate[key] = mergedValue;
         }
     });
-
-
-
-
-
 
     return {
         candidate,
@@ -1437,12 +2863,13 @@ function buildMainDataCandidate(currentData, comparison){
 
 
 
+
 /* =====================================================
    取り込み計画を作成
 ===================================================== */
 
 
-async function createImportPlan(source){
+async function createImportPlan(source, choices){
 
     let preview;
 
@@ -1477,55 +2904,177 @@ async function createImportPlan(source){
     }
 
     /* -----------------------------------------------
-       PC側の現在データを取得
+       比較結果の基本形式確認
     ----------------------------------------------- */
 
-    const currentRaw =
-        localStorage.getItem("oshi_app_data");
-
-    if(currentRaw === null){
-
-        throw new Error(
-            "PC側のメインデータがありません"
-        );
-
-    }
-
-    let currentData;
-
-    try{
-
-        currentData = JSON.parse(currentRaw);
-
-    }catch(error){
+    if(
+        !preview ||
+        !isObject(preview.mainData) ||
+        !isObject(preview.localStorage) ||
+        !isObject(preview.media)
+    ){
 
         throw new Error(
-            "PC側のメインデータを解析できません"
-        );
-
-    }
-
-    if(!isObject(currentData)){
-
-        throw new Error(
-            "PC側のメインデータ形式が不正です"
+            "バックアップの比較結果が正しくありません。"
         );
 
     }
 
     /* -----------------------------------------------
+       PC側の現在データを取得
+
+       メインデータが存在しない場合は
+       空のオブジェクトから取り込み計画を作る。
+
+       既存データがある場合は変更しない。
+    ----------------------------------------------- */
+
+    const currentRaw =
+        localStorage.getItem("oshi_app_data");
+
+    let currentData = {};
+
+    if(currentRaw !== null){
+
+        try{
+
+            currentData = JSON.parse(currentRaw);
+
+        }catch(error){
+
+            throw new Error(
+                "PC側のメインデータを解析できません"
+            );
+
+        }
+
+        if(!isObject(currentData)){
+
+            throw new Error(
+                "PC側のメインデータ形式が不正です"
+            );
+
+        }
+
+    }
+
+    /* -----------------------------------------------
+       追加先の入れ物を準備
+
+       既存プロパティは絶対に変更しない。
+       存在しない項目だけ初期化する。
+       追加候補がある項目だけ準備する。
+    ----------------------------------------------- */
+
+    const mainComparison = preview.mainData;
+
+    function prepareArray(key, comparison){
+
+        if(
+            !comparison ||
+            getComparisonItems(comparison).length === 0
+        ){
+            return;
+        }
+
+        if(!hasOwn(currentData, key)){
+
+            currentData[key] = [];
+
+        }
+
+    }
+
+    function prepareObject(key, comparison){
+
+        if(
+            !comparison ||
+            getComparisonItems(comparison).length === 0
+        ){
+            return;
+        }
+
+        if(!hasOwn(currentData, key)){
+
+            currentData[key] = {};
+
+        }
+
+    }
+
+    /* 推し一覧 */
+
+    prepareArray(
+        "oshiList",
+        mainComparison.oshiList
+    );
+
+    /* 推し詳細 */
+
+    prepareObject(
+        "oshiDetails",
+        mainComparison.oshiDetails
+    );
+
+    /* 推し記録 */
+
+    prepareObject(
+        "oshiRecords",
+        mainComparison.oshiRecords
+    );
+
+    /* ID付き配列 */
+
+    [
+        "events",
+        "categories",
+        "plannerNotes",
+        "plannerStickerPlacements",
+        "anniversaryDays",
+        "eventShareHistory",
+        "eventShareImportHistory"
+    ].forEach(key => {
+
+        prepareArray(
+            key,
+            mainComparison.items &&
+            mainComparison.items[key]
+        );
+
+    });
+
+    /* オブジェクト形式の項目 */
+
+    [
+        "dayMemories",
+        "settings",
+        "favorites"
+    ].forEach(key => {
+
+        prepareObject(
+            key,
+            mainComparison.items &&
+            mainComparison.items[key]
+        );
+
+    });
+
+    /* -----------------------------------------------
        追加候補を組み立てる
     ----------------------------------------------- */
 
-    const built = buildMainDataCandidate(
-        currentData,
-        preview.mainData
-    );
+const comparisonWithChoices = {
+    ...mainComparison,
+    conflictChoices: choices || {}
+};
 
-    /*
-     * 比較側で検出された不正データを
-     * 取り込み計画のエラーへ引き継ぐ。
-     */
+const built = buildMainDataCandidate(
+    currentData,
+    comparisonWithChoices
+);
+    /* -----------------------------------------------
+       比較段階で検出された不正データを引き継ぐ
+    ----------------------------------------------- */
 
     collectInvalidErrors(
         preview,
@@ -1533,22 +3082,21 @@ async function createImportPlan(source){
     );
 
     /* -----------------------------------------------
-       比較結果の集計
+       家計・推し活費の追加候補数
     ----------------------------------------------- */
 
     const moneyComparison =
-        preview.mainData.items &&
-        preview.mainData.items.money;
+        mainComparison.items &&
+        mainComparison.items.money;
 
     const moneyAddCandidates =
         moneyComparison
             ? getComparisonItems(moneyComparison).length
             : 0;
 
-    /*
-     * メインデータの追加候補数
-     * 推し・通常予定・各カレンダー・お金などを集計
-     */
+    /* -----------------------------------------------
+       メインデータの追加候補数
+    ----------------------------------------------- */
 
     const mainItemKeys = [
 
@@ -1565,32 +3113,31 @@ async function createImportPlan(source){
         "money",
         "memorialDays",
         "favoriteEvents",
-/* 予定共有履歴 */
-    "eventShareHistory",
-    "eventShareImportHistory"
-
+        "favoritePhotos",
+        "eventShareHistory",
+        "eventShareImportHistory"
 
     ];
 
     let mainDataAddCandidates =
 
         getComparisonItems(
-            preview.mainData.oshiList
+            mainComparison.oshiList
         ).length +
 
         getComparisonItems(
-            preview.mainData.oshiDetails
+            mainComparison.oshiDetails
         ).length +
 
         getComparisonItems(
-            preview.mainData.oshiRecords
+            mainComparison.oshiRecords
         ).length;
 
     mainItemKeys.forEach(key => {
 
         const item =
-            preview.mainData.items &&
-            preview.mainData.items[key];
+            mainComparison.items &&
+            mainComparison.items[key];
 
         mainDataAddCandidates +=
             getComparisonItems(item).length;
@@ -1602,7 +3149,7 @@ async function createImportPlan(source){
     ----------------------------------------------- */
 
     const familyComparison =
-        preview.mainData.familySchedule;
+        mainComparison.familySchedule;
 
     const familyKeys = [
         "members",
@@ -1620,8 +3167,15 @@ async function createImportPlan(source){
                         familyComparison[key]
                     ).length;
 
-            }, 0)
-            : 0;
+            }, 0) +
+            (
+                Array.isArray(familyComparison.unknown)
+                    ? familyComparison.unknown.filter(
+                        item => item && item.status === "add"
+                    ).length
+                    : 0
+            )
+            : 0;            
 
     /* -----------------------------------------------
        家族予定の保留項目
@@ -1654,10 +3208,39 @@ async function createImportPlan(source){
 
         });
 
+        /* 未知の項目の競合 */
+
+        familyHeld.unknown =
+            Array.isArray(familyComparison.unknown)
+                ? familyComparison.unknown.filter(
+                    item => item && item.status === "conflict"
+                )
+                : [];
+
         familyHeld.invalid =
             Array.isArray(familyComparison.invalid)
                 ? familyComparison.invalid
                 : [];
+
+    }
+
+    
+
+    /* -----------------------------------------------
+       比較結果の配列形式を最終確認
+    ----------------------------------------------- */
+
+    if(
+        !Array.isArray(preview.localStorage.add) ||
+        !Array.isArray(preview.localStorage.conflict) ||
+        !Array.isArray(preview.media.add) ||
+        !Array.isArray(preview.media.sameId) ||
+        !Array.isArray(preview.media.conflict)
+    ){
+
+        throw new Error(
+            "localStorageまたはメディアの比較結果が不正です。"
+        );
 
     }
 
@@ -1671,6 +3254,10 @@ async function createImportPlan(source){
 
         mode: "READ_ONLY_PLAN",
 
+        conflictChoices:
+        cloneJSON(choices || {}),
+
+
         mainDataCandidate:
             built.candidate,
 
@@ -1683,10 +3270,13 @@ async function createImportPlan(source){
         held: {
 
             mainData:
-                preview.mainData.held,
+                Array.isArray(mainComparison.held)
+                    ? mainComparison.held
+                    : [],
 
             money:
-                moneyComparison
+                moneyComparison &&
+                Array.isArray(moneyComparison.conflict)
                     ? moneyComparison.conflict
                     : [],
 
@@ -1743,6 +3333,15 @@ async function createImportPlan(source){
                     familyComparison.exceptions
                 ).length,
 
+            familyScheduleUnknownAdd:
+                Array.isArray(familyComparison?.unknown)
+                    ? familyComparison.unknown.filter(
+                        item => item && item.status === "add"
+                    ).length
+                    : 0,
+
+
+
             mediaAddCandidates:
                 preview.media.add.length,
 
@@ -1755,6 +3354,8 @@ async function createImportPlan(source){
         }
 
     };
+
+
 
 }
 

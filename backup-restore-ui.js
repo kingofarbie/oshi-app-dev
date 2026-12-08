@@ -248,6 +248,8 @@ function getSupportedRestoreItems(){
     }
 
 
+
+
     function getMainItemComparison(importPreview, itemId){
 
         if(!importPreview || !importPreview.mainData){
@@ -948,6 +950,7 @@ function renderRestoreSelectionList(
        家族予定4項目
     ===================== */
 
+
     const familySource = mainData.familySchedule;
 
     const familySections = [
@@ -973,8 +976,13 @@ function renderRestoreSelectionList(
 
     if(
         familySource &&
-        typeof familySource === "object"
+        typeof familySource === "object" &&
+        !Array.isArray(familySource)
     ){
+
+        /* -----------------------------------------------
+           既存の家族予定4項目
+        ----------------------------------------------- */
 
         familySections.forEach(section => {
 
@@ -1019,7 +1027,103 @@ function renderRestoreSelectionList(
 
         });
 
+
+        /* -----------------------------------------------
+           未知の家族予定項目
+        ----------------------------------------------- */
+
+        const unknownItems =
+            importPreview &&
+            importPreview.mainData &&
+            importPreview.mainData.familySchedule &&
+            Array.isArray(
+                importPreview.mainData.familySchedule.unknown
+            )
+                ? importPreview.mainData.familySchedule.unknown
+                : [];
+
+        unknownItems.forEach(item => {
+
+            if(
+                !item ||
+                typeof item.key !== "string" ||
+                item.key.length === 0
+            ){
+                return;
+            }
+
+            const key = item.key;
+
+            const itemComparison = {
+                add: [],
+                same: [],
+                conflict: [],
+                invalid: []
+            };
+
+            if(
+                key === "__proto__" ||
+                key === "prototype" ||
+                key === "constructor"
+            ){
+
+                itemComparison.invalid.push({
+                    reason: "安全でない項目名です"
+                });
+
+            }else if(item.status === "add"){
+
+                itemComparison.add.push(item.backup);
+
+            }else if(item.status === "same"){
+
+                itemComparison.same.push(item.backup);
+
+            }else if(item.status === "conflict"){
+
+                itemComparison.conflict.push(item.backup);
+
+            }else{
+
+                itemComparison.invalid.push({
+                    reason: "項目の比較結果が不正です"
+                });
+
+            }
+
+            if(familySectionCount === 0){
+
+                const categoryTitle =
+                    document.createElement("p");
+
+                categoryTitle.textContent = "■ 家族予定";
+
+                categoryTitle.style.fontWeight = "bold";
+                categoryTitle.style.margin = "14px 0 4px";
+
+                checkboxArea.appendChild(categoryTitle);
+
+            }
+
+            familySectionCount++;
+
+            const status = getImportStatus(
+                itemComparison
+            );
+
+            addRestoreCheckbox(
+                checkboxArea,
+                "familySchedule:unknown:" + key,
+                "追加項目：" + key,
+                "1項目",
+                status
+            );
+
+        });
+
     }
+
+    
 
     /* =====================
        写真・動画
@@ -3009,6 +3113,7 @@ function createSelectedBackupData(selectedIds){
        家族予定4項目
     ===================== */
 
+
     const familySections = [
         "members",
         "events",
@@ -3028,7 +3133,27 @@ function createSelectedBackupData(selectedIds){
                 selected.has("familySchedule:" + section)
             );
 
-        if(selectedFamilySections.length > 0){
+        /* -----------------------------------------------
+           未知の家族予定項目の選択を取得
+        ----------------------------------------------- */
+
+        const unknownPrefix =
+            "familySchedule:unknown:";
+
+        const selectedUnknownKeys =
+            selectedIds
+                .filter(id =>
+                    typeof id === "string" &&
+                    id.startsWith(unknownPrefix)
+                )
+                .map(id =>
+                    id.slice(unknownPrefix.length)
+                );
+
+        if(
+            selectedFamilySections.length > 0 ||
+            selectedUnknownKeys.length > 0
+        ){
 
             const sourceFamily =
                 sourceMain.familySchedule;
@@ -3046,6 +3171,11 @@ function createSelectedBackupData(selectedIds){
             }
 
             const filteredFamily = {};
+
+
+            /* -----------------------------------------------
+               既存の家族予定4項目
+            ----------------------------------------------- */
 
             selectedFamilySections.forEach(section => {
 
@@ -3076,12 +3206,65 @@ function createSelectedBackupData(selectedIds){
 
             });
 
+
+            /* -----------------------------------------------
+               未知の家族予定項目
+               元のデータ形式を維持して選択分だけ追加
+            ----------------------------------------------- */
+
+            selectedUnknownKeys.forEach(key => {
+
+                if(
+                    typeof key !== "string" ||
+                    key.length === 0 ||
+                    key === "__proto__" ||
+                    key === "prototype" ||
+                    key === "constructor"
+                ){
+
+                    throw new Error(
+                        "家族予定の未知の項目名が不正です。"
+                    );
+
+                }
+
+                if(!Object.prototype.hasOwnProperty.call(
+                    sourceFamily,
+                    key
+                )){
+
+                    throw new Error(
+                        "ZIP内に家族予定の未知の項目「" +
+                        key +
+                        "」がありません。"
+                    );
+
+                }
+
+                Object.defineProperty(
+                    filteredFamily,
+                    key,
+                    {
+                        value: sourceFamily[key],
+                        enumerable: true,
+                        configurable: true,
+                        writable: true
+                    }
+                );
+
+            });
+
+
             filteredMain.familySchedule =
                 filteredFamily;
 
         }
 
     }
+
+
+
+
 
     /* =====================
        独立したlocalStorage
@@ -3396,13 +3579,244 @@ function showImportSuccess(result){
 
 
 
+/* =================================================
+   競合ごとの取り込み選択画面
+================================================= */
+
+async function requestConflictChoices(preview){
+
+    const conflicts = [];
+    const seen = new Set();
+
+    function collect(node){
+
+        if(!node || typeof node !== "object"){
+            return;
+        }
+
+        if(Array.isArray(node.conflict)){
+
+            node.conflict.forEach(conflict => {
+
+                const path = Array.isArray(conflict.path)
+                    ? conflict.path.map(String)
+                    : [String(conflict.path || "不明")];
+
+                const identity =
+                    typeof conflict.id === "string"
+                        ? conflict.id
+                        : null;
+
+                const key = JSON.stringify([
+                    path,
+                    identity
+                ]);
+
+                if(seen.has(key)) return;
+
+                seen.add(key);
+
+                conflicts.push({
+                    key,
+                    path,
+                    identity,
+                    backup: conflict.backup,
+                    current: conflict.current
+                });
+
+            });
+
+        }
+
+        Object.entries(node).forEach(([key, value]) => {
+
+            if([
+                "conflict",
+                "add",
+                "same",
+                "invalid"
+            ].includes(key)){
+                return;
+            }
+
+            if(value && typeof value === "object"){
+                collect(value);
+            }
+
+        });
+
+    }
+
+    collect(preview.mainData);
+
+    if(conflicts.length === 0){
+        return {};
+    }
+
+    const result =
+        document.getElementById("restoreBackupInspectionResult");
+
+    if(!result){
+        throw new Error(
+            "競合選択画面を表示する場所が見つかりません。"
+        );
+    }
+
+    const oldPanel =
+        document.getElementById("restoreBackupConflictSelection");
+
+    if(oldPanel){
+        oldPanel.remove();
+    }
+
+    const panel = document.createElement("div");
+    panel.id = "restoreBackupConflictSelection";
+
+    panel.style.cssText = [
+        "margin-top:16px",
+        "padding:12px",
+        "border:1px solid #999",
+        "border-radius:8px"
+    ].join(";");
+
+    const heading = document.createElement("h3");
+    heading.textContent =
+        "内容が異なるデータの選択";
+
+    panel.appendChild(heading);
+
+    const description = document.createElement("p");
+    description.textContent =
+        "それぞれの競合について、取り込む側を選択してください。";
+    panel.appendChild(description);
+
+    const choices = [];
+
+    conflicts.forEach((conflict, index) => {
+
+        const section = document.createElement("div");
+
+        section.style.cssText =
+            "padding:10px 0;border-top:1px solid #ccc";
+
+        const title = document.createElement("p");
+
+        title.textContent =
+            conflict.path.join(" › ") +
+            (
+                conflict.identity !== null
+                    ? "（ID: " + conflict.identity + "）"
+                    : ""
+            );
+
+        title.style.fontWeight = "bold";
+        section.appendChild(title);
+
+        const groupName =
+            "restoreConflictChoice_" + index;
+
+        [
+            {
+                value: "backup",
+                label: "スマホ側を採用"
+            },
+            {
+                value: "pc",
+                label: "PC側を残す"
+            }
+        ].forEach(option => {
+
+            const label = document.createElement("label");
+
+            label.style.cssText =
+                "display:block;padding:6px 0";
+
+            const radio = document.createElement("input");
+
+            radio.type = "radio";
+            radio.name = groupName;
+            radio.value = option.value;
+
+            radio.addEventListener("change", () => {
+
+                choices[index] = option.value;
+
+                confirmButton.disabled =
+                    choices.length !== conflicts.length ||
+                    choices.some(value => !value);
+
+            });
+
+            label.appendChild(radio);
+            label.appendChild(
+                document.createTextNode(" " + option.label)
+            );
+
+            section.appendChild(label);
+
+        });
+
+        panel.appendChild(section);
+
+    });
+
+    const buttonArea = document.createElement("div");
+
+    buttonArea.style.cssText =
+        "display:flex;gap:8px;margin-top:12px";
+
+    const confirmButton = document.createElement("button");
+
+    confirmButton.type = "button";
+    confirmButton.textContent = "この選択で続ける";
+    confirmButton.disabled = true;
+
+    const cancelButton = document.createElement("button");
+
+    cancelButton.type = "button";
+    cancelButton.textContent = "キャンセル";
+
+    buttonArea.appendChild(confirmButton);
+    buttonArea.appendChild(cancelButton);
+
+    panel.appendChild(buttonArea);
+
+    result.insertAdjacentElement("afterend", panel);
+
+    return await new Promise(resolve => {
+
+        confirmButton.addEventListener("click", () => {
+
+            const resultChoices = {};
+
+            conflicts.forEach((conflict, index) => {
+                resultChoices[conflict.key] = choices[index];
+            });
+
+            panel.remove();
+
+            resolve(resultChoices);
+
+        });
+
+        cancelButton.addEventListener("click", () => {
+
+            panel.remove();
+
+            resolve(null);
+
+        });
+
+    });
+
+}
+
+
+
 
     /* =====================================================
        実際の取り込み
     ===================================================== */
-
-
-
 window.startRestoreBackup = async function(){
 
     if(isRestoring){
@@ -3548,6 +3962,32 @@ window.startRestoreBackup = async function(){
             );
 
         }
+
+                /* =====================
+           競合ごとの選択
+        ===================== */
+
+        const conflictChoices =
+            await requestConflictChoices(selectedPreview);
+
+        if(conflictChoices === null){
+
+            showMessage(
+                "取り込みをキャンセルしました。",
+                false
+            );
+
+            return;
+
+        }
+
+        selectedPreview.conflictChoices =
+            conflictChoices;
+
+
+
+
+
 
         /* =====================
            localStorage追加項目の検証

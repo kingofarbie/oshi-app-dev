@@ -1,0 +1,1179 @@
+推し活手帳｜バックアップ・復元 開発管理記録
+
+最終更新：2026-11-29
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 0. この記録の最優先目的
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+このファイルは、推し活手帳のバックアップ・復元機能を完成させるための、継続的な開発リマインド資料である。
+
+単なる進捗表や要約ではない。
+
+次のチャットで作業を再開した際、過去の調査を繰り返さず、確認済みのコード・保存構造・問題点・修正理由・修正対象・次の作業を正確に把握できることを目的とする。
+
+この記録から、最終的に実際のコード修正と検証まで進める。
+
+【絶対ルール】
+
+・既存記録は基本的に削除しない。
+・過去の方針や確認結果を勝手に書き換えない。
+・新しい調査結果は既存記録に追加・統合する。
+・過去の確認結果と新しい確認結果に差があれば、両方を残して差異を記録する。
+・完了した調査を未確認に戻さない。
+・コード確認と実機動作確認を区別する。
+・未確認事項を確認済みとしない。
+・推測で保存構造やデータ型を決めない。
+・次の確認ファイルだけでなく、最終的な修正対象と修正理由まで管理する。
+・コードを修正するときは、原則としてファイル単位の全文差し替えで提示する。
+・修正前に関連ファイルとの整合性を確認する。
+・既存の保存処理を不用意に変更しない。
+・共通基準Aを変更しない。
+
+このファイル自体はアプリの機能ではない。
+表示用ページでもない。
+開発者が作業を継続するための記録である。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 1. 現在の開発工程
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+現在は、バックアップ・復元対象となる全保存構造の棚卸しを継続している。
+
+作業の順序は次のとおり。
+
+1. 現在のコードを確認する。
+2. 実際の保存先を確認する。
+3. 保存される項目・型・親子関係を確認する。
+4. 関連する読み込み・編集・削除・設定処理を確認する。
+5. バックアップ収集対象との対応を確認する。
+6. 比較・取り込み計画・実行処理の問題を洗い出す。
+7. 修正対象ファイルと修正理由を確定する。
+8. ファイル単位でコードを修正する。
+9. 実機で検証する。
+
+現在は、保存構造の棚卸し段階。
+
+スポーツカレンダーの主要な保存・取得・編集処理のコード確認は完了。
+次は健康カレンダーの調査を行う。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 2. 絶対に変更しない共通基準A
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Aは確定済みの共通基準。
+
+周辺コードに合わせてAを変更してはならない。
+
+基本原則：
+
+・必要な入れ物は用意する。
+・既存データは絶対に壊さない。
+・既存データを削除しない。
+・既存データを上書きしない。
+・バックアップにしかない不足データだけ追加する。
+・同一データはスキップする。
+・同じIDやキーで内容が異なる場合は保留する。
+・勝手にどちらかを採用しない。
+・未知の項目やネストしたデータを保持する。
+・曖昧な型や値を推測で作らない。
+・空の配列やオブジェクトも構造として扱う。
+・既存の通常保存処理を不用意に変更しない。
+
+【取り込み前】
+
+1. 現在の全データを保護バックアップする。
+2. 保護バックアップを実際に読み戻す。
+3. 読み戻した内容を検証する。
+4. 検証に成功した場合だけ取り込みへ進む。
+
+【取り込み時】
+
+不足分だけを追加する。
+既存データの置き換えは禁止。
+
+【失敗時】
+
+今回の取り込みで追加したデータだけをロールバックする。
+取り込み前から存在したデータには触れない。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 3. A・B・C・Dの役割
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A：共通基準
+確定済み。変更禁止。
+
+B：比較処理
+現在データとバックアップデータをAに従って比較する。
+
+C：取り込み計画
+Bの比較結果をもとに、不足分だけの追加計画を作る。
+
+D：実行処理
+保護バックアップを検証し、不足データだけを追加する。
+
+最終検証：
+重複、競合、複数回取り込み、メディア、失敗、ロールバックなどを確認する。
+
+重要：
+
+B・C・DをAに合わせる。
+AをB・C・Dに合わせて変更しない。
+
+Bの比較結果とCの計画内容、Cの計画内容とDの実行内容は一致させる。
+
+比較で保留になったデータを、計画や実行で追加してはならない。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 4. バックアップ対象の全体構造
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【メインDB】
+
+localStorage：
+oshi_app_data
+
+db.js経由で読み書きする。
+
+主な18項目：
+
+1. settings
+2. oshiList
+3. oshiDetails
+4. oshiRecords
+5. events
+6. categories
+7. dayMemories
+8. plannerNotes
+9. plannerStickerPlacements
+10. memorialDays
+11. anniversaryDays
+12. favoriteEvents
+13. favoritePhotos
+14. favorites
+15. sportsCalendar
+16. healthCalendar
+17. familySchedule
+18. money
+
+これらは個別項目として扱う。
+main全体を一括選択する方式に依存しない。
+
+【その他の保存先】
+
+・oshi_app_children
+・oshi_app_children_selected
+・独立したlocalStorageキー
+・oshi_app_media（IndexedDB）
+・写真や動画などの実体
+・今後のコード調査で発見した保存先
+
+【保護バックアップ】
+
+復元前の保護バックアップは、同一オリジンのlocalStorage全キーを対象にする。
+
+これは通常の復元対象選択とは別扱い。
+
+【IndexedDB】
+
+DB名：oshi_app_media
+バージョン：1
+store：media
+keyPath：id
+
+写真・動画等のBlob/File実体を保存する。
+
+メタデータだけでなく実体も保護・バックアップ対象にする。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 5. バックアップ関連ファイルの確認状況
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【確認済み】
+
+db.js
+・メインDBの読み書き窓口。
+・既存保存処理を不用意に変更しない。
+
+media-db.js
+・oshi_app_mediaのIndexedDB管理。
+
+backup-manager.js
+・18項目の登録データ。
+・個別選択。
+・バックアップデータ収集。
+・sportsCalendarも登録済み。
+
+backup-export.js
+・ZIP出力。
+・manifest。
+・メディア実体。
+・CRC32検証。
+
+backup-restore.js
+・ZIP読み込み・復元処理。
+
+backup-restore-ui.js
+・復元UI。
+・項目選択処理。
+
+backup-ui.js
+・バックアップUI。
+
+backup-import.js
+・比較処理。
+・Aとの不整合・修正課題あり。
+
+backup-import-plan.js
+・取り込み計画。
+・buildFamilyScheduleCandidateが現在データを直接変更する問題を確認。
+
+backup-import-execute.js
+・追加実行・検証・追加分ロールバック。
+・全階層の保護と検証が必要。
+
+backup-safety.js
+・保護バックアップ。
+・raw localStorageとZIP側ラッパー形式の検証不一致を確認。
+
+storage-capacity.js
+・独立ファイル。
+・localStorageとIndexedDB/browser quotaの容量確認。
+・既存保存処理に影響させない。
+
+【現在の修正課題】
+
+1. buildFamilyScheduleCandidateの現在データ直接変更。
+2. backup-safety.jsの検証形式不一致。
+3. 配列ID前提の不統一。
+4. ネストしたオブジェクトの浅い比較。
+5. moneyの比較粒度不足。
+6. oshiDisplaySlots等の競合判定。
+7. BとCの比較結果・計画結果の不一致。
+8. Dの全階層保護。
+9. メディア同一IDの内容検証。
+10. ロールバック検証の網羅性。
+11. eventShareHistory / eventShareImportHistoryの扱い。
+12. 家族予定のバックアップ対象網羅性。
+13. plannerの配置情報とメディア実体の参照整合性。
+14. settingsが復元対象から除外されている可能性。
+
+【特に重要な確認事項】
+
+backup-restore-ui.jsの対応項目は18項目と一致していない可能性がある。
+過去の確認ではsettingsが対象一覧から除外されていた。
+
+18項目の登録・収集・比較・計画・実行・UI選択が一致するか、全体照合する。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 6. これまでに確認した各機能の保存構造
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【推し関連】
+
+oshi_app_data.oshiList
+oshi_app_data.oshiDetails[oshiId]
+oshi_app_data.oshiDetails[oshiId].photos
+oshi_app_data.oshiRecords
+
+写真の実体はoshi_app_mediaとの参照関係を確認する。
+
+【通常カレンダー】
+
+oshi_app_data.events
+oshi_app_data.categories
+oshi_app_data.anniversaryDays
+oshi_app_data.dayMemories
+
+eventsには繰り返し予定やexcludedOccurrencesなどが含まれる。
+
+以下は予定本体とは別の履歴項目として扱う。
+
+・eventShareHistory
+・eventShareImportHistory
+
+これらが18項目の登録対象に含まれるかは別途照合が必要。
+
+【1日手帳】
+
+oshi_app_data.plannerNotes
+oshi_app_data.plannerStickerPlacements
+
+plannerNotesには文字メモとtype=drawingの手書きメモが共存。
+
+手書きメモには以下の情報がある。
+
+・strokes
+・位置
+・サイズ
+・回転
+
+plannerStickerPlacementsは配置情報。
+画像スタンプの実体はoshi_app_mediaを参照する。
+
+【お気に入り写真】
+
+favorites.photos
+favorites.photoOrder
+
+dayMemoriesの写真のお気に入り状態。
+oshiDetails内の写真情報との関連がある。
+
+favorites.events / eventOrderは追加確認が必要。
+
+ユーザーはお気に入り写真を使用しており、お気に入りイベントとは区別する。
+
+【家族予定】
+
+oshi_app_data.familySchedule
+
+・members
+・events
+・rules
+・exceptions
+
+メンバーは最大8件。
+画面上の表示上限は4件。
+
+アーカイブされたメンバーも登録数に含む。
+アーカイブ後も関連イベント・ルール・例外を保持する。
+archivedAtDateを使用する。
+
+復元や繰り返し予定の変更は既存の関連付けを維持する。
+
+【お金】
+
+oshi_app_data.money
+
+確認済みの主な構造：
+
+・records
+・categories
+・oshiCategories
+・monthlySettings
+・carryovers
+・adjustments
+・categorySetupVersion
+・oshiDisplaySlots
+
+推しとの紐付け、予算、繰越、調整、未知の項目を保持する。
+
+金額の集計や家計全体と推し活費の関係を壊さない。
+
+【子供関連】
+
+・oshi_app_children
+・oshi_app_children_selected
+
+独立キーとして存在する。
+
+子供カレンダーの予定・関連設定・補助データは追加調査が必要。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 7. スポーツカレンダー：調査完了記録
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+調査日：2026-11-29
+対象：calendar-sports.js、sports-baseball.js、競技別編集処理、backup-manager.js、backup-import.js
+
+コード確認：主要な保存・取得・編集・表示・削除処理を確認済み。
+実機保存・復元テスト：未実施。
+
+━━━━━━━━━━━━━━━━━━━━
+7-1. 保存先と全体構造
+━━━━━━━━━━━━━━━━━━━━
+
+保存先：
+
+localStorage
+└─ oshi_app_data
+└─ sportsCalendar
+├─ selectedIndex
+├─ favoriteSports[]
+│  ├─ sport
+│  └─ team
+├─ games{}
+│  └─ [登録番号]
+│     └─ [日付]
+│        └─ 試合データ
+├─ sport（旧形式互換）
+└─ team（旧形式互換）
+
+保存方法：
+db.load()
+db.save(data)
+
+今回確認したコード内では、スポーツ専用の独立localStorageキーやIndexedDB保存は確認されていない。
+
+応援スポーツは最大10件。
+favoriteSportsの配列位置がgamesの登録番号に対応する。
+試合データに固有IDはない。
+
+同じスポーツ種別・同じチームを複数登録した場合も、配列位置で別管理される。
+
+━━━━━━━━━━━━━━━━━━━━
+7-2. 共通取得関数
+━━━━━━━━━━━━━━━━━━━━
+
+確認済み関数：
+
+getCurrentSportsGames()
+
+取得経路：
+
+db.load()
+↓
+data.sportsCalendar
+↓
+favoriteSports / selectedIndex / games
+↓
+games[selectedIndex]
+
+確認事項：
+
+・favoriteSportsが配列でなければ空配列として扱う。
+・selectedIndexが数値でなければ0を使用。
+・gamesが存在しない、不正な型、配列の場合は{}を返す。
+・games[selectedIndex]も型チェックする。
+・正常なら選択中の登録番号の試合一覧を返す。
+・読み取りのみで保存内容を変更しない。
+・currentSportも取得するが、この関数内では使用していない。
+
+未確認・注意：
+
+・selectedIndexの範囲チェックがない。
+・favoriteSportsとgamesの番号対応が維持されるかは別問題。
+・currentSport.sportと各試合game.sportの一致確認はない。
+
+競技別取得：
+
+getCurrentBaseballGameForEdit()
+・selectedIndexとsportsSelectedDateで対象試合を取得。
+・対象データがない場合は空オブジェクトを返す。
+・不正な試合データも空オブジェクトとして扱う。
+
+getCurrentSoccerGames()
+・games全体とgames[selectedIndex]を型チェックする。
+・selectedIndexが数値でなければ0を使用。
+
+getCurrentSoccerGameForEdit()
+・sportsSelectedDateで取得。
+・データがない場合はnull。
+
+getCurrentBasketballGames()
+・sportsCalendar.games[selectedIndex]を取得。
+・selectedIndexがnull/undefinedなら0。
+・サッカーより型チェックが弱い。
+
+getCurrentBasketballGameForEdit()
+・対象データがない場合は{}。
+
+getCurrentVolleyballGames()
+・getCurrentSportsGames()へ委譲。
+・結果がオブジェクトでない場合は{}。
+・配列も不正として扱う。
+
+getCurrentVolleyballGameForEdit()
+・対象データがない場合はnull。
+
+競技別で戻り値や型チェックが統一されていない。
+将来修正時は既存利用箇所を確認してから共通仕様を設計する。
+
+━━━━━━━━━━━━━━━━━━━━
+7-3. 共通保存関数
+━━━━━━━━━━━━━━━━━━━━
+
+確認済み関数：
+
+saveSportsGameData(date, game)
+
+保存経路：
+
+db.load()
+↓
+sportsCalendar
+↓
+games[selectedIndex]
+↓
+games[selectedIndex][date] = game
+↓
+db.save(data)
+↓
+renderSportsCalendar()
+
+確認事項：
+
+・sportsCalendarがなければ初期構造を作成。
+・gamesがなければ作成。
+・selectedIndexに対応するfavoriteSportsを取得。
+・選択中のスポーツが存在しなければ保存失敗。
+・games[selectedIndex]が不正な型なら空オブジェクトを作成。
+・同じ登録番号・同じ日付に保存するとgame全体を置換する。
+・db.save(data)でDB全体を保存。
+・renderSportsCalendar()で再描画。
+
+重要：
+
+通常の試合編集保存はgame全体の置換方式。
+既存gameの未知の項目は引き継がれない。
+
+この通常保存方式をバックアップ追加取り込みに流用してはならない。
+
+未確認：
+
+・dateの空欄チェック。
+・gameの型チェック。
+・currentSport.sportとgame.sportの一致確認。
+・db.save()の戻り値。
+・実際のDB書き込み成功と保存成功判定の一致。
+・games全体の型チェック。
+
+━━━━━━━━━━━━━━━━━━━━
+7-4. スポーツ設定の保存と初期化
+━━━━━━━━━━━━━━━━━━━━
+
+loadSportsSettings()
+
+・db.load()でDBを取得。
+・sportsCalendarがなければ初期構造を作成。
+・favoriteSportsが配列でない、または空なら初期値を作成。
+・selectedIndexが数値でなければ0。
+・selectedIndexが範囲外なら0。
+・gamesが存在しない、不正な型、配列の場合は空オブジェクトを作成。
+・現在選択中の設定が不正なら野球の初期設定に置き換える。
+・db.save(data)で修正後のDB全体を保存。
+・表示を更新する。
+
+重要：
+
+loadSportsSettings()は読み込みだけでなく、保存データを修正・置換する。
+
+不正なgamesを空オブジェクトに置き換えるため、元の内容を失う可能性がある。
+
+favoriteSportsが空の場合も初期値に置き換える。
+
+この初期化処理をバックアップ追加取り込みに使用してはならない。
+
+saveSportsSettings()
+
+・選択中のfavoriteSports情報を更新。
+・旧形式互換のsport/teamも更新。
+・gamesが不正なら空オブジェクトを作成。
+・db.save(data)で保存。
+
+saveFavoriteSportsSettings()
+
+・画面の登録行からsport/teamを取得。
+・両方空欄の行は除外。
+・片方だけ入力された行はエラー。
+・favoriteSports配列を再構築。
+・選択中のsport/teamが新設定にあれば選択を維持。
+・一致しなければselectedIndexを0。
+・旧形式互換のsport/teamを更新。
+・gamesは正常なら既存データをそのまま維持。
+・gamesが不正なら空オブジェクトを作成。
+・db.save(data)で保存。
+
+━━━━━━━━━━━━━━━━━━━━
+7-5. スポーツ設定とgamesの重大な関連付け問題
+━━━━━━━━━━━━━━━━━━━━
+
+favoriteSportsには固有IDがない。
+
+gamesは配列位置に対応する番号で管理される。
+
+現在確認されている問題：
+
+1. 登録順を変更してもgamesの番号は変更されない。
+2. 登録削除でfavoriteSportsの番号が詰まってもgamesは移動しない。
+3. 登録内容を変更しても旧試合データが残る。
+4. 登録内容とgamesの関連付けに固有IDがない。
+5. 同じsport/teamの重複登録を一意に識別できない。
+
+結果として、登録変更後に別のスポーツの試合データが表示される可能性がある。
+
+バックアップ・復元への影響：
+
+・favoriteSportsとgamesを別々に単純追加してはならない。
+・登録番号だけで別環境のデータを対応付けてはならない。
+・PC側にfavoriteSportsがない場合はgamesの関連付けを確認できない。
+・対応関係が不明なデータは推測で追加せず保留する。
+・既存の登録と試合データを壊さない方法を設計する。
+
+修正判断：
+
+スポーツ全体の調査は区切りとする。
+現段階ではスポーツ設定の通常保存方式を変更しない。
+バックアップ取り込み側の安全設計を優先する。
+
+━━━━━━━━━━━━━━━━━━━━
+7-6. 競技別の保存データ構造
+━━━━━━━━━━━━━━━━━━━━
+
+【野球】
+
+保存関数：
+saveBaseballGameFromEditPage()
+
+保存先：
+saveSportsGameData(sportsSelectedDate, game)
+
+主な項目：
+
+・sport
+・team
+・opponent
+・battingOrder
+・location
+・startingPitcher
+・opponentStartingPitcher
+・teamScores
+・opponentScores
+・teamTotal
+・opponentTotal
+・result
+・memo
+・updatedAt
+
+teamScores / opponentScores：
+・12イニング分の配列。
+・未入力は空文字。
+・12個未満の場合は空文字を補完。
+・入力値は数値に変換する処理がある。
+・合計は計算関数で算出。
+
+読み込み：
+getCurrentBaseballGameForEdit()
+renderBaseballGameEditForm()
+showBaseballGameDetail()
+
+フォーム反映項目：
+team / opponent / result / battingOrder / memo / location /
+startingPitcher / opponentStartingPitcher /
+teamScores / opponentScores
+
+teamTotal / opponentTotalは保存値をそのままフォームに戻さず、スコア配列から再計算する。
+updatedAt / sportはフォーム反映に使用しない。
+
+通常編集保存ではgameを再構築するため、未知の項目は引き継がれない可能性がある。
+
+削除：
+deleteBaseballGame()
+指定日付のキーを削除して保存。
+削除履歴はこのコード内では保存しない。
+
+未確認：
+calculateBaseballTotal()の詳細。
+実機での保存・復元テスト。
+
+【バスケットボール】
+
+保存関数：
+saveBasketballGameFromEditPage()
+
+保存経路：
+saveBasketballGameData(date, game)
+↓
+saveSportsGameData(date, game)
+
+主な項目：
+
+・sport
+・team
+・opponent
+・homeAway
+・firstQuarter
+・secondQuarter
+・thirdQuarter
+・fourthQuarter
+・overtime
+・teamTotal
+・opponentTotal
+・result
+・location
+・memo
+・updatedAt
+
+各クォーター：
+
+{
+team,
+opponent
+}
+
+延長戦：
+
+overtime配列。
+各要素にnumber / team / opponent。
+
+読み込み：
+getCurrentBasketballGames()
+getCurrentBasketballGameForEdit()
+renderBasketballGameEditForm()
+
+計算：
+calculateBasketballTotal()
+calculateBasketballOvertimeTotal()
+calculateBasketballResult()
+
+詳細表示：
+showBasketballGameDetail()
+
+削除：
+deleteBasketballGame()
+selectedIndexとsportsSelectedDateで指定日のみ削除し、db.save(data)。
+
+重要な不一致：
+
+保存形式：
+firstQuarter.team
+firstQuarter.opponent
+overtime[]
+
+カレンダー表示側：
+firstQuarterTeam等
+overtimeScores
+
+保存・読み込み・編集画面・詳細画面ではネスト形式を使用する一方、renderSportsCalendar()は旧形式の項目を参照している。
+
+読み込み側で変換されないことも確認済み。
+
+修正候補：
+表示側を現在の保存形式に合わせる。
+ただし既存の旧形式データがある可能性を考慮し、互換方法を決めてから修正する。
+
+【サッカー】
+
+保存関数：
+saveSoccerGameFromEditPage()
+
+保存経路：
+saveSoccerGameData(date, game)
+↓
+saveSportsGameData(date, game)
+
+主な項目：
+
+・sport
+・team
+・opponent
+・homeAway
+・firstHalf
+・secondHalf
+・extraTime
+・extraFirstHalf
+・extraSecondHalf
+・penaltyShootout
+・penalty
+・teamTotal
+・opponentTotal
+・result
+・location
+・startingPlayer
+・opponentStartingPlayer
+・memo
+・updatedAt
+
+前半・後半：
+team / opponent
+
+延長：
+extraFirstHalf / extraSecondHalf
+延長なしの場合はnull。
+
+PK：
+penaltyShootoutで有無を保持。
+penaltyにteam/opponentを保存。
+通常得点合計にはPK得点を含めない。
+
+勝敗：
+手動設定を優先。
+未設定なら通常得点で判定。
+同点ならPK結果を使用。
+PK結果もなければdraw。
+
+削除：
+getCurrentSoccerGames()から対象日を削除し、saveCurrentSportsGames()で保存。
+
+未確認：
+getSoccerNullableNumber()の戻り値仕様。
+saveSoccerExtraScoreValues()の詳細。
+計算関数の詳細。
+実機検証。
+
+【バレーボール】
+
+保存関数：
+saveVolleyballGameFromEditPage()
+
+保存経路：
+saveVolleyballGameData(date, game)
+↓
+saveSportsGameData(date, game)
+
+保存項目：
+
+・date
+・sport
+・team
+・opponent
+・location
+・sets
+・result
+・memo
+
+sets：
+・配列。
+・最大5セット。
+・各要素はteam / opponent。
+・両方空欄のセットは保存しない。
+・得点は文字列として保存。
+・updatedAtは保存データに存在しない。
+
+削除：
+getCurrentSportsGames()から対象日を削除し、saveCurrentSportsGames()で保存。
+
+注意：
+日付入力を変更して保存すると、新しい日付キーに保存するが、元の日付キーが残る可能性がある。
+
+━━━━━━━━━━━━━━━━━━━━
+7-7. 編集画面の振り分け
+━━━━━━━━━━━━━━━━━━━━
+
+openSportsGameEditPage(date)
+
+・sportsSelectedDateを設定。
+・db.load()で現在のsportsCalendarを取得。
+・selectedIndexから選択中のスポーツを取得。
+・スポーツ種別に応じて専用編集関数を呼び出す。
+
+呼び出し先：
+
+baseball → openBaseballGameEditPage(date)
+soccer → openSoccerGameEditPage(date)
+volleyball → openVolleyballGameEditPage(date)
+basketball → openBasketballGameEditPage(date)
+
+この関数自体には試合データの読み込み処理なし。
+実際の読み込みは競技別関数・フォーム描画関数が担当。
+
+野球：
+openBaseballGameEditPage(date)
+↓
+loadBaseballGameEditHTML()
+↓
+renderBaseballGameEditForm()
+
+他競技についても同様の読み込み経路を確認済みの範囲と未確認の範囲を区別する。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7-8. 表示処理
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+renderSportsCalendar()
+
+確認済み：
+
+・getCurrentSportsGames()から試合一覧を取得。
+・日付キーでgames[date]を参照。
+・競技判定はfavoriteSports[selectedIndex]に依存。
+・得点は競技別計算関数で算出。
+・holidayCountryはmainData.settingsから取得。
+・表示処理自体に保存・削除処理なし。
+
+要確認・修正候補：
+
+1. バスケットボールの保存項目と表示参照項目の不一致。
+2. favoriteSportsの登録順とgamesの番号対応。
+3. settingsが復元対象から除外されている問題。
+4. 取り込み後の競技別得点計算。
+5. 旧形式データの互換性。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7-9. 旧形式との互換性
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+sportsCalendar.sport / teamは旧形式互換用として存在し、設定保存時に更新される。
+
+ただし、今回確認したcalendar-sports.js内では旧形式の試合データを新形式へ移行する処理は見つからなかった。
+
+旧形式の試合データがどの項目に保存されていたかは未確認。
+
+旧形式の設定情報との互換処理と、旧形式の試合データ移行は別問題として扱う。
+
+他ファイルに移行処理が存在するかは未確認。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7-10. バックアップ側との照合
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+backup-manager.js
+
+・sportsCalendarはMAIN_DATA_ITEMSに登録済み。
+・pathはsportsCalendar。
+・個別選択時にsportsCalendar全体を収集。
+・games / favoriteSportsを個別に分解しない。
+・項目が存在すれば空配列・空オブジェクトも収集する。
+
+backup-import.js
+
+・sportsCalendarはキー単位で比較。
+・favoriteSportsは配列全体で比較。
+・既存との差異は競合として保留。
+・gamesはgames[登録番号][日付]単位で比較。
+・PC側にfavoriteSportsがあり、バックアップ側と並びが違う場合はgames全体を保留。
+・PC側にfavoriteSportsがない場合、登録対応を確認できないままgamesを比較する可能性がある。
+・PC側にsportsCalendarがない場合、比較側は追加候補を作れるが、取り込み計画側はエラーにする問題がある。
+
+修正が必要な方向：
+
+1. favoriteSportsとgamesの関連付けを考慮する。
+2. 登録対応が不明ならgamesを推測で追加しない。
+3. PC側にsportsCalendarがないケースを比較・計画で統一する。
+4. B・C・Dすべてで同じ判断を適用する。
+5. 既存データを上書きしない。
+6. 未知のgame項目を保持する。
+7. 同じ登録番号・日付で内容が異なる場合は保留する。
+
+sportsCalendar全体は現在もバックアップ収集対象であり、スポーツ専用の追加収集項目は現時点では確認されていない。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7-11. スポーツの修正候補と理由
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【backup-import.js】
+
+修正理由：
+登録番号の対応が確認できない場合にもgamesを比較してしまう可能性がある。
+
+修正方向：
+favoriteSportsとgamesの対応が確認できる場合のみ安全に比較する。
+対応が不明な場合は保留。
+Aに従い既存データを変更しない。
+
+【backup-import-plan.js】
+
+修正理由：
+比較側と取り込み計画側でsportsCalendarが存在しないケースの扱いが異なる。
+
+修正方向：
+Bの結果と同じ条件・同じ対象で追加計画を作る。
+現在データを直接変更しない。
+不明な関連付けは保留にする。
+
+【backup-import-execute.js】
+
+修正理由：
+通常保存のgame全体置換を取り込みに流用すると既存項目を失う。
+
+修正方向：
+不足分だけ追加。
+同一キー・異なる内容は保留。
+未知のネスト項目を保持。
+実行前後の検証と今回追加分だけのロールバック。
+
+【calendar-sports.js】
+
+修正理由：
+バスケットボールの保存形式とカレンダー表示形式が一致しない。
+
+修正方向：
+保存形式を基準に表示側を合わせることを検討。
+旧形式データとの互換性を確認してから修正する。
+
+【sports-baseball.js等の競技別編集ファイル】
+
+修正理由：
+通常編集時にgameを再構築するため未知項目が失われる可能性がある。
+
+修正方向：
+通常編集処理の改善はバックアップ追加取り込みとは分離して判断する。
+既存データ保護の観点で必要性を検討する。
+
+現時点では修正コードをまだ作成しない。
+全保存構造の棚卸し後、全体整合性を確認して修正を確定する。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 8. スポーツ調査の完了・未完了判定
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+コード確認済み：
+
+・sportsCalendarの保存先。
+・favoriteSportsとgamesの構造。
+・共通取得関数。
+・共通保存関数。
+・設定読み込み・初期化。
+・設定保存。
+・お気に入りスポーツ登録管理。
+・野球の保存・取得・編集・削除。
+・バスケットボールの保存・取得・編集・計算・詳細・削除。
+・サッカーの保存・取得。
+・バレーボールの保存・取得・削除。
+・カレンダー表示処理。
+・backup-manager.jsの収集対象。
+・backup-import.jsの比較処理。
+
+未完了：
+
+・旧形式の試合データ移行処理の全ファイル調査。
+・実機での保存・復元検証。
+・お気に入り登録変更によるgamesの番号ずれの実機検証。
+・バックアップ比較・計画・実行の修正。
+・バスケットボール表示不一致の修正。
+・未知項目を通常編集保存で保持する方法の検討。
+
+スポーツの保存構造調査は一区切りとする。
+上記未完了事項は今後の修正・検証工程に引き継ぐ。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 9. 次に調査する対象：健康カレンダー
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+次の作業は健康カレンダーの保存構造調査。
+
+主な保存先候補：
+oshi_app_data.healthCalendar
+
+これは保存先の候補であり、具体的な内部構造はこれから確認する。
+
+確認する内容：
+
+1. 健康カレンダーのメイン処理ファイル。
+2. 予定・記録データの保存関数。
+3. 読み込み関数。
+4. 編集・削除関数。
+5. 設定・補助データ。
+6. 独立localStorageキーの有無。
+7. IndexedDBやメディアとの関連。
+8. 空配列・空オブジェクトを含む構造。
+9. 関連するHTML・JS。
+10. backup-manager.jsへの登録状況。
+11. 比較・取り込み計画・実行への対応状況。
+
+調査結果は、スポーツと同じ粒度で記録する。
+
+コードを貼ってもらったら、実際の関数・保存先・データ構造を確認する。
+情報不足の場合のみ、追加ファイルを指定する。
+
+健康カレンダーの調査が完了したら、子供カレンダーへ進む。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 10. その後の作業順
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+① 健康カレンダーの保存構造調査
+② 子供カレンダーの保存構造調査
+③ その他の機能・設定・独立保存先の調査
+④ 18項目と実際の保存構造の照合
+⑤ backup-manager.jsの収集対象確認
+⑥ backup-restore-ui.jsの選択対象確認
+⑦ B比較処理の修正・検証
+⑧ C取り込み計画の修正・検証
+⑨ D実行処理の修正・検証
+⑩ backup-safety.jsの保護バックアップ検証修正
+⑪ メディアの実体・参照・同一ID検証
+⑫ ロールバック検証
+⑬ 全体の実機テスト
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 11. コード修正時の進め方
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+修正前に必ず確認する。
+
+・対象ファイルの現行コード全文。
+・対象関数の呼び出し元。
+・対象関数が参照するデータ構造。
+・関連する保存・読み込み・削除処理。
+・バックアップ収集側。
+・比較側。
+・取り込み計画側。
+・実行側。
+
+修正時：
+
+・原則ファイル単位の全文差し替えコードを提示する。
+・既存機能を勝手に省略しない。
+・未知項目を削除しない。
+・既存データを上書きしない。
+・Aを変更しない。
+・必要な修正だけを行う。
+・修正理由と変更箇所を明確にする。
+
+検証時：
+
+・コード確認と実機確認を分けて記録。
+・正常追加。
+・同一データの再取り込み。
+・同じID・異なる値の競合。
+・空配列・空オブジェクト。
+・未知のネスト項目。
+・複数回取り込み。
+・メディア実体。
+・実行失敗。
+・追加分だけのロールバック。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 12. 記録更新ルール
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+新しいファイルを確認したら、次を記録する。
+
+・ファイル名。
+・確認した関数。
+・保存先。
+・保存項目。
+・データ型。
+・親項目との関係。
+・関連ファイル。
+・バックアップ対象への登録状況。
+・不足項目。
+・確認済み問題。
+・修正が必要なファイル。
+・修正理由。
+・修正方針。
+・コード確認状況。
+・実機確認状況。
+・次の作業。
+
+過去の記録は消さない。
+新しい情報を追記し、必要に応じて最新の統合結果を記録する。
+
+確認済み・未確認・実機未検証を明確に分ける。
+
+同じコードを再度確認する必要がある場合は、なぜ再確認が必要なのかを先に明記する。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ 13. 次のチャットで最初に行うこと
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+この記録を読んだら、次の状態から作業を再開する。
+
+【現在地】
+
+・共通基準Aは確定済み。変更禁止。
+・バックアップ関連主要ファイルのコード確認は完了している。
+・スポーツカレンダーの主要な保存・取得・編集・表示処理のコード確認は完了。
+・スポーツのバックアップ比較に修正候補あり。
+・実機でのスポーツ保存・復元検証は未実施。
+・健康カレンダーは未調査。
+
+【次の作業】
+
+健康カレンダーのメイン処理コードを確認する。
+
+確認済みのスポーツ関連コードを再度要求しない。
+スポーツの調査を最初からやり直さない。
+健康カレンダーの調査へ進む。
+
+【最終目標】
+
+全保存構造を漏れなく把握し、
+その実態に合わせてB・C・Dを修正する。
+
+必要な入れ物は用意する。
+しかし既存データは壊さない。
+
+これを最後まで守る。
