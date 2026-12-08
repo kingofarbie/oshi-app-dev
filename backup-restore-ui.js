@@ -3894,7 +3894,23 @@ async function requestConflictChoices(preview){
 
     panel.appendChild(buttonArea);
 
-    result.insertAdjacentElement("afterend", panel);
+
+    const selectionPanel = document.getElementById(
+    "restoreBackupSelection"
+);
+
+if(selectionPanel){
+    selectionPanel.insertAdjacentElement(
+        "afterend",
+        panel
+    );
+}else{
+    result.insertAdjacentElement(
+        "afterend",
+        panel
+    );
+}
+
 
     return await new Promise(resolve => {
 
