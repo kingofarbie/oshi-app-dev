@@ -1229,6 +1229,26 @@ console.log("家族予定・ルール参照調査", {
             const hasRule =
                 ruleIds.has(String(item.ruleId));
 
+
+
+                if(!hasRule){
+    console.log("家族予定・参照できないルール", {
+        exceptionId: item.id,
+        memberId: item.memberId,
+        ruleId: item.ruleId,
+        availableRuleIds: Array.from(ruleIds),
+        backupRuleIds: backupLists.rules.map(rule => rule.id),
+        currentRuleIds: currentLists.rules.map(rule => rule.id),
+        addedRuleIds: result.rules.add.map(rule => rule.id),
+        conflictedRuleIds: result.rules.conflict.map(rule => rule.id)
+    });
+}
+
+
+
+
+
+
             if(hasMember && hasRule){
                 return true;
             }
