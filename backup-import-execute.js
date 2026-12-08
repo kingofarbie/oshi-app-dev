@@ -1348,11 +1348,13 @@ const plan =
         );
     }
 
-    if(plan.errors && plan.errors.length){
-        throw new Error(
-            "取り込み計画にエラーがあるため中止しました。"
-        );
-    }
+if(plan.errors && plan.errors.length){
+    throw new Error(
+        "取り込み計画にエラーがあるため中止しました。\n\n" +
+        plan.errors.join("\n")
+    );
+}
+
 
     /* =================================================
        localStorageの許可項目を登録情報から取得
