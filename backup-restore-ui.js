@@ -3583,12 +3583,106 @@ function showImportSuccess(result){
    競合ごとの取り込み選択画面
 ================================================= */
 
+
 async function requestConflictChoices(preview){
 
     const conflicts = [];
     const seen = new Set();
 
-    function collect(node){
+    function getDisplayName(conflict, path){
+
+        const backup = conflict.backup;
+        const current = conflict.current;
+
+        const data =
+            backup && typeof backup === "object"
+                ? backup
+                : current && typeof current === "object"
+                    ? current
+                    : null;
+
+        const section = path[0] || "";
+
+        if(section === "oshiList"){
+
+            const name =
+                data?.name ||
+                backup?.name ||
+                current?.name;
+
+            return name
+                ? "推し：" + name
+                : "推し情報";
+
+        }
+
+        if(
+            section === "familySchedule" &&
+            path.includes("members")
+        ){
+
+            const name =
+                data?.name ||
+                backup?.name ||
+                current?.name;
+
+            return name
+                ? "家族メンバー：" + name
+                : "家族メンバー";
+
+        }
+
+        if(
+            section === "familySchedule" &&
+            path.includes("events")
+        ){
+
+            const name =
+                data?.title ||
+                data?.name ||
+                data?.summary;
+
+            return name
+                ? "家族予定：" + name
+                : "家族予定";
+
+        }
+
+        if(
+            section === "familySchedule" &&
+            path.includes("rules")
+        ){
+            return "家族予定の繰り返し設定";
+        }
+
+        if(
+            section === "familySchedule" &&
+            path.includes("exceptions")
+        ){
+            return "家族予定の例外設定";
+        }
+
+        const labels = {
+            oshiDetails: "推し詳細",
+            oshiRecords: "推し記録",
+            events: "カレンダー予定",
+            categories: "カテゴリー",
+            plannerNotes: "1日手帳メモ",
+            plannerStickerPlacements: "1日手帳スタンプ",
+            anniversaryDays: "記念日",
+            dayMemories: "思い出",
+            settings: "設定",
+            favorites: "お気に入り",
+            sportsCalendar: "スポーツカレンダー",
+            healthCalendar: "健康カレンダー",
+            money: "お金の記録"
+        };
+
+        return labels[section] || section || "その他のデータ";
+
+    }
+
+    function collect(node, currentPath = []){
 
         if(!node || typeof node !== "object"){
             return;
@@ -3598,9 +3692,15 @@ async function requestConflictChoices(preview){
 
             node.conflict.forEach(conflict => {
 
-                const path = Array.isArray(conflict.path)
-                    ? conflict.path.map(String)
-                    : [String(conflict.path || "不明")];
+                const path =
+                    Array.isArray(conflict.path)
+                        ? conflict.path.map(String)
+                        : (
+                            typeof conflict.path === "string" &&
+                            conflict.path
+                                ? conflict.path.split(".")
+                                : currentPath
+                        );
 
                 const identity =
                     typeof conflict.id === "string"
@@ -3620,6 +3720,7 @@ async function requestConflictChoices(preview){
                     key,
                     path,
                     identity,
+                    label: getDisplayName(conflict, path),
                     backup: conflict.backup,
                     current: conflict.current
                 });
@@ -3640,7 +3741,12 @@ async function requestConflictChoices(preview){
             }
 
             if(value && typeof value === "object"){
-                collect(value);
+
+                collect(
+                    value,
+                    [...currentPath, key]
+                );
+
             }
 
         });
@@ -3654,7 +3760,9 @@ async function requestConflictChoices(preview){
     }
 
     const result =
-        document.getElementById("restoreBackupInspectionResult");
+        document.getElementById(
+            "restoreBackupInspectionResult"
+        );
 
     if(!result){
         throw new Error(
@@ -3663,13 +3771,16 @@ async function requestConflictChoices(preview){
     }
 
     const oldPanel =
-        document.getElementById("restoreBackupConflictSelection");
+        document.getElementById(
+            "restoreBackupConflictSelection"
+        );
 
     if(oldPanel){
         oldPanel.remove();
     }
 
     const panel = document.createElement("div");
+
     panel.id = "restoreBackupConflictSelection";
 
     panel.style.cssText = [
@@ -3680,14 +3791,17 @@ async function requestConflictChoices(preview){
     ].join(";");
 
     const heading = document.createElement("h3");
+
     heading.textContent =
         "内容が異なるデータの選択";
 
     panel.appendChild(heading);
 
     const description = document.createElement("p");
+
     description.textContent =
-        "それぞれの競合について、取り込む側を選択してください。";
+        "それぞれの項目について、取り込む側を選択してください。";
+
     panel.appendChild(description);
 
     const choices = [];
@@ -3701,15 +3815,9 @@ async function requestConflictChoices(preview){
 
         const title = document.createElement("p");
 
-        title.textContent =
-            conflict.path.join(" › ") +
-            (
-                conflict.identity !== null
-                    ? "（ID: " + conflict.identity + "）"
-                    : ""
-            );
-
+        title.textContent = conflict.label;
         title.style.fontWeight = "bold";
+
         section.appendChild(title);
 
         const groupName =
@@ -3748,8 +3856,11 @@ async function requestConflictChoices(preview){
             });
 
             label.appendChild(radio);
+
             label.appendChild(
-                document.createTextNode(" " + option.label)
+                document.createTextNode(
+                    " " + option.label
+                )
             );
 
             section.appendChild(label);
@@ -3765,13 +3876,15 @@ async function requestConflictChoices(preview){
     buttonArea.style.cssText =
         "display:flex;gap:8px;margin-top:12px";
 
-    const confirmButton = document.createElement("button");
+    const confirmButton =
+        document.createElement("button");
 
     confirmButton.type = "button";
     confirmButton.textContent = "この選択で続ける";
     confirmButton.disabled = true;
 
-    const cancelButton = document.createElement("button");
+    const cancelButton =
+        document.createElement("button");
 
     cancelButton.type = "button";
     cancelButton.textContent = "キャンセル";
@@ -3790,7 +3903,10 @@ async function requestConflictChoices(preview){
             const resultChoices = {};
 
             conflicts.forEach((conflict, index) => {
-                resultChoices[conflict.key] = choices[index];
+
+                resultChoices[conflict.key] =
+                    choices[index];
+
             });
 
             panel.remove();
