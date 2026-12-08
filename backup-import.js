@@ -1231,6 +1231,12 @@ console.log("家族予定・ルール参照調査", {
 
 
 
+                console.log(
+    "家族予定・バックアップ内のルール一覧",
+    JSON.stringify(backupLists.rules, null, 2)
+);
+
+
                 if(!hasRule){
     console.log("家族予定・参照できないルール", {
         exceptionId: item.id,
