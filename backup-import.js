@@ -1182,6 +1182,39 @@ function compareFamilySchedule(backupFamily, currentFamily){
     });
 
 
+
+
+
+console.log("家族予定・ルール参照調査", {
+    backupRules: backupLists.rules.map(item => ({
+        id: item.id,
+        memberId: item.memberId
+    })),
+
+    currentRules: currentLists.rules.map(item => ({
+        id: item.id,
+        memberId: item.memberId
+    })),
+
+    rulesAdd: result.rules.add.map(item => ({
+        id: item.id,
+        memberId: item.memberId
+    })),
+
+    rulesConflict: result.rules.conflict.map(item => ({
+        id: item.id,
+        memberId: item.memberId
+    })),
+
+    exceptionsAdd: result.exceptions.add.map(item => ({
+        id: item.id,
+        memberId: item.memberId,
+        ruleId: item.ruleId
+    }))
+});
+
+
+
     /* -------------------------------------------------
        繰り返し予定の例外の参照確認
        memberId と ruleId の両方が必要
