@@ -3267,6 +3267,26 @@ const built = buildMainDataCandidate(
         mediaAdd:
             preview.media.add.slice(),
 
+
+
+                    warnings: {
+
+            familySchedule:
+                Array.isArray(
+                    familyComparison?.referenceWarnings
+                )
+                    ? cloneJSON(
+                        familyComparison.referenceWarnings
+                    )
+                    : []
+
+        },
+
+
+
+
+
+
         held: {
 
             mainData:

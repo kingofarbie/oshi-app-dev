@@ -1213,6 +1213,9 @@ function plannerFamilyEditRule(ruleId) {
     });
 }
 
+
+
+
 function plannerFamilyDeleteRule(ruleId) {
     if (!plannerFamilyCanOperate()) return;
 

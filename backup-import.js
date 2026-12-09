@@ -867,6 +867,7 @@ function compareMoneyData(backupMoney, currentMoney){
    members / events / rules / exceptions
 ===================================================== */
 
+
 function compareFamilySchedule(backupFamily, currentFamily){
 
     const result = {
@@ -895,6 +896,7 @@ function compareFamilySchedule(backupFamily, currentFamily){
             invalid: []
         },
         invalid: [],
+        referenceWarnings: [],
         unknown: []
     };
 
@@ -922,7 +924,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
     }
 
-
     const keys = [
         "members",
         "events",
@@ -930,7 +931,7 @@ function compareFamilySchedule(backupFamily, currentFamily){
         "exceptions"
     ];
 
-        const knownKeys = [
+    const knownKeys = [
         "members",
         "events",
         "rules",
@@ -941,7 +942,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
     const currentLists = {};
     const validBackupLists = {};
     const invalidCurrentKeys = new Set();
-
 
     /* -------------------------------------------------
        配列形式の確認
@@ -968,7 +968,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
         }
 
-
         if(!hasOwn(currentFamily, key)){
 
             currentLists[key] = [];
@@ -985,7 +984,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
         }
 
     });
-
 
     /* -------------------------------------------------
        バックアップ側レコードの基本形式を確認
@@ -1014,7 +1012,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
             }
 
-
             if(
                 (key === "events" || key === "rules") &&
                 (
@@ -1033,7 +1030,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
                 return;
 
             }
-
 
             if(
                 key === "exceptions" &&
@@ -1061,7 +1057,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
         });
 
     });
-
 
     /* -------------------------------------------------
        各項目をID単位で比較
@@ -1091,11 +1086,8 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
     });
 
-
     /* -------------------------------------------------
        利用可能なメンバーIDを作成
-       PC側に存在するメンバーと、
-       今回安全に追加できるメンバーだけを対象にする
     ------------------------------------------------- */
 
     const memberIds = new Set();
@@ -1120,17 +1112,8 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
     }
 
-
-
-
     /* -------------------------------------------------
        利用可能なルールIDを作成
-
-       PC側に存在するルールは、
-       内容が競合していても参照可能とする。
-
-       バックアップ側から安全に追加するルールも
-       参照可能とする。
     ------------------------------------------------- */
 
     const ruleIds = new Set();
@@ -1153,8 +1136,7 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
         });
 
-    }    
-
+    }
 
     /* -------------------------------------------------
        個別予定・繰り返しルールの参照確認
@@ -1181,43 +1163,41 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
     });
 
+    console.log("家族予定・ルール参照調査", {
+        backupRules: backupLists.rules.map(item => ({
+            id: item.id,
+            memberId: item.memberId
+        })),
 
+        currentRules: currentLists.rules.map(item => ({
+            id: item.id,
+            memberId: item.memberId
+        })),
 
+        rulesAdd: result.rules.add.map(item => ({
+            id: item.id,
+            memberId: item.memberId
+        })),
 
+        rulesConflict: result.rules.conflict.map(item => ({
+            id: item.id,
+            memberId: item.memberId
+        })),
 
-console.log("家族予定・ルール参照調査", {
-    backupRules: backupLists.rules.map(item => ({
-        id: item.id,
-        memberId: item.memberId
-    })),
-
-    currentRules: currentLists.rules.map(item => ({
-        id: item.id,
-        memberId: item.memberId
-    })),
-
-    rulesAdd: result.rules.add.map(item => ({
-        id: item.id,
-        memberId: item.memberId
-    })),
-
-    rulesConflict: result.rules.conflict.map(item => ({
-        id: item.id,
-        memberId: item.memberId
-    })),
-
-    exceptionsAdd: result.exceptions.add.map(item => ({
-        id: item.id,
-        memberId: item.memberId,
-        ruleId: item.ruleId
-    }))
-});
-
-
+        exceptionsAdd: result.exceptions.add.map(item => ({
+            id: item.id,
+            memberId: item.memberId,
+            ruleId: item.ruleId
+        }))
+    });
 
     /* -------------------------------------------------
        繰り返し予定の例外の参照確認
-       memberId と ruleId の両方が必要
+
+       ・メンバーがない場合は不正データ
+       ・ルールがない場合は警告として記録
+       ・例外予定自体は追加候補に残す
+       ・ruleIdは変更しない
     ------------------------------------------------- */
 
     result.exceptions.add =
@@ -1229,48 +1209,47 @@ console.log("家族予定・ルール参照調査", {
             const hasRule =
                 ruleIds.has(String(item.ruleId));
 
+            if(!hasRule){
 
+                console.log("家族予定・参照できないルール", {
+                    exceptionId: item.id,
+                    memberId: item.memberId,
+                    ruleId: item.ruleId,
+                    availableRuleIds: Array.from(ruleIds),
+                    backupRuleIds: backupLists.rules.map(rule => rule.id),
+                    currentRuleIds: currentLists.rules.map(rule => rule.id),
+                    addedRuleIds: result.rules.add.map(rule => rule.id),
+                    conflictedRuleIds: result.rules.conflict.map(rule => rule.id)
+                });
 
-                console.log(
-    "家族予定・バックアップ内のルール一覧",
-    JSON.stringify(backupLists.rules, null, 2)
-);
-
-
-                if(!hasRule){
-    console.log("家族予定・参照できないルール", {
-        exceptionId: item.id,
-        memberId: item.memberId,
-        ruleId: item.ruleId,
-        availableRuleIds: Array.from(ruleIds),
-        backupRuleIds: backupLists.rules.map(rule => rule.id),
-        currentRuleIds: currentLists.rules.map(rule => rule.id),
-        addedRuleIds: result.rules.add.map(rule => rule.id),
-        conflictedRuleIds: result.rules.conflict.map(rule => rule.id)
-    });
-}
-
-
-
-
-
-
-            if(hasMember && hasRule){
-                return true;
             }
 
-            result.invalid.push({
-                section: "exceptions",
-                id: item.id,
-                reason: !hasMember
-                    ? "参照先の家族メンバーが見つからないため追加対象外です"
-                    : "参照先の繰り返し予定ルールが見つからないため追加対象外です"
-            });
+            if(!hasMember){
 
-            return false;
+                result.invalid.push({
+                    section: "exceptions",
+                    id: item.id,
+                    reason: "参照先の家族メンバーが見つからないため追加対象外です"
+                });
+
+                return false;
+
+            }
+
+            if(!hasRule){
+
+                result.referenceWarnings.push({
+                    section: "exceptions",
+                    id: item.id,
+                    ruleId: item.ruleId,
+                    reason: "参照先の繰り返し予定ルールが見つかりません。例外予定のデータは保持します"
+                });
+
+            }
+
+            return true;
 
         });
-
 
     /* -------------------------------------------------
        未知の家族予定項目
