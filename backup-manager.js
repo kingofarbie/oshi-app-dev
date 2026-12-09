@@ -709,6 +709,37 @@ function inspectCollectedData(data){
 }
 
 
+
+
+window.checkFamilyScheduleData = function(){
+
+    const data = JSON.parse(
+        localStorage.getItem("oshi_app_data")
+    );
+
+    const family = data?.familySchedule || {};
+
+    console.log("現在保存されている家族予定", {
+        members: family.members?.length,
+        events: family.events?.length,
+        rules: family.rules?.length,
+        exceptions: family.exceptions?.length,
+        ruleIds: (family.rules || []).map(item => item.id),
+        missingRuleReferences: [
+            ...new Set(
+                (family.exceptions || [])
+                    .filter(exception =>
+                        !(family.rules || []).some(rule =>
+                            String(rule.id) === String(exception.ruleId)
+                        )
+                    )
+                    .map(exception => exception.ruleId)
+            )
+        ]
+    });
+
+};
+
 /* =====================================================
    9. 外部から利用する機能
 ===================================================== */
