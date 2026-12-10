@@ -638,3 +638,49 @@ async function applyAllPageBackgrounds() {
 }
 
 
+
+
+/* =====================
+   🗑️ データリセット
+   第1段階
+===================== */
+
+function resetOshiAppData(){
+
+    const confirmed = confirm(
+        "推し活手帳の保存データを初期状態に戻します。\n\n" +
+        "現在の推し・予定・日記・設定・お金などのデータが削除されます。\n\n" +
+        "写真・動画の実ファイルは削除しません。\n\n" +
+        "本当に実行しますか？"
+    );
+
+    if(!confirmed){
+        return;
+    }
+
+    try{
+
+        localStorage.removeItem("oshi_app_data");
+
+        alert(
+            "第1段階のリセットが完了しました。\n\n" +
+            "アプリを初期状態で再読み込みします。"
+        );
+
+        location.reload();
+
+    }catch(error){
+
+        console.error(
+            "データリセットエラー:",
+            error
+        );
+
+        alert(
+            "リセットに失敗しました。\n" +
+            error.message
+        );
+
+    }
+
+}
