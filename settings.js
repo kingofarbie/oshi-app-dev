@@ -640,16 +640,17 @@ async function applyAllPageBackgrounds() {
 
 
 
+
 /* =====================
    🗑️ データリセット
-   第1段階
+   第2段階
 ===================== */
 
 function resetOshiAppData(){
 
     const confirmed = confirm(
         "推し活手帳の保存データを初期状態に戻します。\n\n" +
-        "現在の推し・予定・日記・設定・お金などのデータが削除されます。\n\n" +
+        "推し・予定・日記・設定などを削除します。\n\n" +
         "写真・動画の実ファイルは削除しません。\n\n" +
         "本当に実行しますか？"
     );
@@ -658,29 +659,85 @@ function resetOshiAppData(){
         return;
     }
 
-    try{
+    // 削除するアプリ専用localStorageキー
+    const deleteKeys = [
 
-        localStorage.removeItem("oshi_app_data");
+        "oshi_app_data",
+
+        "oshi_app_children",
+        "oshi_app_children_selected",
+
+        // 旧形式
+        "childrenSelected",
+
+        "theme",
+
+        "oshi_last_page",
+        "oshi_last_planner_date",
+
+        "anniversary_color_history",
+
+        "oshi_notification_history",
+        "notifiedEvents",
+
+        "favoritePhotoSort",
+        "calendarPhotoSort",
+
+        "favoriteMovieSort",
+        "calendarMovieSort"
+
+    ];
+
+    const deleted = [];
+    const failed = [];
+
+    deleteKeys.forEach(key=>{
+
+        try{
+
+            localStorage.removeItem(key);
+
+            if(localStorage.getItem(key) === null){
+                deleted.push(key);
+            }else{
+                failed.push(key);
+            }
+
+        }catch(error){
+
+            failed.push(key);
+
+            console.error(
+                "データ削除エラー:",
+                key,
+                error
+            );
+
+        }
+
+    });
+
+    if(failed.length > 0){
 
         alert(
-            "第1段階のリセットが完了しました。\n\n" +
-            "アプリを初期状態で再読み込みします。"
+            "一部のデータを削除できませんでした。\n\n" +
+            "削除成功：" + deleted.length + "件\n" +
+            "削除失敗：" + failed.length + "件\n\n" +
+            "失敗したキー：\n" +
+            failed.join("\n")
         );
 
-        location.reload();
-
-    }catch(error){
-
-        console.error(
-            "データリセットエラー:",
-            error
-        );
+    }else{
 
         alert(
-            "リセットに失敗しました。\n" +
-            error.message
+            "第2段階のリセットが完了しました。\n\n" +
+            deleted.length + "件の保存データを削除しました。\n\n" +
+            "写真・動画の実ファイルは残しています。"
         );
 
     }
 
+    location.reload();
+
 }
+
