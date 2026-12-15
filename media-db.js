@@ -261,6 +261,63 @@ async function deleteMediaFile(id){
 }
 
 
+
+/* =========================================================
+   🗑️ 保存済みメディアを全件削除
+   ※ IndexedDB内のコピーだけを削除
+   ※ スマホ本体の写真・動画には触れない
+========================================================= */
+
+async function deleteAllMediaFiles(){
+
+    const database = await openMediaDB();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            MEDIA_STORE_NAME,
+            "readwrite"
+        );
+
+        const store = transaction.objectStore(
+            MEDIA_STORE_NAME
+        );
+
+        store.clear();
+
+        transaction.oncomplete = function(){
+
+            database.close();
+            resolve(true);
+
+        };
+
+        transaction.onerror = function(){
+
+            database.close();
+
+            reject(
+                transaction.error
+            );
+
+        };
+
+        transaction.onabort = function(){
+
+            database.close();
+
+            reject(
+                transaction.error ||
+                new Error("メディア削除が中断されました")
+            );
+
+        };
+
+    });
+
+}
+
+
 /* =========================================================
    メディア一覧取得
 ========================================================= */

@@ -646,12 +646,14 @@ async function applyAllPageBackgrounds() {
    第2段階
 ===================== */
 
-function resetOshiAppData(){
+
+async function resetOshiAppData(){
 
     const confirmed = confirm(
         "推し活手帳の保存データを初期状態に戻します。\n\n" +
         "推し・予定・日記・設定などを削除します。\n\n" +
-        "写真・動画の実ファイルは削除しません。\n\n" +
+        "ブラウザ内に保存された写真・動画も削除します。\n\n" +
+        "スマホ本体の写真・動画は削除しません。\n\n" +
         "本当に実行しますか？"
     );
 
@@ -659,30 +661,49 @@ function resetOshiAppData(){
         return;
     }
 
-    // 削除するアプリ専用localStorageキー
+    /* --------------------------------
+       ① IndexedDB内の写真・動画を削除
+    -------------------------------- */
+
+    try{
+
+        await deleteAllMediaFiles();
+
+    }catch(error){
+
+        console.error(
+            "メディア削除エラー:",
+            error
+        );
+
+        alert(
+            "写真・動画データを削除できませんでした。\n\n" +
+            "ほかの保存データは削除していません。"
+        );
+
+        return;
+
+    }
+
+
+    /* --------------------------------
+       ② localStorageの保存データを削除
+    -------------------------------- */
+
     const deleteKeys = [
 
         "oshi_app_data",
-
         "oshi_app_children",
         "oshi_app_children_selected",
-
-        // 旧形式
         "childrenSelected",
-
         "theme",
-
         "oshi_last_page",
         "oshi_last_planner_date",
-
         "anniversary_color_history",
-
         "oshi_notification_history",
         "notifiedEvents",
-
         "favoritePhotoSort",
         "calendarPhotoSort",
-
         "favoriteMovieSort",
         "calendarMovieSort"
 
@@ -698,9 +719,13 @@ function resetOshiAppData(){
             localStorage.removeItem(key);
 
             if(localStorage.getItem(key) === null){
+
                 deleted.push(key);
+
             }else{
+
                 failed.push(key);
+
             }
 
         }catch(error){
@@ -717,6 +742,11 @@ function resetOshiAppData(){
 
     });
 
+
+    /* --------------------------------
+       ③ 結果表示
+    -------------------------------- */
+
     if(failed.length > 0){
 
         alert(
@@ -730,9 +760,10 @@ function resetOshiAppData(){
     }else{
 
         alert(
-            "第2段階のリセットが完了しました。\n\n" +
-            deleted.length + "件の保存データを削除しました。\n\n" +
-            "写真・動画の実ファイルは残しています。"
+            "全データのリセットが完了しました。\n\n" +
+            "保存データ：" + deleted.length + "件を削除\n" +
+            "ブラウザ内の写真・動画：全件削除\n\n" +
+            "スマホ本体の写真・動画は残しています。"
         );
 
     }
@@ -740,4 +771,3 @@ function resetOshiAppData(){
     location.reload();
 
 }
-
