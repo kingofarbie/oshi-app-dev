@@ -3950,6 +3950,7 @@ if(selectionPanel){
        実際の取り込み
     ===================================================== */
 
+
 window.startRestoreBackup = async function(){
 
     if(isRestoring){
@@ -4268,6 +4269,21 @@ window.startRestoreBackup = async function(){
             restoreButton.disabled = true;
         }
 
+        /* =====================
+           アプリ全体を再読み込み
+        ===================== */
+
+        showMessage(
+            "取り込みが完了しました。アプリを更新しています…",
+            false
+        );
+
+        setTimeout(() => {
+
+            window.location.reload();
+
+        }, 1500);
+
     }catch(error){
 
         console.error(
@@ -4311,6 +4327,9 @@ window.startRestoreBackup = async function(){
     }
 
 };
+
+
+
 
 /* =====================================================
        UI初期化
