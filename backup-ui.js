@@ -552,11 +552,35 @@ window.saveAppBackup = async function(){
 
         if(saveHandle){
 
-            const writable = await saveHandle.createWritable();
+const writable = await saveHandle.createWritable();
 
-            await writable.write(zipBlob);
+try{
 
-            await writable.close();
+    await writable.write(zipBlob);
+
+    await writable.close();
+
+}catch(error){
+
+    try{
+
+        await writable.abort();
+
+    }catch(abortError){
+
+        console.error(
+            "バックアップ書き込み中止エラー:",
+            abortError
+        );
+
+    }
+
+    throw error;
+
+}
+
+
+
 
         }else{
 

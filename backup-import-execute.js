@@ -1329,13 +1329,20 @@ async function executeImport(preview){
     const baselineSelectedRaw =
         localStorage.getItem(CHILDREN_SELECTED_KEY);
 
-    /* 取り込み計画を作成 */
+/* 取り込み計画を作成 */
+
+const conflictChoices =
+    preview.conflictChoices &&
+    typeof preview.conflictChoices === "object"
+        ? preview.conflictChoices
+        : {};
 
 const plan =
     await BackupImportPlan.createImportPlan(
         preview,
-        preview.conflictChoices || {}
+        conflictChoices
     );
+
 
     if(
         !plan ||

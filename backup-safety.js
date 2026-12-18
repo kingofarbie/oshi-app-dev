@@ -538,7 +538,7 @@ async function verifyBackupContent(snapshot, backupData){
 
     /* ② localStorage */
 
-    const expectedLocal = {};
+    const expectedLocal = Object.create(null);
 
     for(const item of snapshot.localStorage){
 
@@ -563,9 +563,17 @@ async function verifyBackupContent(snapshot, backupData){
             );
         }
 
-        expectedLocal[item.key] = item.rawValue;
+        expectedLocal[item.key] = {
+            id:item.key,
+            name:item.key,
+            exists:true,
+            value:item.rawValue
+        };
 
     }
+
+
+
 
     verifyObjectKeys(
         expectedLocal,
