@@ -3949,6 +3949,7 @@ if(selectionPanel){
     /* =====================================================
        実際の取り込み
     ===================================================== */
+
 window.startRestoreBackup = async function(){
 
     if(isRestoring){
@@ -3967,7 +3968,6 @@ window.startRestoreBackup = async function(){
         updateRestoreSelectionState();
 
         return;
-
     }
 
     if(!selectedBackupFile || !inspectedBackupData){
@@ -3978,7 +3978,6 @@ window.startRestoreBackup = async function(){
         );
 
         return;
-
     }
 
     if(
@@ -3992,7 +3991,6 @@ window.startRestoreBackup = async function(){
         );
 
         return;
-
     }
 
     if(
@@ -4006,7 +4004,6 @@ window.startRestoreBackup = async function(){
         );
 
         return;
-
     }
 
     if(
@@ -4020,12 +4017,13 @@ window.startRestoreBackup = async function(){
         );
 
         return;
-
     }
 
     const restoreButton = document.getElementById(
         "startRestoreBackupButton"
     );
+
+    let importCompleted = false;
 
     isRestoring = true;
 
@@ -4092,10 +4090,9 @@ window.startRestoreBackup = async function(){
             throw new Error(
                 "選択項目の比較結果が正しくありません。"
             );
-
         }
 
-                /* =====================
+        /* =====================
            競合ごとの選択
         ===================== */
 
@@ -4110,16 +4107,10 @@ window.startRestoreBackup = async function(){
             );
 
             return;
-
         }
 
         selectedPreview.conflictChoices =
             conflictChoices;
-
-
-
-
-
 
         /* =====================
            localStorage追加項目の検証
@@ -4158,7 +4149,6 @@ window.startRestoreBackup = async function(){
                 throw new Error(
                     "未登録または不正な個別保存データが含まれています。安全のため中止しました。"
                 );
-
             }
 
             if(seenLocalStorageKeys.has(item.key)){
@@ -4167,7 +4157,6 @@ window.startRestoreBackup = async function(){
                     "同じ個別保存データが重複しています: " +
                     item.key
                 );
-
             }
 
             seenLocalStorageKeys.add(item.key);
@@ -4183,9 +4172,7 @@ window.startRestoreBackup = async function(){
                     "個別保存データの内容がありません: " +
                     item.key
                 );
-
             }
-
         }
 
         /* =====================
@@ -4204,9 +4191,7 @@ window.startRestoreBackup = async function(){
             ){
 
                 selectedSourceKeys.add(source.key);
-
             }
-
         });
 
         const unexpectedLocalStorage =
@@ -4219,7 +4204,6 @@ window.startRestoreBackup = async function(){
             throw new Error(
                 "選択していない個別保存データが取り込み対象に含まれています。安全のため中止しました。"
             );
-
         }
 
         /* =====================
@@ -4246,7 +4230,6 @@ window.startRestoreBackup = async function(){
                     ? importResult.message
                     : "取り込み処理が正常に完了しませんでした。"
             );
-
         }
 
         /* =====================
@@ -4258,11 +4241,12 @@ window.startRestoreBackup = async function(){
             importResult
         );
 
+        importCompleted = true;
+
         showImportSuccess(importResult);
 
         /* =====================
            完了後は再実行を防止
-           別項目はZIP再選択で対応
         ===================== */
 
         const panel = document.getElementById(
@@ -4278,7 +4262,6 @@ window.startRestoreBackup = async function(){
                 input.disabled = true;
 
             });
-
         }
 
         if(restoreButton){
@@ -4292,12 +4275,22 @@ window.startRestoreBackup = async function(){
             error
         );
 
-        showMessage(
-            "取り込み処理でエラーが発生しました。\n" +
-            error.message +
-            "\n\n安全確認が必要なため、同じZIPでの再実行は一旦行わず、現在のPCデータを確認してください。",
-            true
-        );
+        if(error && error.name === "AbortError"){
+
+            showMessage(
+                "バックアップの保存をキャンセルしました。取り込みは実行されていません。",
+                false
+            );
+
+        }else{
+
+            showMessage(
+                "取り込み処理でエラーが発生しました。\n" +
+                error.message +
+                "\n\n安全確認が必要なため、同じZIPでの再実行は一旦行わず、現在のPCデータを確認してください。",
+                true
+            );
+        }
 
     }finally{
 
@@ -4305,30 +4298,21 @@ window.startRestoreBackup = async function(){
 
         if(restoreButton){
 
-            const panel = document.getElementById(
-                "restoreBackupSelection"
-            );
+            if(importCompleted){
 
-            const hasDisabledCheckbox =
-                panel &&
-                panel.querySelector(
-                    'input[type="checkbox"]:disabled'
-                );
-
-            if(!hasDisabledCheckbox){
-                updateRestoreSelectionState();
-            }else{
                 restoreButton.disabled = true;
+
+            }else{
+
+                updateRestoreSelectionState();
+
             }
-
         }
-
     }
 
 };
 
-
-    /* =====================================================
+/* =====================================================
        UI初期化
     ===================================================== */
 
