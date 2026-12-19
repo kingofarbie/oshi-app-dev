@@ -174,3 +174,9 @@
 
     cursor: pointer;
 }
+
+
+/* 3点メニュー内の項目名 */
+#pageUtilityMenu button {
+    color: #000 !important;
+}
