@@ -812,16 +812,19 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
 
 <div class="card setting-item">
 
-    <h3
-        class="setting-toggle"
-        onclick="toggleSetting(this)">
+    <button
+        type="button"
+        onclick="toggleSetting('appBackupMenu')">
 
+        <span id="appBackupIcon">＋</span>
         💾 推し活・全般データバックアップ
-        <span class="toggle-icon">＋</span>
 
-    </h3>
+    </button>
 
-    <div class="setting-content" style="display:none;">
+    <div
+        id="appBackupMenu"
+        class="setting-content"
+        style="display:none;">
 
         <p>
             アプリのデータや写真・動画を

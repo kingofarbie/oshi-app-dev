@@ -2577,7 +2577,8 @@ function toggleSetting(menuId) {
         "templateMenu",
         "categoryMenu",
         "pageBackgroundContent",
-        "storageCapacityMenu"
+        "storageCapacityMenu",
+        "appBackupMenu"
 
 
     ];
