@@ -120,7 +120,9 @@ function createMenu(){
 
     button.id = "pageUtilityMenuButton";
     button.type = "button";
-    button.className = "tab";
+
+button.className = "page-utility-menu-trigger";
+
     button.textContent = "⋮";
     button.title = "便利メニュー";
     button.setAttribute("aria-label","便利メニュー");

@@ -141,3 +141,36 @@
     }
 
 }
+
+/* 右端の縦3点メニュー */
+#pageUtilityMenuButton {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 24px;
+    width: 24px;
+    min-width: 24px;
+    max-width: 24px;
+
+    height: 100%;
+    padding: 0 !important;
+    margin: 0 0 0 2px;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1;
+
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+
+    cursor: pointer;
+}
