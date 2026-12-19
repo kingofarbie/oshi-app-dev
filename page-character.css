@@ -1,0 +1,143 @@
+
+/* =====================================================
+   全ページ共通キャラクター
+   page-character.css
+===================================================== */
+
+#pageCharacter {
+
+    position: fixed;
+
+    left: 15%;
+    top: 65%;
+
+    transform: translate(-50%, -50%);
+
+    width: 120px;
+    max-width: 30vw;
+
+    z-index: 8000;
+
+    display: none;
+
+    cursor: grab;
+
+    user-select: none;
+    -webkit-user-select: none;
+
+    touch-action: none;
+
+}
+
+#pageCharacter:active {
+
+    cursor: grabbing;
+
+}
+
+
+/* キャラクター画像 */
+
+#pageCharacterImage {
+
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    object-fit: contain;
+
+    pointer-events: none;
+
+    -webkit-user-drag: none;
+
+    filter:
+        drop-shadow(0 3px 5px rgba(0,0,0,0.18));
+
+}
+
+
+/* 吹き出し */
+
+#pageCharacterBubble {
+
+    position: absolute;
+
+    left: 50%;
+    bottom: 100%;
+
+    transform: translateX(-50%);
+
+    width: max-content;
+    max-width: 220px;
+
+    margin-bottom: 12px;
+
+    padding: 12px 16px;
+
+    background: #fff8fc;
+
+    border: 2px solid #f3a9d0;
+
+    border-radius: 18px;
+
+    color: #75436b;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    text-align: center;
+
+    box-shadow:
+        0 3px 12px rgba(0,0,0,0.12);
+
+    pointer-events: auto;
+
+}
+
+
+/* 吹き出しのしっぽ */
+
+#pageCharacterBubble::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 50%;
+    top: 100%;
+
+    transform: translateX(-50%);
+
+    border-width: 9px 9px 0;
+
+    border-style: solid;
+
+    border-color:
+        #f3a9d0 transparent transparent;
+
+}
+
+
+/* スマートフォン */
+
+@media (max-width: 600px) {
+
+    #pageCharacter {
+
+        width: 105px;
+
+        max-width: 28vw;
+
+    }
+
+    #pageCharacterBubble {
+
+        max-width: 190px;
+
+        font-size: 13px;
+
+    }
+
+}
