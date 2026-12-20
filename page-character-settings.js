@@ -224,7 +224,7 @@ button.className = "page-utility-menu-trigger";
         }
 
         if(item.dataset.action === "checklist"){
-            alert("チェックリスト機能は次の段階で追加します。");
+            window.openChecklistManager();
         }
 
     });

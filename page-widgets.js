@@ -623,4 +623,567 @@ if(document.readyState === "loading"){
 
 window.openStickyNoteManager = openManager;
 
+
+
+
+
+/* =====================================================
+   チェックリスト機能
+===================================================== */
+
+const CHECKLIST_STORAGE_KEY = "oshi_checklists";
+const MAX_CHECKLISTS = 3;
+
+let checklists = [];
+let expandedChecklistId = null;
+let checklistDrag = null;
+let checklistPressTimer = null;
+let checklistLongPressed = false;
+
+
+/* =====================
+   保存・読み込み
+===================== */
+
+function loadChecklists(){
+
+    try{
+        const saved = JSON.parse(
+            localStorage.getItem(CHECKLIST_STORAGE_KEY) || "[]"
+        );
+
+        checklists = Array.isArray(saved)
+            ? saved.slice(0, MAX_CHECKLISTS)
+            : [];
+
+    }catch(error){
+        checklists = [];
+    }
+}
+
+function saveChecklists(){
+
+    localStorage.setItem(
+        CHECKLIST_STORAGE_KEY,
+        JSON.stringify(checklists)
+    );
+}
+
+
+/* =====================
+   チェックリスト表示
+===================== */
+
+function renderChecklists(){
+
+    let area = document.getElementById("checklistArea");
+
+    if(!area){
+
+        area = document.createElement("div");
+        area.id = "checklistArea";
+        area.className = "checklist-area";
+
+        document.body.appendChild(area);
+    }
+
+    area.innerHTML = "";
+
+    checklists.forEach(checklist => {
+
+        const card = document.createElement("div");
+
+        card.className = "checklist-card";
+        card.dataset.id = checklist.id;
+
+        card.style.left = (checklist.x ?? 25) + "%";
+        card.style.top = (checklist.y ?? 35) + "%";
+        card.style.backgroundColor =
+            checklist.color || "#d5efff";
+
+        if(checklist.shape === "square"){
+            card.classList.add("checklist-square");
+        }
+
+        if(checklist.shape === "round"){
+            card.classList.add("checklist-round");
+        }
+
+        if(expandedChecklistId === checklist.id){
+            card.classList.add("checklist-expanded");
+        }
+
+        const header = document.createElement("div");
+
+        header.className = "checklist-header";
+        header.textContent = checklist.title || "チェックリスト";
+
+        header.addEventListener("pointerdown", event => {
+            startChecklistPress(event, checklist.id, card);
+        });
+
+        header.addEventListener("pointermove", moveChecklist);
+        header.addEventListener("pointerup", endChecklistPress);
+        header.addEventListener("pointercancel", cancelChecklistPress);
+
+        header.addEventListener("click", () => {
+
+            if(checklistLongPressed) return;
+
+            expandedChecklistId =
+                expandedChecklistId === checklist.id
+                    ? null
+                    : checklist.id;
+
+            renderChecklists();
+        });
+
+        card.appendChild(header);
+
+        if(expandedChecklistId === checklist.id){
+
+            const itemArea = document.createElement("div");
+            itemArea.className = "checklist-items";
+
+            (checklist.items || []).forEach((item, index) => {
+
+                const row = document.createElement("label");
+                row.className = "checklist-item";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = !!item.checked;
+
+                checkbox.addEventListener("change", () => {
+
+                    item.checked = checkbox.checked;
+                    saveChecklists();
+
+                    row.classList.toggle(
+                        "checklist-item-checked",
+                        checkbox.checked
+                    );
+                });
+
+                const text = document.createElement("span");
+                text.textContent = item.text || "";
+
+                if(item.checked){
+                    row.classList.add("checklist-item-checked");
+                }
+
+                row.append(checkbox, text);
+                itemArea.appendChild(row);
+            });
+
+            card.appendChild(itemArea);
+        }
+
+        area.appendChild(card);
+    });
+}
+
+
+/* =====================
+   ドラッグ・長押し
+===================== */
+
+function startChecklistPress(event, id, card){
+
+    if(event.button !== undefined && event.button !== 0){
+        return;
+    }
+
+    event.preventDefault();
+
+    checklistLongPressed = false;
+
+    const rect = card.getBoundingClientRect();
+
+    checklistDrag = {
+        id,
+        card,
+        startX: event.clientX,
+        startY: event.clientY,
+        originalX: rect.left,
+        originalY: rect.top,
+        moved: false
+    };
+
+    try{
+        event.currentTarget.setPointerCapture(event.pointerId);
+    }catch(error){}
+
+    checklistPressTimer = setTimeout(() => {
+
+        if(!checklistDrag || checklistDrag.moved) return;
+
+        checklistLongPressed = true;
+
+        if(navigator.vibrate){
+            navigator.vibrate(30);
+        }
+
+        openChecklistEditor(id);
+
+    }, 450);
+}
+
+function moveChecklist(event){
+
+    if(!checklistDrag) return;
+
+    const dx = event.clientX - checklistDrag.startX;
+    const dy = event.clientY - checklistDrag.startY;
+
+    if(Math.abs(dx) > 5 || Math.abs(dy) > 5){
+
+        checklistDrag.moved = true;
+        clearTimeout(checklistPressTimer);
+    }
+
+    if(!checklistDrag.moved) return;
+
+    const card = checklistDrag.card;
+
+    card.style.left =
+        (checklistDrag.originalX + dx +
+        card.offsetWidth / 2) / window.innerWidth * 100 + "%";
+
+    card.style.top =
+        (checklistDrag.originalY + dy +
+        card.offsetHeight / 2) / window.innerHeight * 100 + "%";
+}
+
+function endChecklistPress(){
+
+    clearTimeout(checklistPressTimer);
+
+    if(checklistDrag && checklistDrag.moved){
+
+        const rect = checklistDrag.card.getBoundingClientRect();
+
+        const checklist = checklists.find(
+            item => item.id === checklistDrag.id
+        );
+
+        if(checklist){
+
+            checklist.x =
+                (rect.left + rect.width / 2) /
+                window.innerWidth * 100;
+
+            checklist.y =
+                (rect.top + rect.height / 2) /
+                window.innerHeight * 100;
+
+            saveChecklists();
+        }
+    }
+
+    checklistDrag = null;
+
+    setTimeout(() => {
+        checklistLongPressed = false;
+    }, 100);
+}
+
+function cancelChecklistPress(){
+
+    clearTimeout(checklistPressTimer);
+    checklistDrag = null;
+}
+
+
+/* =====================
+   管理画面
+===================== */
+
+function openChecklistManager(){
+
+    document.getElementById("checklistManagerOverlay")?.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "checklistManagerOverlay";
+    overlay.className = "checklist-manager-overlay";
+
+    const panel = document.createElement("div");
+    panel.className = "checklist-manager-panel";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "チェックリスト";
+
+    const description = document.createElement("p");
+    description.textContent = "リストは最大3個まで作成できます。";
+
+    const addButton = document.createElement("button");
+    addButton.textContent = "＋ リストを追加";
+    addButton.disabled = checklists.length >= MAX_CHECKLISTS;
+
+    addButton.addEventListener("click", () => {
+
+        if(checklists.length >= MAX_CHECKLISTS) return;
+
+        const checklist = {
+            id: "checklist_" + Date.now(),
+            title: "チェックリスト",
+            items: [],
+            color: "#d5efff",
+            shape: "normal",
+            x: 25,
+            y: 35 + checklists.length * 15
+        };
+
+        checklists.push(checklist);
+
+        saveChecklists();
+        renderChecklists();
+
+        overlay.remove();
+        openChecklistEditor(checklist.id);
+    });
+
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "閉じる";
+
+    closeButton.addEventListener("click", () => {
+        overlay.remove();
+    });
+
+    panel.append(
+        heading,
+        description,
+        addButton,
+        closeButton
+    );
+
+    overlay.appendChild(panel);
+
+    overlay.addEventListener("click", event => {
+        if(event.target === overlay){
+            overlay.remove();
+        }
+    });
+
+    document.body.appendChild(overlay);
+}
+
+
+/* =====================
+   編集画面
+===================== */
+
+function openChecklistEditor(id){
+
+    document.getElementById("checklistEditorOverlay")?.remove();
+
+    const checklist = checklists.find(item => item.id === id);
+
+    if(!checklist) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "checklistEditorOverlay";
+    overlay.className = "checklist-editor-overlay";
+
+    const panel = document.createElement("div");
+    panel.className = "checklist-editor-panel";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "チェックリストを編集";
+
+    const titleLabel = document.createElement("label");
+    titleLabel.textContent = "タイトル";
+
+    const titleInput = document.createElement("input");
+    titleInput.value = checklist.title || "";
+    titleInput.maxLength = 30;
+
+    const itemsLabel = document.createElement("label");
+    itemsLabel.textContent = "項目（1行に1つ）";
+
+    const itemsInput = document.createElement("textarea");
+    itemsInput.rows = 7;
+    itemsInput.value = (checklist.items || [])
+        .map(item => item.text)
+        .join("\n");
+
+    const colorLabel = document.createElement("label");
+    colorLabel.textContent = "色";
+
+    const colorSelect = document.createElement("select");
+
+    [
+        ["黄色", "#fff2a8"],
+        ["ピンク", "#ffd6e5"],
+        ["水色", "#d5efff"],
+        ["緑", "#dff3d1"],
+        ["紫", "#e9ddff"],
+        ["白", "#ffffff"]
+    ].forEach(([name, value]) => {
+
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = name;
+
+        colorSelect.appendChild(option);
+    });
+
+    colorSelect.value = checklist.color || "#d5efff";
+
+    const shapeLabel = document.createElement("label");
+    shapeLabel.textContent = "形";
+
+    const shapeSelect = document.createElement("select");
+
+    [
+        ["normal", "角丸"],
+        ["square", "四角"],
+        ["round", "丸みのある形"]
+    ].forEach(([value, name]) => {
+
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = name;
+
+        shapeSelect.appendChild(option);
+    });
+
+    shapeSelect.value = checklist.shape || "normal";
+
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "保存";
+
+    saveButton.addEventListener("click", () => {
+
+        const oldItems = checklist.items || [];
+
+        checklist.title = titleInput.value.trim() || "チェックリスト";
+
+        checklist.items = itemsInput.value
+            .split("\n")
+            .map(text => text.trim())
+            .filter(Boolean)
+            .map(text => {
+
+                const old = oldItems.find(
+                    item => item.text === text
+                );
+
+                return {
+                    text,
+                    checked: old ? !!old.checked : false
+                };
+            });
+
+        checklist.color = colorSelect.value;
+        checklist.shape = shapeSelect.value;
+
+        saveChecklists();
+
+        overlay.remove();
+        renderChecklists();
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "削除";
+
+    deleteButton.addEventListener("click", () => {
+
+        if(!confirm("このチェックリストを削除しますか？")){
+            return;
+        }
+
+        checklists = checklists.filter(
+            item => item.id !== id
+        );
+
+        if(expandedChecklistId === id){
+            expandedChecklistId = null;
+        }
+
+        saveChecklists();
+
+        overlay.remove();
+        renderChecklists();
+    });
+
+    const cancelButton = document.createElement("button");
+    cancelButton.textContent = "キャンセル";
+
+    cancelButton.addEventListener("click", () => {
+        overlay.remove();
+    });
+
+    panel.append(
+        heading,
+        titleLabel,
+        titleInput,
+        itemsLabel,
+        itemsInput,
+        colorLabel,
+        colorSelect,
+        shapeLabel,
+        shapeSelect,
+        saveButton,
+        deleteButton,
+        cancelButton
+    );
+
+    overlay.appendChild(panel);
+
+    overlay.addEventListener("click", event => {
+        if(event.target === overlay){
+            overlay.remove();
+        }
+    });
+
+    document.body.appendChild(overlay);
+}
+
+
+/* =====================
+   3点メニュー連携
+===================== */
+
+function connectChecklistMenu(){
+
+    document.addEventListener("click", event => {
+
+        const button = event.target.closest(
+            "#pageUtilityMenu button"
+        );
+
+        if(!button) return;
+
+        if(button.textContent.trim() !== "チェックリスト"){
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+
+        openChecklistManager();
+
+    }, true);
+}
+
+
+/* =====================
+   初期化
+===================== */
+
+function initializeChecklists(){
+
+    loadChecklists();
+    renderChecklists();
+    connectChecklistMenu();
+
+}
+
+initializeChecklists();
+
+window.openChecklistManager = openChecklistManager;
+
+
 })();
