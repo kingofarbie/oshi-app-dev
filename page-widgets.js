@@ -93,6 +93,60 @@ function createArea(){
 }
 
 
+
+
+
+
+/* =====================
+   画面外へのはみ出し防止
+===================== */
+
+function clampWidgetToScreen(card, item, saveFunction){
+
+    const rect = card.getBoundingClientRect();
+
+    const screenWidth =
+        document.documentElement.clientWidth || window.innerWidth;
+
+    const screenHeight =
+        document.documentElement.clientHeight || window.innerHeight;
+
+    const halfWidth = Math.min(rect.width / 2, screenWidth / 2);
+    const halfHeight = Math.min(rect.height / 2, screenHeight / 2);
+
+    const centerX = Math.max(
+        halfWidth,
+        Math.min(
+            screenWidth - halfWidth,
+            rect.left + rect.width / 2
+        )
+    );
+
+    const centerY = Math.max(
+        halfHeight,
+        Math.min(
+            screenHeight - halfHeight,
+            rect.top + rect.height / 2
+        )
+    );
+
+    card.style.left = centerX / screenWidth * 100 + "%";
+    card.style.top = centerY / screenHeight * 100 + "%";
+
+    const newX = centerX / screenWidth * 100;
+    const newY = centerY / screenHeight * 100;
+
+    if(item.x !== newX || item.y !== newY){
+
+        item.x = newX;
+        item.y = newY;
+
+        saveFunction();
+    }
+}
+
+
+
 /* =====================
    付箋描画
 ===================== */
@@ -167,6 +221,10 @@ function renderNotes(){
         });
 
         area.appendChild(card);
+
+
+        clampWidgetToScreen(card, note, saveNotes);
+
     });
 }
 
@@ -233,15 +291,35 @@ function moveNote(event){
     if(!dragState.moved) return;
 
     const card = dragState.card;
+    const rect = card.getBoundingClientRect();
+
+    const screenWidth =
+        document.documentElement.clientWidth || window.innerWidth;
+
+    const screenHeight =
+        document.documentElement.clientHeight || window.innerHeight;
+
+    const maxLeft = Math.max(0, screenWidth - rect.width);
+    const maxTop = Math.max(0, screenHeight - rect.height);
+
+    const left = Math.max(
+        0,
+        Math.min(maxLeft, dragState.originalX + dx)
+    );
+
+    const top = Math.max(
+        0,
+        Math.min(maxTop, dragState.originalY + dy)
+    );
 
     card.style.left =
-        (dragState.originalX + dx +
-        card.offsetWidth / 2) / window.innerWidth * 100 + "%";
+        (left + rect.width / 2) / screenWidth * 100 + "%";
 
     card.style.top =
-        (dragState.originalY + dy +
-        card.offsetHeight / 2) / window.innerHeight * 100 + "%";
+        (top + rect.height / 2) / screenHeight * 100 + "%";
 }
+
+
 
 function endPress(){
 
@@ -800,6 +878,10 @@ itemArea.appendChild(row);
         }
 
         area.appendChild(card);
+
+        clampWidgetToScreen(card, checklist, saveChecklists);
+
+
     });
 }
 
@@ -849,6 +931,8 @@ function startChecklistPress(event, id, card){
     }, 450);
 }
 
+
+
 function moveChecklist(event){
 
     if(!checklistDrag) return;
@@ -865,15 +949,34 @@ function moveChecklist(event){
     if(!checklistDrag.moved) return;
 
     const card = checklistDrag.card;
+    const rect = card.getBoundingClientRect();
+
+    const screenWidth =
+        document.documentElement.clientWidth || window.innerWidth;
+
+    const screenHeight =
+        document.documentElement.clientHeight || window.innerHeight;
+
+    const maxLeft = Math.max(0, screenWidth - rect.width);
+    const maxTop = Math.max(0, screenHeight - rect.height);
+
+    const left = Math.max(
+        0,
+        Math.min(maxLeft, checklistDrag.originalX + dx)
+    );
+
+    const top = Math.max(
+        0,
+        Math.min(maxTop, checklistDrag.originalY + dy)
+    );
 
     card.style.left =
-        (checklistDrag.originalX + dx +
-        card.offsetWidth / 2) / window.innerWidth * 100 + "%";
+        (left + rect.width / 2) / screenWidth * 100 + "%";
 
     card.style.top =
-        (checklistDrag.originalY + dy +
-        card.offsetHeight / 2) / window.innerHeight * 100 + "%";
+        (top + rect.height / 2) / screenHeight * 100 + "%";
 }
+
 
 function endChecklistPress(){
 
