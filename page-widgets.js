@@ -774,21 +774,19 @@ function renderChecklists(){
 
 row.append(checkbox, text);
 
-/* 文字部分をタップしてもチェックを変更しない */
+/* 文字部分ではチェックを変更させない */
 text.addEventListener("click", event => {
     event.preventDefault();
-    event.stopPropagation();
 });
 
+/* 行のどこを押してもカード側へクリックを伝える */
 row.addEventListener("click", event => {
     if(event.target !== checkbox){
         event.preventDefault();
-        event.stopPropagation();
     }
 });
 
 itemArea.appendChild(row);
-
 
             });
 
