@@ -181,6 +181,8 @@ function startPress(event, id, card){
         return;
     }
 
+    event.preventDefault();
+
     longPressed = false;
 
     const rect = card.getBoundingClientRect();
@@ -195,15 +197,25 @@ function startPress(event, id, card){
         moved: false
     };
 
+    try{
+        card.setPointerCapture(event.pointerId);
+    }catch(error){}
+
     pressTimer = setTimeout(() => {
 
         if(!dragState || dragState.moved) return;
 
         longPressed = true;
+
+        if(navigator.vibrate){
+            navigator.vibrate(30);
+        }
+
         openEditor(id);
 
-    }, 600);
+    }, 450);
 }
+
 
 function moveNote(event){
 
