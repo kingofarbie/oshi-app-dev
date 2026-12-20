@@ -1,0 +1,198 @@
+
+/* =====================================================
+   推し活手帳
+   付箋メモデザイン
+   page-widgets.css
+===================================================== */
+
+.sticky-note-area {
+    position: fixed;
+    inset: 0;
+    z-index: 7900;
+    pointer-events: none;
+}
+
+/* 付箋本体 */
+.sticky-note {
+    position: fixed;
+    width: 145px;
+    min-height: 105px;
+    padding: 12px;
+    box-sizing: border-box;
+
+    transform: translate(-50%, -50%) rotate(1deg);
+
+    border-radius: 3px;
+    box-shadow: 2px 4px 9px rgba(0,0,0,0.22);
+
+    color: #333;
+    cursor: grab;
+    touch-action: none;
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+
+    transition:
+        width 0.2s ease,
+        min-height 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* タイトル */
+.sticky-note-title {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+/* 内容 */
+.sticky-note-content {
+    font-size: 13px;
+    font-weight: normal;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+/* 拡大表示 */
+.sticky-note-expanded {
+    width: 230px;
+    min-height: 170px;
+    z-index: 7901;
+    transform: translate(-50%, -50%) rotate(1deg) scale(1.05);
+}
+
+/* 形 */
+.sticky-note-square {
+    border-radius: 0;
+}
+
+.sticky-note-round {
+    border-radius: 18px;
+}
+
+
+/* =====================
+   付箋管理画面
+===================== */
+
+.sticky-manager-overlay,
+.sticky-editor-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 18px;
+    box-sizing: border-box;
+
+    background: rgba(0,0,0,0.45);
+}
+
+.sticky-manager-panel,
+.sticky-editor-panel {
+    width: 100%;
+    max-width: 380px;
+    max-height: 85vh;
+    overflow-y: auto;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    background: #fff;
+    color: #333;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+}
+
+.sticky-manager-panel h3,
+.sticky-editor-panel h3 {
+    margin: 0 0 12px;
+    color: #222;
+}
+
+.sticky-manager-panel p {
+    font-size: 13px;
+    color: #666;
+}
+
+.sticky-manager-list {
+    margin: 14px 0;
+}
+
+.sticky-manager-item {
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+    background: #f3f3f3;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.sticky-manager-panel button,
+.sticky-editor-panel button {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.sticky-manager-add,
+.sticky-editor-save {
+    background: #e5f1ff;
+    color: #222;
+}
+
+.sticky-manager-close,
+.sticky-editor-cancel {
+    background: #eee;
+    color: #333;
+}
+
+.sticky-editor-delete {
+    background: #ffe5e5;
+    color: #9b2222;
+}
+
+.sticky-manager-add:disabled {
+    opacity: 0.4;
+}
+
+
+/* =====================
+   編集フォーム
+===================== */
+
+.sticky-editor-panel label {
+    display: block;
+    margin-top: 13px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.sticky-editor-panel input,
+.sticky-editor-panel textarea,
+.sticky-editor-panel select {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px;
+    box-sizing: border-box;
+
+    border: 1px solid #ccc;
+    border-radius: 7px;
+
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+}
+
+.sticky-editor-panel textarea {
+    resize: vertical;
+}
