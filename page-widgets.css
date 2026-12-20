@@ -15,25 +15,21 @@
 /* 付箋本体 */
 .sticky-note {
     position: fixed;
-    width: 72px;
-    min-height: 53px;
-    padding: 6px;
+    width: 145px;
+    min-height: 105px;
+    padding: 12px;
     box-sizing: border-box;
 
     transform: translate(-50%, -50%) rotate(1deg);
 
     border-radius: 3px;
-    box-shadow: 2px 3px 6px rgba(0,0,0,0.22);
+    box-shadow: 2px 4px 9px rgba(0,0,0,0.22);
 
     color: #333;
     cursor: grab;
     touch-action: none;
     pointer-events: auto;
     overflow-wrap: anywhere;
-
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
 
     transition:
         width 0.2s ease,
@@ -45,22 +41,17 @@
 /* タイトル */
 .sticky-note-title {
     font-weight: bold;
-    font-size: 8px;
-    margin-bottom: 3px;
+    font-size: 14px;
+    margin-bottom: 7px;
 }
-
 
 /* 内容 */
 .sticky-note-content {
-    font-size: 7px;
+    font-size: 13px;
     font-weight: normal;
     white-space: pre-wrap;
-    line-height: 1.4;
-
-    user-select: none;
-    -webkit-user-select: none;
+    line-height: 1.5;
 }
-
 
 /* 拡大表示 */
 .sticky-note-expanded {
@@ -69,7 +60,6 @@
     z-index: 7901;
     transform: translate(-50%, -50%) rotate(1deg) scale(1.05);
 }
-
 
 /* 形 */
 .sticky-note-square {
