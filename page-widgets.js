@@ -609,4 +609,6 @@ if(document.readyState === "loading"){
     initialize();
 }
 
+window.openStickyNoteManager = openManager;
+
 })();
