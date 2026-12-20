@@ -396,3 +396,10 @@
     resize: vertical;
 }
 
+
+/* チェックリスト全体でドラッグできるようにする */
+.checklist-card {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
