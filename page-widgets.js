@@ -726,17 +726,23 @@ function renderChecklists(){
         header.addEventListener("pointerup", endChecklistPress);
         header.addEventListener("pointercancel", cancelChecklistPress);
 
-        header.addEventListener("click", () => {
+card.addEventListener("click", event => {
 
-            if(checklistLongPressed) return;
+    if(checklistLongPressed) return;
 
-            expandedChecklistId =
-                expandedChecklistId === checklist.id
-                    ? null
-                    : checklist.id;
+    // チェックボックス自体の操作は除外
+    if(event.target.closest("input[type='checkbox']")){
+        return;
+    }
 
-            renderChecklists();
-        });
+    expandedChecklistId =
+        expandedChecklistId === checklist.id
+            ? null
+            : checklist.id;
+
+    renderChecklists();
+});
+
 
         card.appendChild(header);
 
@@ -747,7 +753,7 @@ function renderChecklists(){
 
             (checklist.items || []).forEach((item, index) => {
 
-                const row = document.createElement("label");
+                const row = document.createElement("div");
                 row.className = "checklist-item";
 
                 const checkbox = document.createElement("input");
