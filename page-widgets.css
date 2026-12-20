@@ -41,7 +41,7 @@
 /* タイトル */
 .sticky-note-title {
     font-weight: bold;
-    font-size: 14px;
+    font-size: 16px;
     margin-bottom: 7px;
 }
 
@@ -241,7 +241,7 @@
 }
 
 .checklist-header {
-    font-size: 8px;
+    font-size: 14px;
     font-weight: bold;
     cursor: grab;
 
