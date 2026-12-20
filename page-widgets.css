@@ -197,3 +197,14 @@
 .sticky-editor-panel textarea {
     resize: vertical;
 }
+
+
+/* タップ前はタイトルだけ表示 */
+.sticky-note:not(.sticky-note-expanded) .sticky-note-content {
+    display: none;
+}
+
+/* タップ後は内容も表示 */
+.sticky-note-expanded .sticky-note-content {
+    display: block;
+}
