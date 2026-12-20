@@ -717,7 +717,7 @@ let expandedChecklistId = null;
 let checklistDrag = null;
 let checklistPressTimer = null;
 let checklistLongPressed = false;
-
+let checklistJustDragged = false;
 
 /* =====================
    保存・読み込み
@@ -796,17 +796,31 @@ function renderChecklists(){
         header.className = "checklist-header";
         header.textContent = checklist.title || "チェックリスト";
 
-        header.addEventListener("pointerdown", event => {
-            startChecklistPress(event, checklist.id, card);
-        });
+card.addEventListener("pointerdown", event => {
 
-        header.addEventListener("pointermove", moveChecklist);
-        header.addEventListener("pointerup", endChecklistPress);
-        header.addEventListener("pointercancel", cancelChecklistPress);
+    // チェックボックス操作はドラッグ開始しない
+    if(event.target.closest("input[type='checkbox']")){
+        return;
+    }
+
+    startChecklistPress(event, checklist.id, card);
+});
+
+card.addEventListener("pointermove", moveChecklist);
+card.addEventListener("pointerup", endChecklistPress);
+card.addEventListener("pointercancel", cancelChecklistPress);
+
+
+
 
 card.addEventListener("click", event => {
 
     if(checklistLongPressed) return;
+
+    if(checklistJustDragged){
+        checklistJustDragged = false;
+        return;
+    }
 
     // チェックボックス自体の操作は除外
     if(event.target.closest("input[type='checkbox']")){
@@ -820,6 +834,7 @@ card.addEventListener("click", event => {
 
     renderChecklists();
 });
+
 
 
         card.appendChild(header);
@@ -1003,6 +1018,12 @@ function endChecklistPress(){
             saveChecklists();
         }
     }
+
+
+    if(checklistDrag && checklistDrag.moved){
+    checklistJustDragged = true;
+}
+
 
     checklistDrag = null;
 
