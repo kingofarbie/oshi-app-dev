@@ -999,38 +999,47 @@ function endChecklistPress(){
 
     if(checklistDrag && checklistDrag.moved){
 
-        const rect = checklistDrag.card.getBoundingClientRect();
+        const rect =
+            checklistDrag.card.getBoundingClientRect();
 
-        const checklist = checklists.find(
-            item => item.id === checklistDrag.id
-        );
+        const screenWidth =
+            document.documentElement.clientWidth ||
+            window.innerWidth;
+
+        const screenHeight =
+            document.documentElement.clientHeight ||
+            window.innerHeight;
+
+        const checklist =
+            checklists.find(
+                item => item.id === checklistDrag.id
+            );
 
         if(checklist){
 
             checklist.x =
                 (rect.left + rect.width / 2) /
-                window.innerWidth * 100;
+                screenWidth * 100;
 
             checklist.y =
                 (rect.top + rect.height / 2) /
-                window.innerHeight * 100;
+                screenHeight * 100;
 
             saveChecklists();
         }
     }
 
-
     if(checklistDrag && checklistDrag.moved){
-    checklistJustDragged = true;
-}
-
+        checklistJustDragged = true;
+    }
 
     checklistDrag = null;
 
-    setTimeout(() => {
+    setTimeout(()=>{
         checklistLongPressed = false;
-    }, 100);
+    },100);
 }
+
 
 function cancelChecklistPress(){
 
