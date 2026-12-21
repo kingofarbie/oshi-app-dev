@@ -6020,6 +6020,7 @@ element.appendChild(deleteButton);
    📷 1日手帳・自由配置写真
 ===================================================== */
 
+
 async function renderPlannerPhotos(date) {
 
     const timeline =
@@ -6039,8 +6040,6 @@ async function renderPlannerPhotos(date) {
     layout.querySelector(".planner-photos-layer")?.remove();
 
     window.currentPlannerPhotoDate = date;
-
-    /* 前回の外側タップ監視を解除 */
 
     if (window.plannerPhotoOutsideHandler) {
         document.removeEventListener(
@@ -6112,8 +6111,6 @@ async function renderPlannerPhotos(date) {
         selectedImage = null;
     }
 
-    /* 写真以外をタップしたら編集解除 */
-
     window.plannerPhotoOutsideHandler = event => {
 
         if (!selectedBox) return;
@@ -6139,11 +6136,11 @@ async function renderPlannerPhotos(date) {
 
         if (!imageURL) continue;
 
-        /* 写真ボックス */
+        /*
+          写真本体と操作アイコンをまとめる外側
+        */
 
         const photoBox = document.createElement("div");
-
-        photoBox.className = "planner-photo-box";
 
         Object.assign(photoBox.style, {
             position: "absolute",
@@ -6151,8 +6148,14 @@ async function renderPlannerPhotos(date) {
             left: `${Math.max(0, Number(photo.left) || 0)}px`,
             width: `${Math.max(50, Number(photo.width) || 150)}px`,
             pointerEvents: "auto",
-            zIndex: String(10 + (Number(photo.zIndex) || 0))
+            zIndex: String(10 + (Number(photo.zIndex) || 0)),
+            transform: `rotate(${Number(photo.rotation) || 0}deg)`,
+            transformOrigin: "center center"
         });
+
+        /*
+          写真
+        */
 
         const image = document.createElement("img");
 
@@ -6168,8 +6171,6 @@ async function renderPlannerPhotos(date) {
             maxWidth: "none",
             borderRadius: "5px",
             objectFit: "contain",
-            transform: `rotate(${Number(photo.rotation) || 0}deg)`,
-            transformOrigin: "center center",
             boxShadow: "0 2px 8px #0003",
             pointerEvents: "auto",
             touchAction: "none",
@@ -6180,7 +6181,9 @@ async function renderPlannerPhotos(date) {
 
         photoBox.appendChild(image);
 
-        /* 操作アイコン共通 */
+        /*
+          操作アイコン
+        */
 
         function createHandle(symbol, position, color = "#c85d8b") {
 
@@ -6219,8 +6222,6 @@ async function renderPlannerPhotos(date) {
             return handle;
         }
 
-        /* 左上：削除 */
-
         const deleteHandle = createHandle(
             "×",
             {
@@ -6230,8 +6231,6 @@ async function renderPlannerPhotos(date) {
             "#d94c55"
         );
 
-        /* 右上：自由回転 */
-
         const rotateHandle = createHandle(
             "↻",
             {
@@ -6239,10 +6238,6 @@ async function renderPlannerPhotos(date) {
                 right: "-13px"
             }
         );
-
-        rotateHandle.style.cursor = "grab";
-
-        /* 右下：拡大・縮小 */
 
         const resizeHandle = createHandle(
             "↘",
@@ -6252,9 +6247,31 @@ async function renderPlannerPhotos(date) {
             }
         );
 
-        resizeHandle.style.cursor = "nwse-resize";
+        /*
+          アイコンだけ逆回転して正位置に保つ
+        */
 
-        /* 編集モード */
+        const handles = [
+            deleteHandle,
+            rotateHandle,
+            resizeHandle
+        ];
+
+        function updateHandleRotation() {
+
+            const angle = -(Number(photo.rotation) || 0);
+
+            handles.forEach(handle => {
+                handle.style.transform =
+                    `rotate(${angle}deg)`;
+            });
+        }
+
+        updateHandleRotation();
+
+        /*
+          編集モード
+        */
 
         function enterPhotoEditMode() {
 
@@ -6265,11 +6282,9 @@ async function renderPlannerPhotos(date) {
             selectedBox = photoBox;
             selectedImage = image;
 
-            photoBox
-                .querySelectorAll(".planner-photo-handle")
-                .forEach(handle => {
-                    handle.style.display = "flex";
-                });
+            handles.forEach(handle => {
+                handle.style.display = "flex";
+            });
 
             image.style.outline = "2px solid #c85d8b";
         }
@@ -6287,7 +6302,9 @@ async function renderPlannerPhotos(date) {
             enterPhotoEditMode();
         });
 
-        /* 写真のドラッグ移動 */
+        /*
+          写真のドラッグ移動
+        */
 
         let dragging = false;
         let moved = false;
@@ -6409,7 +6426,9 @@ async function renderPlannerPhotos(date) {
         image.addEventListener("pointerup", finishDrag);
         image.addEventListener("pointercancel", finishDrag);
 
-        /* 回転：指で自由な角度に変更 */
+        /*
+          自由回転
+        */
 
         let rotating = false;
         let rotatePointerId = null;
@@ -6425,7 +6444,7 @@ async function renderPlannerPhotos(date) {
 
             enterPhotoEditMode();
 
-            const rect = image.getBoundingClientRect();
+            const rect = photoBox.getBoundingClientRect();
 
             rotateCenterX = rect.left + rect.width / 2;
             rotateCenterY = rect.top + rect.height / 2;
@@ -6462,12 +6481,12 @@ async function renderPlannerPhotos(date) {
 
             const difference = currentAngle - rotateStartAngle;
 
-            const newRotation = rotateOriginal + difference;
+            photo.rotation = rotateOriginal + difference;
 
-            image.style.transform =
-                `rotate(${newRotation}deg)`;
+            photoBox.style.transform =
+                `rotate(${photo.rotation}deg)`;
 
-            photo.rotation = newRotation;
+            updateHandleRotation();
         });
 
         function finishRotation(event) {
@@ -6489,7 +6508,9 @@ async function renderPlannerPhotos(date) {
         rotateHandle.addEventListener("pointerup", finishRotation);
         rotateHandle.addEventListener("pointercancel", finishRotation);
 
-        /* サイズ変更 */
+        /*
+          拡大・縮小
+        */
 
         let resizing = false;
         let resizePointerId = null;
@@ -6537,15 +6558,9 @@ async function renderPlannerPhotos(date) {
                 (event.clientX - resizeStartX) /
                 resizeScaleX;
 
-            const maxWidth = Math.max(
-                50,
-                layer.clientWidth -
-                (parseFloat(photoBox.style.left) || 0)
-            );
-
             const newWidth = Math.max(
                 50,
-                Math.min(maxWidth, resizeStartWidth + dx)
+                resizeStartWidth + dx
             );
 
             photoBox.style.width = `${newWidth}px`;
@@ -6569,7 +6584,9 @@ async function renderPlannerPhotos(date) {
         resizeHandle.addEventListener("pointerup", finishResize);
         resizeHandle.addEventListener("pointercancel", finishResize);
 
-        /* 削除 */
+        /*
+          削除
+        */
 
         deleteHandle.addEventListener("pointerdown", event => {
             event.stopPropagation();
