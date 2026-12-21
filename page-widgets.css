@@ -14,7 +14,7 @@
 
 /* 付箋本体 */
 .sticky-note {
-    position: fixed;
+    position: absolute;
     width: 72px;
     min-height: 53px;
     padding: 2px;
@@ -224,7 +224,7 @@
 }
 
 .checklist-card {
-    position: fixed;
+    position: absolute;
     width: 72px;
     min-height: 53px;
     padding: 2px;

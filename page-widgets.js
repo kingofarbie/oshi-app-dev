@@ -93,7 +93,45 @@ function createArea(){
 }
 
 
+/* =====================
+   固定レイヤー基準の座標取得
+===================== */
 
+function getWidgetMetrics(card){
+
+    const area = card.parentElement;
+
+    const areaRect = area.getBoundingClientRect();
+
+    const scaleX = area.offsetWidth
+        ? areaRect.width / area.offsetWidth
+        : 1;
+
+    const scaleY = area.offsetHeight
+        ? areaRect.height / area.offsetHeight
+        : 1;
+
+    const cardRect = card.getBoundingClientRect();
+
+    return {
+        area,
+        scaleX: scaleX > 0 ? scaleX : 1,
+        scaleY: scaleY > 0 ? scaleY : 1,
+        width: area.clientWidth,
+        height: area.clientHeight,
+
+        centerX:
+            (cardRect.left + cardRect.width / 2 - areaRect.left) /
+            (scaleX > 0 ? scaleX : 1),
+
+        centerY:
+            (cardRect.top + cardRect.height / 2 - areaRect.top) /
+            (scaleY > 0 ? scaleY : 1),
+
+        cardWidth: card.offsetWidth,
+        cardHeight: card.offsetHeight
+    };
+}
 
 
 
@@ -103,38 +141,33 @@ function createArea(){
 
 function clampWidgetToScreen(card, item, saveFunction){
 
-    const rect = card.getBoundingClientRect();
+    const m = getWidgetMetrics(card);
 
-    const screenWidth =
-        document.documentElement.clientWidth || window.innerWidth;
+    const halfWidth = Math.min(
+        m.cardWidth / 2,
+        m.width / 2
+    );
 
-    const screenHeight =
-        document.documentElement.clientHeight || window.innerHeight;
-
-    const halfWidth = Math.min(rect.width / 2, screenWidth / 2);
-    const halfHeight = Math.min(rect.height / 2, screenHeight / 2);
+    const halfHeight = Math.min(
+        m.cardHeight / 2,
+        m.height / 2
+    );
 
     const centerX = Math.max(
         halfWidth,
-        Math.min(
-            screenWidth - halfWidth,
-            rect.left + rect.width / 2
-        )
+        Math.min(m.width - halfWidth, m.centerX)
     );
 
     const centerY = Math.max(
         halfHeight,
-        Math.min(
-            screenHeight - halfHeight,
-            rect.top + rect.height / 2
-        )
+        Math.min(m.height - halfHeight, m.centerY)
     );
 
-    card.style.left = centerX / screenWidth * 100 + "%";
-    card.style.top = centerY / screenHeight * 100 + "%";
+    const newX = centerX / m.width * 100;
+    const newY = centerY / m.height * 100;
 
-    const newX = centerX / screenWidth * 100;
-    const newY = centerY / screenHeight * 100;
+    card.style.left = newX + "%";
+    card.style.top = newY + "%";
 
     if(item.x !== newX || item.y !== newY){
 
@@ -144,8 +177,6 @@ function clampWidgetToScreen(card, item, saveFunction){
         saveFunction();
     }
 }
-
-
 
 /* =====================
    付箋描画
@@ -243,15 +274,17 @@ function startPress(event, id, card){
 
     longPressed = false;
 
-    const rect = card.getBoundingClientRect();
+    const m = getWidgetMetrics(card);
 
     dragState = {
         id,
         card,
         startX: event.clientX,
         startY: event.clientY,
-        originalX: rect.left,
-        originalY: rect.top,
+        originalX: m.centerX,
+        originalY: m.centerY,
+        scaleX: m.scaleX,
+        scaleY: m.scaleY,
         moved: false
     };
 
@@ -279,8 +312,13 @@ function moveNote(event){
 
     if(!dragState) return;
 
-    const dx = event.clientX - dragState.startX;
-    const dy = event.clientY - dragState.startY;
+    const dx =
+        (event.clientX - dragState.startX) /
+        dragState.scaleX;
+
+    const dy =
+        (event.clientY - dragState.startY) /
+        dragState.scaleY;
 
     if(Math.abs(dx) > 5 || Math.abs(dy) > 5){
 
@@ -291,34 +329,30 @@ function moveNote(event){
     if(!dragState.moved) return;
 
     const card = dragState.card;
-    const rect = card.getBoundingClientRect();
+    const m = getWidgetMetrics(card);
 
-    const screenWidth =
-        document.documentElement.clientWidth || window.innerWidth;
-
-    const screenHeight =
-        document.documentElement.clientHeight || window.innerHeight;
-
-    const maxLeft = Math.max(0, screenWidth - rect.width);
-    const maxTop = Math.max(0, screenHeight - rect.height);
+    const halfWidth = card.offsetWidth / 2;
+    const halfHeight = card.offsetHeight / 2;
 
     const left = Math.max(
-        0,
-        Math.min(maxLeft, dragState.originalX + dx)
+        halfWidth,
+        Math.min(
+            m.width - halfWidth,
+            dragState.originalX + dx
+        )
     );
 
     const top = Math.max(
-        0,
-        Math.min(maxTop, dragState.originalY + dy)
+        halfHeight,
+        Math.min(
+            m.height - halfHeight,
+            dragState.originalY + dy
+        )
     );
 
-    card.style.left =
-        (left + rect.width / 2) / screenWidth * 100 + "%";
-
-    card.style.top =
-        (top + rect.height / 2) / screenHeight * 100 + "%";
+    card.style.left = left / m.width * 100 + "%";
+    card.style.top = top / m.height * 100 + "%";
 }
-
 
 
 function endPress(){
@@ -327,9 +361,7 @@ function endPress(){
 
     if(dragState && dragState.moved){
 
-        const card = dragState.card;
-
-        const rect = card.getBoundingClientRect();
+        const m = getWidgetMetrics(dragState.card);
 
         const note = notes.find(
             item => item.id === dragState.id
@@ -337,13 +369,8 @@ function endPress(){
 
         if(note){
 
-            note.x =
-                (rect.left + rect.width / 2) /
-                window.innerWidth * 100;
-
-            note.y =
-                (rect.top + rect.height / 2) /
-                window.innerHeight * 100;
+            note.x = m.centerX / m.width * 100;
+            note.y = m.centerY / m.height * 100;
 
             saveNotes();
         }
@@ -355,6 +382,7 @@ function endPress(){
         longPressed = false;
     }, 100);
 }
+
 
 function cancelPress(){
 
@@ -915,20 +943,22 @@ function startChecklistPress(event, id, card){
 
     checklistLongPressed = false;
 
-    const rect = card.getBoundingClientRect();
+    const m = getWidgetMetrics(card);
 
     checklistDrag = {
         id,
         card,
         startX: event.clientX,
         startY: event.clientY,
-        originalX: rect.left,
-        originalY: rect.top,
+        originalX: m.centerX,
+        originalY: m.centerY,
+        scaleX: m.scaleX,
+        scaleY: m.scaleY,
         moved: false
     };
 
     try{
-        event.currentTarget.setPointerCapture(event.pointerId);
+        card.setPointerCapture(event.pointerId);
     }catch(error){}
 
     checklistPressTimer = setTimeout(() => {
@@ -947,13 +977,17 @@ function startChecklistPress(event, id, card){
 }
 
 
-
 function moveChecklist(event){
 
     if(!checklistDrag) return;
 
-    const dx = event.clientX - checklistDrag.startX;
-    const dy = event.clientY - checklistDrag.startY;
+    const dx =
+        (event.clientX - checklistDrag.startX) /
+        checklistDrag.scaleX;
+
+    const dy =
+        (event.clientY - checklistDrag.startY) /
+        checklistDrag.scaleY;
 
     if(Math.abs(dx) > 5 || Math.abs(dy) > 5){
 
@@ -964,32 +998,29 @@ function moveChecklist(event){
     if(!checklistDrag.moved) return;
 
     const card = checklistDrag.card;
-    const rect = card.getBoundingClientRect();
+    const m = getWidgetMetrics(card);
 
-    const screenWidth =
-        document.documentElement.clientWidth || window.innerWidth;
-
-    const screenHeight =
-        document.documentElement.clientHeight || window.innerHeight;
-
-    const maxLeft = Math.max(0, screenWidth - rect.width);
-    const maxTop = Math.max(0, screenHeight - rect.height);
+    const halfWidth = card.offsetWidth / 2;
+    const halfHeight = card.offsetHeight / 2;
 
     const left = Math.max(
-        0,
-        Math.min(maxLeft, checklistDrag.originalX + dx)
+        halfWidth,
+        Math.min(
+            m.width - halfWidth,
+            checklistDrag.originalX + dx
+        )
     );
 
     const top = Math.max(
-        0,
-        Math.min(maxTop, checklistDrag.originalY + dy)
+        halfHeight,
+        Math.min(
+            m.height - halfHeight,
+            checklistDrag.originalY + dy
+        )
     );
 
-    card.style.left =
-        (left + rect.width / 2) / screenWidth * 100 + "%";
-
-    card.style.top =
-        (top + rect.height / 2) / screenHeight * 100 + "%";
+    card.style.left = left / m.width * 100 + "%";
+    card.style.top = top / m.height * 100 + "%";
 }
 
 
@@ -999,31 +1030,16 @@ function endChecklistPress(){
 
     if(checklistDrag && checklistDrag.moved){
 
-        const rect =
-            checklistDrag.card.getBoundingClientRect();
+        const m = getWidgetMetrics(checklistDrag.card);
 
-        const screenWidth =
-            document.documentElement.clientWidth ||
-            window.innerWidth;
-
-        const screenHeight =
-            document.documentElement.clientHeight ||
-            window.innerHeight;
-
-        const checklist =
-            checklists.find(
-                item => item.id === checklistDrag.id
-            );
+        const checklist = checklists.find(
+            item => item.id === checklistDrag.id
+        );
 
         if(checklist){
 
-            checklist.x =
-                (rect.left + rect.width / 2) /
-                screenWidth * 100;
-
-            checklist.y =
-                (rect.top + rect.height / 2) /
-                screenHeight * 100;
+            checklist.x = m.centerX / m.width * 100;
+            checklist.y = m.centerY / m.height * 100;
 
             saveChecklists();
         }
@@ -1035,10 +1051,11 @@ function endChecklistPress(){
 
     checklistDrag = null;
 
-    setTimeout(()=>{
+    setTimeout(() => {
         checklistLongPressed = false;
-    },100);
+    }, 100);
 }
+
 
 
 function cancelChecklistPress(){
