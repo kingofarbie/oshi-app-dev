@@ -6038,6 +6038,8 @@ async function renderPlannerPhotos(date) {
 
     layout.querySelector(".planner-photos-layer")?.remove();
 
+        window.currentPlannerPhotoDate = date;
+
     const data = db.load();
 
     const photos = (
@@ -6062,7 +6064,12 @@ async function renderPlannerPhotos(date) {
         boxSizing: "border-box"
     });
 
-    /* 写真追加ボタン */
+
+
+
+
+
+    /* 写真追加ボタン 
 
     const controls = document.createElement("div");
 
@@ -6126,7 +6133,7 @@ async function renderPlannerPhotos(date) {
     layer.appendChild(picker);
     layer.appendChild(cameraPicker);
 
-    /* 写真の保存 */
+    写真の保存 
 
     async function saveSelectedFiles(files) {
 
@@ -6181,6 +6188,16 @@ async function renderPlannerPhotos(date) {
     cameraPicker.addEventListener("change", async () => {
         await saveSelectedFiles(cameraPicker.files);
     });
+*/
+
+
+
+
+
+
+
+
+
 
     /* 保存済み写真を表示 */
 
@@ -6360,4 +6377,186 @@ async function renderPlannerPhotos(date) {
     /* 予定・家族レーンより手前に重ねる */
 
     layout.appendChild(layer);
+}
+
+
+/* =====================================================
+   1日手帳 写真追加メニュー
+===================================================== */
+
+function openPlannerPhotoAddMenu() {
+
+    const date = window.currentPlannerPhotoDate;
+
+    if (!date) {
+        alert("写真を追加する日付を確認できません。");
+        return;
+    }
+
+    const overlay = document.createElement("div");
+
+    Object.assign(overlay.style, {
+        position: "fixed",
+        inset: "0",
+        background: "#0006",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: "10000",
+        padding: "20px",
+        boxSizing: "border-box"
+    });
+
+    const panel = document.createElement("div");
+
+    Object.assign(panel.style, {
+        width: "100%",
+        maxWidth: "320px",
+        padding: "20px",
+        borderRadius: "14px",
+        background: "#fff",
+        color: "#444",
+        display: "flex",
+        flexDirection: "column",
+        gap: "12px",
+        boxSizing: "border-box"
+    });
+
+    const title = document.createElement("h3");
+
+    title.textContent = "📷 写真を追加";
+
+    title.style.margin = "0 0 5px";
+
+    function makeButton(label, action) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+
+        Object.assign(button.style, {
+            padding: "12px",
+            border: "1px solid #ddd",
+            borderRadius: "9px",
+            background: "#fff8fc",
+            color: "#75445a",
+            fontSize: "15px",
+            cursor: "pointer"
+        });
+
+        button.addEventListener("click", action);
+
+        return button;
+    }
+
+    function closeMenu() {
+        overlay.remove();
+    }
+
+    async function saveFiles(files) {
+
+        const selectedFiles = Array.from(files || [])
+            .filter(file => file.type.startsWith("image/"));
+
+        if (selectedFiles.length === 0) {
+            return;
+        }
+
+        try {
+
+            for (const file of selectedFiles) {
+
+                const id =
+                    "planner-photo-" +
+                    Date.now() + "-" +
+                    Math.random().toString(36).slice(2);
+
+                await saveMediaFile(id, file, "photo");
+
+                const latestData = db.load();
+
+                if (!Array.isArray(latestData.plannerPhotos)) {
+                    latestData.plannerPhotos = [];
+                }
+
+                latestData.plannerPhotos.push({
+                    id,
+                    date,
+                    top: 60,
+                    left: 20,
+                    width: 150,
+                    rotation: 0,
+                    zIndex: latestData.plannerPhotos.length + 1
+                });
+
+                db.save(latestData);
+            }
+
+            closeMenu();
+
+            showPlanner(date);
+
+        } catch (error) {
+
+            console.error("写真の保存に失敗しました。", error);
+
+            alert("写真を保存できませんでした。");
+        }
+    }
+
+    function openPicker(camera = false) {
+
+        const picker = document.createElement("input");
+
+        picker.type = "file";
+        picker.accept = "image/*";
+        picker.multiple = !camera;
+
+        if (camera) {
+            picker.setAttribute("capture", "environment");
+        }
+
+        picker.style.display = "none";
+
+        document.body.appendChild(picker);
+
+        picker.addEventListener("change", async () => {
+
+            await saveFiles(picker.files);
+
+            picker.remove();
+
+        }, { once: true });
+
+        picker.click();
+    }
+
+    panel.appendChild(title);
+
+    panel.appendChild(
+        makeButton("📁 写真を選ぶ", () => {
+            openPicker(false);
+        })
+    );
+
+    panel.appendChild(
+        makeButton("📷 カメラで撮る", () => {
+            openPicker(true);
+        })
+    );
+
+    panel.appendChild(
+        makeButton("キャンセル", closeMenu)
+    );
+
+    overlay.appendChild(panel);
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            closeMenu();
+        }
+    });
+
+    document.body.appendChild(overlay);
 }
