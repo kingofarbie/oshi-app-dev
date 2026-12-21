@@ -1046,6 +1046,8 @@ renderPlannerDrawings(date);
 /* 🎨 スタンプ表示 */
 renderPlannerStickers(date);
 
+renderPlannerPhotos(date);
+
 
 
 requestAnimationFrame(plannerUpdateStickyOffsets);
@@ -4088,6 +4090,8 @@ function setupPlannerSwipe(){
     }, {passive:true});
 }
 
+
+
 /* =====================
    1日手帳
    タップ・長押し制御
@@ -6008,4 +6012,352 @@ element.appendChild(deleteButton);
 
     board.appendChild(layer);
 
+}
+
+
+
+/* =====================================================
+   📷 1日手帳・自由配置写真
+===================================================== */
+
+async function renderPlannerPhotos(date) {
+
+    const timeline =
+        document.getElementById("plannerTimeline");
+
+    const layout =
+        timeline?.querySelector(".planner-layout");
+
+    const board =
+        layout?.querySelector(".planner-board");
+
+    const times =
+        layout?.querySelector(".planner-times");
+
+    if (!layout || !board || !times) return;
+
+    layout.querySelector(".planner-photos-layer")?.remove();
+
+    const data = db.load();
+
+    const photos = (
+        Array.isArray(data.plannerPhotos)
+            ? data.plannerPhotos
+            : []
+    ).filter(item => item.date === date);
+
+    const layer = document.createElement("div");
+
+    layer.className = "planner-photos-layer";
+
+    Object.assign(layer.style, {
+        position: "absolute",
+        top: `${board.offsetTop}px`,
+        left: `${times.offsetWidth}px`,
+        right: "0",
+        height: `${board.offsetHeight}px`,
+        overflow: "visible",
+        pointerEvents: "none",
+        zIndex: "200",
+        boxSizing: "border-box"
+    });
+
+    /* 写真追加ボタン */
+
+    const controls = document.createElement("div");
+
+    Object.assign(controls.style, {
+        position: "absolute",
+        top: "8px",
+        left: "8px",
+        display: "flex",
+        gap: "6px",
+        zIndex: "1000",
+        pointerEvents: "auto"
+    });
+
+    function makeButton(label, action) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+
+        Object.assign(button.style, {
+            padding: "7px 12px",
+            border: "1px solid #d9a0b8",
+            borderRadius: "8px",
+            background: "#fff8fc",
+            color: "#75445a",
+            fontSize: "13px",
+            cursor: "pointer",
+            touchAction: "manipulation"
+        });
+
+        button.addEventListener("click", action);
+
+        return button;
+    }
+
+    const picker = document.createElement("input");
+
+    picker.type = "file";
+    picker.accept = "image/*";
+    picker.multiple = true;
+    picker.style.display = "none";
+
+    const cameraPicker = document.createElement("input");
+
+    cameraPicker.type = "file";
+    cameraPicker.accept = "image/*";
+    cameraPicker.capture = "environment";
+    cameraPicker.multiple = false;
+    cameraPicker.style.display = "none";
+
+    controls.appendChild(
+        makeButton("📁 写真を選ぶ", () => picker.click())
+    );
+
+    controls.appendChild(
+        makeButton("📷 撮る", () => cameraPicker.click())
+    );
+
+    layer.appendChild(controls);
+    layer.appendChild(picker);
+    layer.appendChild(cameraPicker);
+
+    /* 写真の保存 */
+
+    async function saveSelectedFiles(files) {
+
+        for (const file of Array.from(files || [])) {
+
+            if (!file.type.startsWith("image/")) continue;
+
+            const id =
+                "planner-photo-" +
+                Date.now() + "-" +
+                Math.random().toString(36).slice(2);
+
+            try {
+
+                await saveMediaFile(id, file, "photo");
+
+                const latestData = db.load();
+
+                if (!Array.isArray(latestData.plannerPhotos)) {
+                    latestData.plannerPhotos = [];
+                }
+
+                latestData.plannerPhotos.push({
+                    id,
+                    date,
+                    top: 60,
+                    left: 20,
+                    width: 150,
+                    rotation: 0,
+                    zIndex: latestData.plannerPhotos.length + 1
+                });
+
+                db.save(latestData);
+
+            } catch (error) {
+
+                console.error("写真の保存に失敗しました。", error);
+
+                alert("写真を保存できませんでした。");
+
+                return;
+            }
+        }
+
+        showPlanner(date);
+    }
+
+    picker.addEventListener("change", async () => {
+        await saveSelectedFiles(picker.files);
+    });
+
+    cameraPicker.addEventListener("change", async () => {
+        await saveSelectedFiles(cameraPicker.files);
+    });
+
+    /* 保存済み写真を表示 */
+
+    for (const photo of photos) {
+
+        const media = await getMediaFile(photo.id);
+
+        if (!media?.file) continue;
+
+        const imageURL = createMediaURL(media);
+
+        if (!imageURL) continue;
+
+        const image = document.createElement("img");
+
+        image.className = "planner-free-photo";
+        image.src = imageURL;
+        image.alt = "手帳に配置した写真";
+        image.draggable = false;
+
+        Object.assign(image.style, {
+            position: "absolute",
+            top: `${Math.max(0, Number(photo.top) || 0)}px`,
+            left: `${Math.max(0, Number(photo.left) || 0)}px`,
+            width: `${Math.max(50, Number(photo.width) || 150)}px`,
+            height: "auto",
+            maxWidth: "none",
+            borderRadius: "5px",
+            objectFit: "contain",
+            transform: `rotate(${Number(photo.rotation) || 0}deg)`,
+            transformOrigin: "center center",
+            boxShadow: "0 2px 8px #0003",
+            zIndex: String(10 + (Number(photo.zIndex) || 0)),
+            pointerEvents: "auto",
+            touchAction: "none",
+            cursor: "grab",
+            userSelect: "none"
+        });
+
+        /* 写真のドラッグ移動 */
+
+        let dragging = false;
+        let moved = false;
+        let pointerId = null;
+
+        let startX = 0;
+        let startY = 0;
+        let originalLeft = 0;
+        let originalTop = 0;
+        let scaleX = 1;
+        let scaleY = 1;
+
+        image.addEventListener("pointerdown", event => {
+
+            if (
+                event.pointerType === "mouse" &&
+                event.button !== 0
+            ) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const rect = layer.getBoundingClientRect();
+
+            scaleX = layer.offsetWidth
+                ? rect.width / layer.offsetWidth
+                : 1;
+
+            scaleY = layer.offsetHeight
+                ? rect.height / layer.offsetHeight
+                : 1;
+
+            if (scaleX <= 0) scaleX = 1;
+            if (scaleY <= 0) scaleY = 1;
+
+            pointerId = event.pointerId;
+            startX = event.clientX;
+            startY = event.clientY;
+
+            originalLeft = parseFloat(image.style.left) || 0;
+            originalTop = parseFloat(image.style.top) || 0;
+
+            dragging = true;
+            moved = false;
+
+            image.style.cursor = "grabbing";
+            image.setPointerCapture(event.pointerId);
+        });
+
+        image.addEventListener("pointermove", event => {
+
+            if (!dragging || event.pointerId !== pointerId) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const dx = event.clientX - startX;
+            const dy = event.clientY - startY;
+
+            if (!moved && Math.abs(dx) < 5 && Math.abs(dy) < 5) {
+                return;
+            }
+
+            moved = true;
+
+            const maxLeft = Math.max(
+                0,
+                layer.clientWidth - image.offsetWidth
+            );
+
+            const maxTop = Math.max(
+                0,
+                layer.clientHeight - image.offsetHeight
+            );
+
+            const nextLeft = Math.max(
+                0,
+                Math.min(maxLeft, originalLeft + dx / scaleX)
+            );
+
+            const nextTop = Math.max(
+                0,
+                Math.min(maxTop, originalTop + dy / scaleY)
+            );
+
+            image.style.left = `${nextLeft}px`;
+            image.style.top = `${nextTop}px`;
+        });
+
+        async function finishDrag(event) {
+
+            if (!dragging || event.pointerId !== pointerId) return;
+
+            dragging = false;
+            pointerId = null;
+
+            image.style.cursor = "grab";
+
+            if (!moved) return;
+
+            const latestData = db.load();
+
+            const savedPhoto = (
+                Array.isArray(latestData.plannerPhotos)
+                    ? latestData.plannerPhotos
+                    : []
+            ).find(item => String(item.id) === String(photo.id));
+
+            if (!savedPhoto) return;
+
+            savedPhoto.left =
+                parseFloat(image.style.left) || 0;
+
+            savedPhoto.top =
+                parseFloat(image.style.top) || 0;
+
+            db.save(latestData);
+
+            image.dataset.dragged = "true";
+        }
+
+        image.addEventListener("pointerup", finishDrag);
+        image.addEventListener("pointercancel", finishDrag);
+
+        image.addEventListener("click", event => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (image.dataset.dragged === "true") {
+                image.dataset.dragged = "false";
+            }
+        });
+
+        layer.appendChild(image);
+    }
+
+    /* 予定・家族レーンより手前に重ねる */
+
+    layout.appendChild(layer);
 }
