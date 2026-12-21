@@ -6803,6 +6803,17 @@ async function renderPlannerPhotos(date) {
 
             stage.appendChild(cropImage);
 
+            const photoDim = document.createElement("div");
+
+Object.assign(photoDim.style, {
+    position: "absolute",
+    inset: "0",
+    pointerEvents: "none",
+    overflow: "hidden"
+});
+
+stage.appendChild(photoDim);
+
             const frame = document.createElement("div");
 
             Object.assign(frame.style, {
@@ -6813,7 +6824,6 @@ async function renderPlannerPhotos(date) {
                 height: "100%",
                 border: "2px solid white",
                 boxSizing: "border-box",
-                boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)",
                 touchAction: "none"
             });
 
