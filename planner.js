@@ -6091,7 +6091,7 @@ async function renderPlannerPhotos(date) {
         height: `${board.offsetHeight}px`,
         overflow: "visible",
         pointerEvents: "none",
-        zIndex: "200",
+        zIndex: "1",
         boxSizing: "border-box"
     });
 
@@ -6183,7 +6183,7 @@ async function renderPlannerPhotos(date) {
             left: `${Math.max(0, Number(photo.left) || 0)}px`,
             width: `${Math.max(50, Number(photo.width) || 150)}px`,
             pointerEvents: "auto",
-            zIndex: String(10 + (Number(photo.zIndex) || 0)),
+            zIndex: String(1 + (Number(photo.zIndex) || 0)),
             transform: `rotate(${Number(photo.rotation) || 0}deg)`,
             transformOrigin: "center center"
         });
