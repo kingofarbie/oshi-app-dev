@@ -3987,6 +3987,7 @@ let plannerSwipeStartX = 0;
 let plannerSwipeStartY = 0;
 let plannerSwipeBlocked = false;
 
+
 function setupPlannerSwipe(){
 
     const planner =
@@ -4004,12 +4005,24 @@ function setupPlannerSwipe(){
 
         plannerSwipeBlocked = false;
 
-        if(window.plannerStickerIsDragging){
+        // 写真・ステッカーなどの操作中はスワイプ禁止
+        if(
+            window.plannerPhotoInteractionActive ||
+            window.plannerStickerIsDragging
+        ){
             plannerSwipeBlocked = true;
             return;
         }
 
         if(event.touches.length !== 1) return;
+
+        // 写真レイヤー上でのタッチはスワイプに使わない
+        if(event.target.closest(
+            ".planner-photos-layer"
+        )){
+            plannerSwipeBlocked = true;
+            return;
+        }
 
         if(event.target.closest(
             ".planner-event, .planner-drawing-group"
@@ -4020,7 +4033,6 @@ function setupPlannerSwipe(){
         )){
             return;
         }
-
 
         plannerSwipeStartX =
             event.touches[0].clientX;
@@ -4035,9 +4047,16 @@ function setupPlannerSwipe(){
 
         if(plannerSwipeBlocked) return;
 
-        if(window.plannerStickerIsDragging) return;
+        if(
+            window.plannerPhotoInteractionActive ||
+            window.plannerStickerIsDragging
+        ) return;
 
         if(!selectedCalendarDate) return;
+
+        if(event.target.closest(
+            ".planner-photos-layer"
+        )) return;
 
         if(event.target.closest(
             ".planner-event, .planner-drawing-group"
@@ -4048,7 +4067,6 @@ function setupPlannerSwipe(){
         )){
             return;
         }
-
 
         const diffX =
             event.changedTouches[0].clientX -
@@ -4088,6 +4106,7 @@ function setupPlannerSwipe(){
         showPlanner(nextDate, false);
 
     }, {passive:true});
+
 }
 
 
@@ -6021,6 +6040,7 @@ element.appendChild(deleteButton);
 ===================================================== */
 
 
+
 async function renderPlannerPhotos(date) {
 
     const timeline =
@@ -6040,6 +6060,8 @@ async function renderPlannerPhotos(date) {
     layout.querySelector(".planner-photos-layer")?.remove();
 
     window.currentPlannerPhotoDate = date;
+
+    window.plannerPhotoInteractionActive = false;
 
     if (window.plannerPhotoOutsideHandler) {
         document.removeEventListener(
@@ -6076,6 +6098,15 @@ async function renderPlannerPhotos(date) {
     let selectedBox = null;
     let selectedImage = null;
 
+    function setPhotoInteraction(active) {
+
+        window.plannerPhotoInteractionActive = active;
+
+        if (active) {
+            plannerSwipeBlocked = true;
+        }
+    }
+
     function savePhotoData(id, callback) {
 
         const latestData = db.load();
@@ -6084,7 +6115,9 @@ async function renderPlannerPhotos(date) {
             Array.isArray(latestData.plannerPhotos)
                 ? latestData.plannerPhotos
                 : []
-        ).find(item => String(item.id) === String(id));
+        ).find(item =>
+            String(item.id) === String(id)
+        );
 
         if (!savedPhoto) return;
 
@@ -6109,6 +6142,8 @@ async function renderPlannerPhotos(date) {
 
         selectedBox = null;
         selectedImage = null;
+
+        setPhotoInteraction(false);
     }
 
     window.plannerPhotoOutsideHandler = event => {
@@ -6116,6 +6151,10 @@ async function renderPlannerPhotos(date) {
         if (!selectedBox) return;
 
         if (selectedBox.contains(event.target)) return;
+
+        if (
+            event.target.closest(".planner-crop-editor")
+        ) return;
 
         exitPhotoEditMode();
     };
@@ -6136,10 +6175,6 @@ async function renderPlannerPhotos(date) {
 
         if (!imageURL) continue;
 
-        /*
-          写真本体と操作アイコンをまとめる外側
-        */
-
         const photoBox = document.createElement("div");
 
         Object.assign(photoBox.style, {
@@ -6152,10 +6187,6 @@ async function renderPlannerPhotos(date) {
             transform: `rotate(${Number(photo.rotation) || 0}deg)`,
             transformOrigin: "center center"
         });
-
-        /*
-          写真
-        */
 
         const image = document.createElement("img");
 
@@ -6180,6 +6211,77 @@ async function renderPlannerPhotos(date) {
         });
 
         photoBox.appendChild(image);
+
+        /*
+          保存済みトリミングを表示
+          元画像はIndexedDBに残す
+        */
+
+        image.addEventListener("load", () => {
+
+            if (!photo.crop) return;
+
+            const crop = photo.crop;
+
+            const naturalWidth = image.naturalWidth;
+            const naturalHeight = image.naturalHeight;
+
+            if (!naturalWidth || !naturalHeight) return;
+
+            const sx = Math.max(
+                0,
+                Math.min(0.99, Number(crop.x) || 0)
+            );
+
+            const sy = Math.max(
+                0,
+                Math.min(0.99, Number(crop.y) || 0)
+            );
+
+            const sw = Math.max(
+                0.01,
+                Math.min(1 - sx, Number(crop.width) || 1)
+            );
+
+            const sh = Math.max(
+                0.01,
+                Math.min(1 - sy, Number(crop.height) || 1)
+            );
+
+            const canvas = document.createElement("canvas");
+
+            canvas.width = Math.max(
+                1,
+                Math.round(naturalWidth * sw)
+            );
+
+            canvas.height = Math.max(
+                1,
+                Math.round(naturalHeight * sh)
+            );
+
+            const ctx = canvas.getContext("2d");
+
+            if (!ctx) return;
+
+            ctx.drawImage(
+                image,
+                Math.round(naturalWidth * sx),
+                Math.round(naturalHeight * sy),
+                canvas.width,
+                canvas.height,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            try {
+                image.src = canvas.toDataURL("image/png");
+            } catch(error) {
+                console.error("トリミング表示エラー:", error);
+            }
+        }, { once: true });
 
         /*
           操作アイコン
@@ -6247,14 +6349,20 @@ async function renderPlannerPhotos(date) {
             }
         );
 
-        /*
-          アイコンだけ逆回転して正位置に保つ
-        */
+        const cropHandle = createHandle(
+            "✂",
+            {
+                left: "-13px",
+                bottom: "-13px"
+            },
+            "#6b83c9"
+        );
 
         const handles = [
             deleteHandle,
             rotateHandle,
-            resizeHandle
+            resizeHandle,
+            cropHandle
         ];
 
         function updateHandleRotation() {
@@ -6327,6 +6435,8 @@ async function renderPlannerPhotos(date) {
             event.preventDefault();
             event.stopPropagation();
 
+            enterPhotoEditMode();
+
             const rect = layer.getBoundingClientRect();
 
             scaleX = layer.offsetWidth
@@ -6352,6 +6462,8 @@ async function renderPlannerPhotos(date) {
 
             dragging = true;
             moved = false;
+
+            setPhotoInteraction(true);
 
             image.style.cursor = "grabbing";
 
@@ -6409,6 +6521,8 @@ async function renderPlannerPhotos(date) {
 
             image.style.cursor = "grab";
 
+            setPhotoInteraction(false);
+
             if (!moved) return;
 
             savePhotoData(photo.id, savedPhoto => {
@@ -6459,6 +6573,8 @@ async function renderPlannerPhotos(date) {
             rotatePointerId = event.pointerId;
             rotating = true;
 
+            setPhotoInteraction(true);
+
             try {
                 rotateHandle.setPointerCapture(event.pointerId);
             } catch(error) {}
@@ -6498,6 +6614,8 @@ async function renderPlannerPhotos(date) {
 
             rotating = false;
             rotatePointerId = null;
+
+            setPhotoInteraction(false);
 
             savePhotoData(photo.id, savedPhoto => {
                 savedPhoto.rotation =
@@ -6539,6 +6657,8 @@ async function renderPlannerPhotos(date) {
 
             resizing = true;
 
+            setPhotoInteraction(true);
+
             try {
                 resizeHandle.setPointerCapture(event.pointerId);
             } catch(error) {}
@@ -6576,6 +6696,8 @@ async function renderPlannerPhotos(date) {
             resizing = false;
             resizePointerId = null;
 
+            setPhotoInteraction(false);
+
             savePhotoData(photo.id, savedPhoto => {
                 savedPhoto.width = photoBox.offsetWidth;
             });
@@ -6583,6 +6705,436 @@ async function renderPlannerPhotos(date) {
 
         resizeHandle.addEventListener("pointerup", finishResize);
         resizeHandle.addEventListener("pointercancel", finishResize);
+
+        /*
+          トリミング画面
+        */
+
+        cropHandle.addEventListener("pointerdown", event => {
+            event.preventDefault();
+            event.stopPropagation();
+        });
+
+        cropHandle.addEventListener("click", event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            enterPhotoEditMode();
+
+            if (
+                document.querySelector(".planner-crop-editor")
+            ) return;
+
+            openCropEditor();
+        });
+
+        function openCropEditor() {
+
+            setPhotoInteraction(true);
+
+            const editor = document.createElement("div");
+
+            editor.className = "planner-crop-editor";
+
+            Object.assign(editor.style, {
+                position: "fixed",
+                inset: "0",
+                zIndex: "99999",
+                background: "rgba(0,0,0,0.82)",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "16px",
+                boxSizing: "border-box",
+                touchAction: "none"
+            });
+
+            const title = document.createElement("div");
+
+            title.textContent = "✂ 写真をトリミング";
+
+            Object.assign(title.style, {
+                color: "white",
+                fontSize: "17px",
+                fontWeight: "bold",
+                marginBottom: "14px"
+            });
+
+            const help = document.createElement("div");
+
+            help.textContent =
+                "四辺・四隅を動かして切り抜く範囲を調整";
+
+            Object.assign(help.style, {
+                color: "white",
+                fontSize: "12px",
+                marginBottom: "14px",
+                textAlign: "center"
+            });
+
+            const stage = document.createElement("div");
+
+            Object.assign(stage.style, {
+                position: "relative",
+                display: "inline-block",
+                maxWidth: "88vw",
+                maxHeight: "65vh",
+                lineHeight: "0",
+                touchAction: "none"
+            });
+
+            const cropImage = document.createElement("img");
+
+            cropImage.src = imageURL;
+            cropImage.draggable = false;
+
+            Object.assign(cropImage.style, {
+                display: "block",
+                maxWidth: "88vw",
+                maxHeight: "65vh",
+                width: "auto",
+                height: "auto",
+                objectFit: "contain",
+                userSelect: "none",
+                pointerEvents: "none"
+            });
+
+            stage.appendChild(cropImage);
+
+            const frame = document.createElement("div");
+
+            Object.assign(frame.style, {
+                position: "absolute",
+                left: "0%",
+                top: "0%",
+                width: "100%",
+                height: "100%",
+                border: "2px solid white",
+                boxSizing: "border-box",
+                boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)",
+                touchAction: "none"
+            });
+
+            stage.appendChild(frame);
+
+            let cropRect = {
+                x: Number(photo.crop?.x) || 0,
+                y: Number(photo.crop?.y) || 0,
+                width: Number(photo.crop?.width) || 1,
+                height: Number(photo.crop?.height) || 1
+            };
+
+            function clampCrop() {
+
+                cropRect.x = Math.max(
+                    0,
+                    Math.min(0.99, cropRect.x)
+                );
+
+                cropRect.y = Math.max(
+                    0,
+                    Math.min(0.99, cropRect.y)
+                );
+
+                cropRect.width = Math.max(
+                    0.05,
+                    Math.min(1 - cropRect.x, cropRect.width)
+                );
+
+                cropRect.height = Math.max(
+                    0.05,
+                    Math.min(1 - cropRect.y, cropRect.height)
+                );
+            }
+
+            clampCrop();
+
+            function updateCropFrame() {
+
+                frame.style.left =
+                    `${cropRect.x * 100}%`;
+
+                frame.style.top =
+                    `${cropRect.y * 100}%`;
+
+                frame.style.width =
+                    `${cropRect.width * 100}%`;
+
+                frame.style.height =
+                    `${cropRect.height * 100}%`;
+            }
+
+            const cropHandles = [
+                ["nw", "-9px", "-9px"],
+                ["n", "calc(50% - 9px)", "-9px"],
+                ["ne", "calc(100% - 9px)", "-9px"],
+                ["e", "calc(100% - 9px)", "calc(50% - 9px)"],
+                ["se", "calc(100% - 9px)", "calc(100% - 9px)"],
+                ["s", "calc(50% - 9px)", "calc(100% - 9px)"],
+                ["sw", "-9px", "calc(100% - 9px)"],
+                ["w", "-9px", "calc(50% - 9px)"]
+            ];
+
+            const cropHandleElements = [];
+
+            for (const [direction, left, top] of cropHandles) {
+
+                const point = document.createElement("div");
+
+                Object.assign(point.style, {
+                    position: "absolute",
+                    width: "18px",
+                    height: "18px",
+                    left,
+                    top,
+                    borderRadius: "50%",
+                    background: "#ffffff",
+                    border: "2px solid #638bdc",
+                    boxSizing: "border-box",
+                    touchAction: "none",
+                    zIndex: "5"
+                });
+
+                point.dataset.direction = direction;
+
+                frame.appendChild(point);
+
+                cropHandleElements.push(point);
+            }
+
+            let cropDragging = false;
+            let cropPointerId = null;
+            let cropStartX = 0;
+            let cropStartY = 0;
+            let cropStartRect = null;
+            let cropDirection = "";
+
+            function cropPointerDown(event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                cropDragging = true;
+                cropPointerId = event.pointerId;
+
+                cropStartX = event.clientX;
+                cropStartY = event.clientY;
+
+                cropStartRect = {
+                    ...cropRect
+                };
+
+                cropDirection =
+                    event.currentTarget.dataset.direction;
+
+                try {
+                    event.currentTarget.setPointerCapture(
+                        event.pointerId
+                    );
+                } catch(error) {}
+            }
+
+            function cropPointerMove(event) {
+
+                if (
+                    !cropDragging ||
+                    event.pointerId !== cropPointerId
+                ) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const rect = stage.getBoundingClientRect();
+
+                if (!rect.width || !rect.height) return;
+
+                const dx =
+                    (event.clientX - cropStartX) / rect.width;
+
+                const dy =
+                    (event.clientY - cropStartY) / rect.height;
+
+                let x = cropStartRect.x;
+                let y = cropStartRect.y;
+                let width = cropStartRect.width;
+                let height = cropStartRect.height;
+
+                const minSize = 0.05;
+
+                if (cropDirection.includes("w")) {
+                    const right = x + width;
+
+                    x = Math.max(
+                        0,
+                        Math.min(right - minSize, x + dx)
+                    );
+
+                    width = right - x;
+                }
+
+                if (cropDirection.includes("e")) {
+                    width = Math.max(
+                        minSize,
+                        Math.min(1 - x, width + dx)
+                    );
+                }
+
+                if (cropDirection.includes("n")) {
+                    const bottom = y + height;
+
+                    y = Math.max(
+                        0,
+                        Math.min(bottom - minSize, y + dy)
+                    );
+
+                    height = bottom - y;
+                }
+
+                if (cropDirection.includes("s")) {
+                    height = Math.max(
+                        minSize,
+                        Math.min(1 - y, height + dy)
+                    );
+                }
+
+                cropRect = {
+                    x,
+                    y,
+                    width,
+                    height
+                };
+
+                updateCropFrame();
+            }
+
+            function cropPointerUp(event) {
+
+                if (
+                    !cropDragging ||
+                    event.pointerId !== cropPointerId
+                ) return;
+
+                cropDragging = false;
+                cropPointerId = null;
+            }
+
+            cropHandleElements.forEach(point => {
+
+                point.addEventListener(
+                    "pointerdown",
+                    cropPointerDown
+                );
+
+                point.addEventListener(
+                    "pointermove",
+                    cropPointerMove
+                );
+
+                point.addEventListener(
+                    "pointerup",
+                    cropPointerUp
+                );
+
+                point.addEventListener(
+                    "pointercancel",
+                    cropPointerUp
+                );
+            });
+
+            updateCropFrame();
+
+            const buttons = document.createElement("div");
+
+            Object.assign(buttons.style, {
+                display: "flex",
+                gap: "12px",
+                marginTop: "22px",
+                flexWrap: "wrap",
+                justifyContent: "center"
+            });
+
+            function makeButton(label, background) {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.textContent = label;
+
+                Object.assign(button.style, {
+                    border: "none",
+                    borderRadius: "10px",
+                    padding: "11px 20px",
+                    color: "white",
+                    background,
+                    fontSize: "14px",
+                    fontWeight: "bold"
+                });
+
+                return button;
+            }
+
+            const cancelButton =
+                makeButton("キャンセル", "#666666");
+
+            const resetButton =
+                makeButton("元に戻す", "#777777");
+
+            const confirmButton =
+                makeButton("決定", "#c85d8b");
+
+            resetButton.addEventListener("click", () => {
+
+                cropRect = {
+                    x: 0,
+                    y: 0,
+                    width: 1,
+                    height: 1
+                };
+
+                updateCropFrame();
+            });
+
+            function closeCropEditor() {
+
+                editor.remove();
+
+                setPhotoInteraction(false);
+            }
+
+            cancelButton.addEventListener("click", () => {
+                closeCropEditor();
+            });
+
+            confirmButton.addEventListener("click", () => {
+
+                savePhotoData(photo.id, savedPhoto => {
+
+                    savedPhoto.crop = {
+                        x: cropRect.x,
+                        y: cropRect.y,
+                        width: cropRect.width,
+                        height: cropRect.height
+                    };
+                });
+
+                closeCropEditor();
+
+                renderPlannerPhotos(date);
+            });
+
+            buttons.appendChild(cancelButton);
+            buttons.appendChild(resetButton);
+            buttons.appendChild(confirmButton);
+
+            editor.appendChild(title);
+            editor.appendChild(help);
+            editor.appendChild(stage);
+            editor.appendChild(buttons);
+
+            document.body.appendChild(editor);
+        }
 
         /*
           削除
@@ -6625,6 +7177,7 @@ async function renderPlannerPhotos(date) {
 
     layout.appendChild(layer);
 }
+
 
 
 /* =====================================================
