@@ -6065,140 +6065,6 @@ async function renderPlannerPhotos(date) {
     });
 
 
-
-
-
-
-    /* 写真追加ボタン 
-
-    const controls = document.createElement("div");
-
-    Object.assign(controls.style, {
-        position: "absolute",
-        top: "8px",
-        left: "8px",
-        display: "flex",
-        gap: "6px",
-        zIndex: "1000",
-        pointerEvents: "auto"
-    });
-
-    function makeButton(label, action) {
-
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.textContent = label;
-
-        Object.assign(button.style, {
-            padding: "7px 12px",
-            border: "1px solid #d9a0b8",
-            borderRadius: "8px",
-            background: "#fff8fc",
-            color: "#75445a",
-            fontSize: "13px",
-            cursor: "pointer",
-            touchAction: "manipulation"
-        });
-
-        button.addEventListener("click", action);
-
-        return button;
-    }
-
-    const picker = document.createElement("input");
-
-    picker.type = "file";
-    picker.accept = "image/*";
-    picker.multiple = true;
-    picker.style.display = "none";
-
-    const cameraPicker = document.createElement("input");
-
-    cameraPicker.type = "file";
-    cameraPicker.accept = "image/*";
-    cameraPicker.capture = "environment";
-    cameraPicker.multiple = false;
-    cameraPicker.style.display = "none";
-
-    controls.appendChild(
-        makeButton("📁 写真を選ぶ", () => picker.click())
-    );
-
-    controls.appendChild(
-        makeButton("📷 撮る", () => cameraPicker.click())
-    );
-
-    layer.appendChild(controls);
-    layer.appendChild(picker);
-    layer.appendChild(cameraPicker);
-
-    写真の保存 
-
-    async function saveSelectedFiles(files) {
-
-        for (const file of Array.from(files || [])) {
-
-            if (!file.type.startsWith("image/")) continue;
-
-            const id =
-                "planner-photo-" +
-                Date.now() + "-" +
-                Math.random().toString(36).slice(2);
-
-            try {
-
-                await saveMediaFile(id, file, "photo");
-
-                const latestData = db.load();
-
-                if (!Array.isArray(latestData.plannerPhotos)) {
-                    latestData.plannerPhotos = [];
-                }
-
-                latestData.plannerPhotos.push({
-                    id,
-                    date,
-                    top: 60,
-                    left: 20,
-                    width: 150,
-                    rotation: 0,
-                    zIndex: latestData.plannerPhotos.length + 1
-                });
-
-                db.save(latestData);
-
-            } catch (error) {
-
-                console.error("写真の保存に失敗しました。", error);
-
-                alert("写真を保存できませんでした。");
-
-                return;
-            }
-        }
-
-        showPlanner(date);
-    }
-
-    picker.addEventListener("change", async () => {
-        await saveSelectedFiles(picker.files);
-    });
-
-    cameraPicker.addEventListener("change", async () => {
-        await saveSelectedFiles(cameraPicker.files);
-    });
-*/
-
-
-
-
-
-
-
-
-
-
     /* 保存済み写真を表示 */
 
     for (const photo of photos) {
@@ -6439,8 +6305,10 @@ function openPlannerPhotoAddMenu() {
             padding: "12px",
             border: "1px solid #ddd",
             borderRadius: "9px",
-            background: "#fff8fc",
+            background: "#fff0f7",
             color: "#75445a",
+            border: "1px solid #d9a0b8",
+            fontWeight: "bold",
             fontSize: "15px",
             cursor: "pointer"
         });
