@@ -6020,6 +6020,7 @@ element.appendChild(deleteButton);
    📷 1日手帳・自由配置写真
 ===================================================== */
 
+
 async function renderPlannerPhotos(date) {
 
     const timeline =
@@ -6038,7 +6039,7 @@ async function renderPlannerPhotos(date) {
 
     layout.querySelector(".planner-photos-layer")?.remove();
 
-        window.currentPlannerPhotoDate = date;
+    window.currentPlannerPhotoDate = date;
 
     const data = db.load();
 
@@ -6064,8 +6065,22 @@ async function renderPlannerPhotos(date) {
         boxSizing: "border-box"
     });
 
+    let activeHandle = null;
 
-    /* 保存済み写真を表示 */
+    function savePhotoPosition(photo) {
+
+        const latestData = db.load();
+
+        const savedPhoto = (
+            Array.isArray(latestData.plannerPhotos)
+                ? latestData.plannerPhotos
+                : []
+        ).find(item => String(item.id) === String(photo.id));
+
+        if (!savedPhoto) return;
+
+        db.save(latestData);
+    }
 
     for (const photo of photos) {
 
@@ -6077,6 +6092,19 @@ async function renderPlannerPhotos(date) {
 
         if (!imageURL) continue;
 
+        /* 写真を包むボックス */
+
+        const photoBox = document.createElement("div");
+
+        Object.assign(photoBox.style, {
+            position: "absolute",
+            top: `${Math.max(0, Number(photo.top) || 0)}px`,
+            left: `${Math.max(0, Number(photo.left) || 0)}px`,
+            width: `${Math.max(50, Number(photo.width) || 150)}px`,
+            pointerEvents: "auto",
+            zIndex: String(10 + (Number(photo.zIndex) || 0))
+        });
+
         const image = document.createElement("img");
 
         image.className = "planner-free-photo";
@@ -6085,10 +6113,8 @@ async function renderPlannerPhotos(date) {
         image.draggable = false;
 
         Object.assign(image.style, {
-            position: "absolute",
-            top: `${Math.max(0, Number(photo.top) || 0)}px`,
-            left: `${Math.max(0, Number(photo.left) || 0)}px`,
-            width: `${Math.max(50, Number(photo.width) || 150)}px`,
+            display: "block",
+            width: "100%",
             height: "auto",
             maxWidth: "none",
             borderRadius: "5px",
@@ -6096,11 +6122,65 @@ async function renderPlannerPhotos(date) {
             transform: `rotate(${Number(photo.rotation) || 0}deg)`,
             transformOrigin: "center center",
             boxShadow: "0 2px 8px #0003",
-            zIndex: String(10 + (Number(photo.zIndex) || 0)),
             pointerEvents: "auto",
             touchAction: "none",
             cursor: "grab",
-            userSelect: "none"
+            userSelect: "none",
+            boxSizing: "border-box"
+        });
+
+        photoBox.appendChild(image);
+
+        /* サイズ変更用のつまみ */
+
+        const handle = document.createElement("div");
+
+        Object.assign(handle.style, {
+            position: "absolute",
+            right: "-9px",
+            bottom: "-9px",
+            width: "22px",
+            height: "22px",
+            borderRadius: "50%",
+            background: "#c85d8b",
+            border: "2px solid white",
+            boxShadow: "0 1px 5px #0005",
+            display: "none",
+            pointerEvents: "auto",
+            touchAction: "none",
+            cursor: "nwse-resize",
+            zIndex: "10",
+            boxSizing: "border-box"
+        });
+
+        photoBox.appendChild(handle);
+
+        /* 写真の選択 */
+
+        image.addEventListener("click", event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (image.dataset.dragged === "true") {
+                image.dataset.dragged = "false";
+                return;
+            }
+
+            if (activeHandle && activeHandle !== handle) {
+                activeHandle.style.display = "none";
+            }
+
+            const isSelected =
+                handle.style.display === "block";
+
+            handle.style.display =
+                isSelected ? "none" : "block";
+
+            activeHandle = isSelected ? null : handle;
+
+            image.style.outline =
+                isSelected ? "none" : "2px solid #c85d8b";
         });
 
         /* 写真のドラッグ移動 */
@@ -6143,14 +6223,20 @@ async function renderPlannerPhotos(date) {
             startX = event.clientX;
             startY = event.clientY;
 
-            originalLeft = parseFloat(image.style.left) || 0;
-            originalTop = parseFloat(image.style.top) || 0;
+            originalLeft =
+                parseFloat(photoBox.style.left) || 0;
+
+            originalTop =
+                parseFloat(photoBox.style.top) || 0;
 
             dragging = true;
             moved = false;
 
             image.style.cursor = "grabbing";
-            image.setPointerCapture(event.pointerId);
+
+            try {
+                image.setPointerCapture(event.pointerId);
+            } catch(error) {}
         });
 
         image.addEventListener("pointermove", event => {
@@ -6171,12 +6257,12 @@ async function renderPlannerPhotos(date) {
 
             const maxLeft = Math.max(
                 0,
-                layer.clientWidth - image.offsetWidth
+                layer.clientWidth - photoBox.offsetWidth
             );
 
             const maxTop = Math.max(
                 0,
-                layer.clientHeight - image.offsetHeight
+                layer.clientHeight - photoBox.offsetHeight
             );
 
             const nextLeft = Math.max(
@@ -6189,11 +6275,11 @@ async function renderPlannerPhotos(date) {
                 Math.min(maxTop, originalTop + dy / scaleY)
             );
 
-            image.style.left = `${nextLeft}px`;
-            image.style.top = `${nextTop}px`;
+            photoBox.style.left = `${nextLeft}px`;
+            photoBox.style.top = `${nextTop}px`;
         });
 
-        async function finishDrag(event) {
+        function finishDrag(event) {
 
             if (!dragging || event.pointerId !== pointerId) return;
 
@@ -6215,10 +6301,10 @@ async function renderPlannerPhotos(date) {
             if (!savedPhoto) return;
 
             savedPhoto.left =
-                parseFloat(image.style.left) || 0;
+                parseFloat(photoBox.style.left) || 0;
 
             savedPhoto.top =
-                parseFloat(image.style.top) || 0;
+                parseFloat(photoBox.style.top) || 0;
 
             db.save(latestData);
 
@@ -6228,16 +6314,95 @@ async function renderPlannerPhotos(date) {
         image.addEventListener("pointerup", finishDrag);
         image.addEventListener("pointercancel", finishDrag);
 
-        image.addEventListener("click", event => {
+        /* サイズ変更 */
+
+        let resizing = false;
+        let resizePointerId = null;
+        let resizeStartX = 0;
+        let resizeStartWidth = 0;
+        let resizeScaleX = 1;
+
+        handle.addEventListener("pointerdown", event => {
+
             event.preventDefault();
             event.stopPropagation();
 
-            if (image.dataset.dragged === "true") {
-                image.dataset.dragged = "false";
-            }
+            resizePointerId = event.pointerId;
+            resizeStartX = event.clientX;
+            resizeStartWidth = photoBox.offsetWidth;
+
+            const rect = layer.getBoundingClientRect();
+
+            resizeScaleX = layer.offsetWidth
+                ? rect.width / layer.offsetWidth
+                : 1;
+
+            if (resizeScaleX <= 0) resizeScaleX = 1;
+
+            resizing = true;
+
+            try {
+                handle.setPointerCapture(event.pointerId);
+            } catch(error) {}
         });
 
-        layer.appendChild(image);
+        handle.addEventListener("pointermove", event => {
+
+            if (
+                !resizing ||
+                event.pointerId !== resizePointerId
+            ) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const dx =
+                (event.clientX - resizeStartX) /
+                resizeScaleX;
+
+            const maxWidth = Math.max(
+                50,
+                layer.clientWidth -
+                (parseFloat(photoBox.style.left) || 0)
+            );
+
+            const newWidth = Math.max(
+                50,
+                Math.min(maxWidth, resizeStartWidth + dx)
+            );
+
+            photoBox.style.width = `${newWidth}px`;
+        });
+
+        function finishResize(event) {
+
+            if (
+                !resizing ||
+                event.pointerId !== resizePointerId
+            ) return;
+
+            resizing = false;
+            resizePointerId = null;
+
+            const latestData = db.load();
+
+            const savedPhoto = (
+                Array.isArray(latestData.plannerPhotos)
+                    ? latestData.plannerPhotos
+                    : []
+            ).find(item => String(item.id) === String(photo.id));
+
+            if (!savedPhoto) return;
+
+            savedPhoto.width = photoBox.offsetWidth;
+
+            db.save(latestData);
+        }
+
+        handle.addEventListener("pointerup", finishResize);
+        handle.addEventListener("pointercancel", finishResize);
+
+        layer.appendChild(photoBox);
     }
 
     /* 予定・家族レーンより手前に重ねる */
