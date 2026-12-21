@@ -6803,29 +6803,58 @@ async function renderPlannerPhotos(date) {
 
             stage.appendChild(cropImage);
 
-            const photoDim = document.createElement("div");
+
+const photoDim = document.createElement("div");
 
 Object.assign(photoDim.style, {
     position: "absolute",
     inset: "0",
     pointerEvents: "none",
-    overflow: "hidden"
+    overflow: "hidden",
+    zIndex: "1"
+});
+
+const dimTop = document.createElement("div");
+const dimBottom = document.createElement("div");
+const dimLeft = document.createElement("div");
+const dimRight = document.createElement("div");
+
+[
+    dimTop,
+    dimBottom,
+    dimLeft,
+    dimRight
+].forEach(panel => {
+    Object.assign(panel.style, {
+        position: "absolute",
+        background: "rgba(0,0,0,0.55)",
+        pointerEvents: "none"
+    });
+
+    photoDim.appendChild(panel);
 });
 
 stage.appendChild(photoDim);
 
+
             const frame = document.createElement("div");
 
-            Object.assign(frame.style, {
-                position: "absolute",
-                left: "0%",
-                top: "0%",
-                width: "100%",
-                height: "100%",
-                border: "2px solid white",
-                boxSizing: "border-box",
-                touchAction: "none"
-            });
+
+
+
+
+Object.assign(frame.style, {
+    position: "absolute",
+    left: "0%",
+    top: "0%",
+    width: "100%",
+    height: "100%",
+    border: "2px solid white",
+    boxSizing: "border-box",
+    touchAction: "none",
+    zIndex: "2"
+});
+
 
             stage.appendChild(frame);
 
@@ -6861,20 +6890,52 @@ stage.appendChild(photoDim);
 
             clampCrop();
 
-            function updateCropFrame() {
 
-                frame.style.left =
-                    `${cropRect.x * 100}%`;
+function updateCropFrame() {
 
-                frame.style.top =
-                    `${cropRect.y * 100}%`;
+    const x = cropRect.x * 100;
+    const y = cropRect.y * 100;
+    const right = (cropRect.x + cropRect.width) * 100;
+    const bottom = (cropRect.y + cropRect.height) * 100;
 
-                frame.style.width =
-                    `${cropRect.width * 100}%`;
+    frame.style.left = `${x}%`;
+    frame.style.top = `${y}%`;
+    frame.style.width = `${cropRect.width * 100}%`;
+    frame.style.height = `${cropRect.height * 100}%`;
 
-                frame.style.height =
-                    `${cropRect.height * 100}%`;
-            }
+    // 写真の上側
+    Object.assign(dimTop.style, {
+        left: "0",
+        top: "0",
+        width: "100%",
+        height: `${y}%`
+    });
+
+    // 写真の下側
+    Object.assign(dimBottom.style, {
+        left: "0",
+        top: `${bottom}%`,
+        width: "100%",
+        height: `${100 - bottom}%`
+    });
+
+    // 写真の左側
+    Object.assign(dimLeft.style, {
+        left: "0",
+        top: `${y}%`,
+        width: `${x}%`,
+        height: `${bottom - y}%`
+    });
+
+    // 写真の右側
+    Object.assign(dimRight.style, {
+        left: `${right}%`,
+        top: `${y}%`,
+        width: `${100 - right}%`,
+        height: `${bottom - y}%`
+    });
+}
+
 
             const cropHandles = [
                 ["nw", "-9px", "-9px"],
