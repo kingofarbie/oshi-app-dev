@@ -227,7 +227,7 @@
     position: fixed;
     width: 72px;
     min-height: 53px;
-    padding: 6px;
+    padding: 2px;
     box-sizing: border-box;
 
     transform: translate(-50%, -50%) rotate(0deg);
@@ -241,7 +241,7 @@
 }
 
 .checklist-header {
-    font-size: 14px;
+    font-size: 24px;
     font-weight: bold;
     cursor: grab;
 
@@ -253,9 +253,11 @@
 }
 
 .checklist-expanded {
-    width: 145px;
-    min-height: 85px;
+    width: 230px;
+    min-height: 170px;
     z-index: 7901;
+
+    transform: translate(-50%, -50%) scale(1.05);
 }
 
 .checklist-square {
@@ -276,8 +278,8 @@
     gap: 5px;
     margin: 5px 0;
 
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: 16px;
+    line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
