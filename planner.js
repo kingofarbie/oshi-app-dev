@@ -6294,29 +6294,31 @@ function openPlannerPhotoAddMenu() {
 
     title.style.margin = "0 0 5px";
 
-    function makeButton(label, action) {
+function makeButton(label, action) {
 
-        const button = document.createElement("button");
+    const button = document.createElement("button");
 
-        button.type = "button";
-        button.textContent = label;
+    button.type = "button";
+    button.textContent = label;
 
-        Object.assign(button.style, {
-            padding: "12px",
-            border: "1px solid #ddd",
-            borderRadius: "9px",
-            background: "#fff0f7",
-            color: "#75445a",
-            border: "1px solid #d9a0b8",
-            fontWeight: "bold",
-            fontSize: "15px",
-            cursor: "pointer"
-        });
+    Object.assign(button.style, {
+        display: "block",
+        width: "100%",
+        padding: "13px",
+        border: "1px solid #b85b83",
+        borderRadius: "9px",
+        background: "#c85d8b",
+        color: "#ffffff",
+        fontSize: "15px",
+        fontWeight: "bold",
+        cursor: "pointer",
+        opacity: "1"
+    });
 
-        button.addEventListener("click", action);
+    button.addEventListener("click", action);
 
-        return button;
-    }
+    return button;
+}    
 
     function closeMenu() {
         overlay.remove();
