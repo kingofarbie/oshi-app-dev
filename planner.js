@@ -6021,6 +6021,7 @@ element.appendChild(deleteButton);
 ===================================================== */
 
 
+
 async function renderPlannerPhotos(date) {
 
     const timeline =
@@ -6038,6 +6039,7 @@ async function renderPlannerPhotos(date) {
     if (!layout || !board || !times) return;
 
     layout.querySelector(".planner-photos-layer")?.remove();
+    document.getElementById("plannerPhotoEditor")?.remove();
 
     window.currentPlannerPhotoDate = date;
 
@@ -6066,8 +6068,9 @@ async function renderPlannerPhotos(date) {
     });
 
     let activeHandle = null;
+    let activePhoto = null;
 
-    function savePhotoPosition(photo) {
+    function getSavedPhoto(id) {
 
         const latestData = db.load();
 
@@ -6075,11 +6078,164 @@ async function renderPlannerPhotos(date) {
             Array.isArray(latestData.plannerPhotos)
                 ? latestData.plannerPhotos
                 : []
-        ).find(item => String(item.id) === String(photo.id));
+        ).find(item => String(item.id) === String(id));
 
-        if (!savedPhoto) return;
+        return { latestData, savedPhoto };
+    }
 
+    function savePhoto() {
+        const latestData = db.load();
         db.save(latestData);
+    }
+
+    function deselectPhoto() {
+
+        if (activeHandle) {
+            activeHandle.style.display = "none";
+        }
+
+        if (activePhoto) {
+            activePhoto.style.outline = "none";
+        }
+
+        activeHandle = null;
+        activePhoto = null;
+
+        document.getElementById("plannerPhotoEditor")?.remove();
+    }
+
+    function showPhotoEditor(photo, image, handle) {
+
+        document.getElementById("plannerPhotoEditor")?.remove();
+
+        if (activeHandle && activeHandle !== handle) {
+            activeHandle.style.display = "none";
+        }
+
+        if (activePhoto && activePhoto !== image) {
+            activePhoto.style.outline = "none";
+        }
+
+        activeHandle = handle;
+        activePhoto = image;
+
+        handle.style.display = "block";
+        image.style.outline = "2px solid #c85d8b";
+
+        const menu = document.createElement("div");
+
+        menu.id = "plannerPhotoEditor";
+
+        Object.assign(menu.style, {
+            position: "fixed",
+            left: "50%",
+            bottom: "85px",
+            transform: "translateX(-50%)",
+            zIndex: "99999",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            padding: "10px",
+            background: "#ffffff",
+            border: "1px solid #d9a0b8",
+            borderRadius: "14px",
+            boxShadow: "0 3px 14px #0003",
+            maxWidth: "calc(100vw - 24px)",
+            boxSizing: "border-box"
+        });
+
+        function addButton(label, action, color = "#c85d8b") {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = label;
+
+            Object.assign(button.style, {
+                border: "none",
+                borderRadius: "9px",
+                padding: "10px 12px",
+                background: color,
+                color: "#ffffff",
+                fontSize: "14px",
+                fontWeight: "bold",
+                whiteSpace: "nowrap",
+                cursor: "pointer"
+            });
+
+            button.addEventListener("click", event => {
+                event.preventDefault();
+                event.stopPropagation();
+                action();
+            });
+
+            menu.appendChild(button);
+        }
+
+        addButton("↶ 回転", () => {
+
+            const { latestData, savedPhoto } =
+                getSavedPhoto(photo.id);
+
+            if (!savedPhoto) return;
+
+            savedPhoto.rotation =
+                ((Number(savedPhoto.rotation) || 0) - 90 + 360) % 360;
+
+            db.save(latestData);
+
+            renderPlannerPhotos(date);
+        });
+
+        addButton("↷ 回転", () => {
+
+            const { latestData, savedPhoto } =
+                getSavedPhoto(photo.id);
+
+            if (!savedPhoto) return;
+
+            savedPhoto.rotation =
+                ((Number(savedPhoto.rotation) || 0) + 90) % 360;
+
+            db.save(latestData);
+
+            renderPlannerPhotos(date);
+        });
+
+        addButton("✂ トリミング", () => {
+            openPlannerPhotoCrop(photo);
+        });
+
+        addButton("削除", async () => {
+
+            if (!confirm("この写真を手帳から削除しますか？")) {
+                return;
+            }
+
+            const { latestData } = getSavedPhoto(photo.id);
+
+            latestData.plannerPhotos =
+                (latestData.plannerPhotos || []).filter(
+                    item => String(item.id) !== String(photo.id)
+                );
+
+            db.save(latestData);
+
+            // アプリ内に保存した写真データだけを削除する
+            // スマホ本体の元写真は削除しない
+            try {
+                await deleteMediaFile(photo.id);
+            } catch(error) {
+                console.error("写真データ削除エラー:", error);
+            }
+
+            renderPlannerPhotos(date);
+        }, "#b94b4b");
+
+        addButton("閉じる", deselectPhoto, "#888888");
+
+        document.body.appendChild(menu);
     }
 
     for (const photo of photos) {
@@ -6091,8 +6247,6 @@ async function renderPlannerPhotos(date) {
         const imageURL = createMediaURL(media);
 
         if (!imageURL) continue;
-
-        /* 写真を包むボックス */
 
         const photoBox = document.createElement("div");
 
@@ -6131,8 +6285,6 @@ async function renderPlannerPhotos(date) {
 
         photoBox.appendChild(image);
 
-        /* サイズ変更用のつまみ */
-
         const handle = document.createElement("div");
 
         Object.assign(handle.style, {
@@ -6155,8 +6307,6 @@ async function renderPlannerPhotos(date) {
 
         photoBox.appendChild(handle);
 
-        /* 写真の選択 */
-
         image.addEventListener("click", event => {
 
             event.preventDefault();
@@ -6167,23 +6317,8 @@ async function renderPlannerPhotos(date) {
                 return;
             }
 
-            if (activeHandle && activeHandle !== handle) {
-                activeHandle.style.display = "none";
-            }
-
-            const isSelected =
-                handle.style.display === "block";
-
-            handle.style.display =
-                isSelected ? "none" : "block";
-
-            activeHandle = isSelected ? null : handle;
-
-            image.style.outline =
-                isSelected ? "none" : "2px solid #c85d8b";
+            showPhotoEditor(photo, image, handle);
         });
-
-        /* 写真のドラッグ移動 */
 
         let dragging = false;
         let moved = false;
@@ -6290,13 +6425,8 @@ async function renderPlannerPhotos(date) {
 
             if (!moved) return;
 
-            const latestData = db.load();
-
-            const savedPhoto = (
-                Array.isArray(latestData.plannerPhotos)
-                    ? latestData.plannerPhotos
-                    : []
-            ).find(item => String(item.id) === String(photo.id));
+            const { latestData, savedPhoto } =
+                getSavedPhoto(photo.id);
 
             if (!savedPhoto) return;
 
@@ -6313,8 +6443,6 @@ async function renderPlannerPhotos(date) {
 
         image.addEventListener("pointerup", finishDrag);
         image.addEventListener("pointercancel", finishDrag);
-
-        /* サイズ変更 */
 
         let resizing = false;
         let resizePointerId = null;
@@ -6384,13 +6512,8 @@ async function renderPlannerPhotos(date) {
             resizing = false;
             resizePointerId = null;
 
-            const latestData = db.load();
-
-            const savedPhoto = (
-                Array.isArray(latestData.plannerPhotos)
-                    ? latestData.plannerPhotos
-                    : []
-            ).find(item => String(item.id) === String(photo.id));
+            const { latestData, savedPhoto } =
+                getSavedPhoto(photo.id);
 
             if (!savedPhoto) return;
 
@@ -6404,8 +6527,6 @@ async function renderPlannerPhotos(date) {
 
         layer.appendChild(photoBox);
     }
-
-    /* 予定・家族レーンより手前に重ねる */
 
     layout.appendChild(layer);
 }
