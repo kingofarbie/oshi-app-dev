@@ -4436,15 +4436,14 @@ const exportPhotos = Array.isArray(exportPhotoData?.plannerPhotos)
 
 const clonedPhotos = [
     ...timelineClone.querySelectorAll(
-        ".planner-photos-layer .planner-free-photo"
+        ".planner-photo-box"
     )
 ];
 
 await Promise.all(
-    clonedPhotos.map(async photoImage => {
+    clonedPhotos.map(async photoBox => {
 
-        const photoBox = photoImage.parentElement;
-        const photoId = photoBox?.dataset.photoId;
+        const photoId = photoBox.dataset.photoId;
 
         if (!photoId) return;
 
@@ -4455,13 +4454,23 @@ await Promise.all(
 
         if (!savedPhoto) return;
 
-        // トリミング済み写真は現在の表示を維持
-        if (savedPhoto.crop) return;
+        const photoImage = photoBox.querySelector(
+            ".planner-free-photo"
+        );
+
+        if (!photoImage) return;
 
         try {
+
             const media = await getMediaFile(savedPhoto.id);
 
-            if (!media?.file) return;
+            if (!media?.file) {
+                console.error(
+                    "共有用写真がIndexedDBにありません:",
+                    photoId
+                );
+                return;
+            }
 
             const newURL = URL.createObjectURL(media.file);
 
@@ -4482,17 +4491,77 @@ await Promise.all(
                 }
             });
 
-        } catch (error) {
+            // トリミング済みの場合は共有用複製にも反映
+            if (savedPhoto.crop && photoImage.naturalWidth > 0) {
+
+                const crop = savedPhoto.crop;
+
+                const naturalWidth = photoImage.naturalWidth;
+                const naturalHeight = photoImage.naturalHeight;
+
+                const sx = Math.max(
+                    0,
+                    Math.min(0.99, Number(crop.x) || 0)
+                );
+
+                const sy = Math.max(
+                    0,
+                    Math.min(0.99, Number(crop.y) || 0)
+                );
+
+                const sw = Math.max(
+                    0.01,
+                    Math.min(1 - sx, Number(crop.width) || 1)
+                );
+
+                const sh = Math.max(
+                    0.01,
+                    Math.min(1 - sy, Number(crop.height) || 1)
+                );
+
+                const canvas = document.createElement("canvas");
+
+                canvas.width = Math.max(
+                    1,
+                    Math.round(naturalWidth * sw)
+                );
+
+                canvas.height = Math.max(
+                    1,
+                    Math.round(naturalHeight * sh)
+                );
+
+                const context = canvas.getContext("2d");
+
+                if (context) {
+
+                    context.drawImage(
+                        photoImage,
+                        Math.round(naturalWidth * sx),
+                        Math.round(naturalHeight * sy),
+                        canvas.width,
+                        canvas.height,
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                    photoImage.src = canvas.toDataURL("image/png");
+                }
+            }
+
+        } catch(error) {
+
             console.error(
                 "共有用写真の読み込みエラー:",
                 photoId,
                 error
             );
+
         }
     })
 );
-
-
 
 
 
