@@ -6393,7 +6393,6 @@ function exitStickerEditMode() {
     hidePlannerObjectOrderToolbar();
 }
 
-
         /* =====================
            スタンプ本体のドラッグ移動
         ===================== */
