@@ -20,6 +20,407 @@
    ・短い重複予定は右へ約7mmずらす
 ===================== */
 
+
+/* =========================================================
+   1日手帳 写真・スタンプ・手書きメモ 共通重なり順管理
+========================================================= */
+
+// 共通管理用の識別キー
+function getPlannerObjectKey(type, id){
+
+    return String(type) + ":" + String(id);
+
+}
+
+
+// 指定日のオブジェクト一覧を取得
+function getPlannerObjects(date){
+
+    const data = db.load();
+
+    const objects = [];
+
+    // 写真
+    (data.plannerPhotos || []).forEach(photo => {
+
+        if(photo.date !== date) return;
+
+        objects.push({
+            type: "photo",
+            id: photo.id,
+            zIndex: photo.zIndex || 0
+        });
+
+    });
+
+    // スタンプ
+    (data.plannerStickerPlacements || []).forEach(sticker => {
+
+        if(sticker.date !== date) return;
+
+        objects.push({
+            type: "sticker",
+            id: sticker.id,
+            zIndex: sticker.zIndex || 0
+        });
+
+    });
+
+    // 手書きメモ
+    (data.plannerNotes || []).forEach(note => {
+
+        if(note.date !== date || note.type !== "drawing") return;
+
+        objects.push({
+            type: "drawing",
+            id: note.id,
+            zIndex: note.zIndex || 0
+        });
+
+    });
+
+    return objects;
+
+}
+
+
+// 共通重なり順を保存
+function savePlannerObjectOrder(date, orderedObjects){
+
+    const data = db.load();
+
+    if(!Array.isArray(data.plannerObjectOrders)){
+        data.plannerObjectOrders = [];
+    }
+
+    const existing =
+        data.plannerObjectOrders.filter(
+            item => item.date === date
+        );
+
+    // 今回並べ替えたオブジェクトのキー
+    const updatedKeys = new Set(
+        orderedObjects.map(item =>
+            getPlannerObjectKey(item.type, item.id)
+        )
+    );
+
+    // 対象外の日付と、今回変更しないオブジェクトは維持
+    data.plannerObjectOrders =
+        data.plannerObjectOrders.filter(item => {
+
+            if(item.date !== date) return true;
+
+            return !updatedKeys.has(
+                getPlannerObjectKey(item.type, item.id)
+            );
+
+        });
+
+    // 今回変更したオブジェクトだけ保存
+    orderedObjects.forEach((item, index) => {
+
+        data.plannerObjectOrders.push({
+
+            date: date,
+
+            type: item.type,
+
+            id: item.id,
+
+            order: index + 1
+
+        });
+
+    });
+
+    db.save(data);
+
+}
+
+// 指定日の共通重なり順を取得
+function getPlannerObjectOrder(date){
+
+    const data = db.load();
+
+    const objects = getPlannerObjects(date);
+
+    const savedOrders =
+        (data.plannerObjectOrders || [])
+            .filter(item => item.date === date);
+
+    objects.sort((a, b) => {
+
+        const keyA = getPlannerObjectKey(a.type, a.id);
+        const keyB = getPlannerObjectKey(b.type, b.id);
+
+        const savedA = savedOrders.find(
+            item => getPlannerObjectKey(item.type, item.id) === keyA
+        );
+
+        const savedB = savedOrders.find(
+            item => getPlannerObjectKey(item.type, item.id) === keyB
+        );
+
+        // 保存済みの順番を優先
+        if(savedA && savedB){
+            return savedA.order - savedB.order;
+        }
+
+        if(savedA) return -1;
+        if(savedB) return 1;
+
+        // 未登録同士は従来のzIndex順
+        return a.zIndex - b.zIndex;
+
+    });
+
+    return objects;
+
+}
+
+
+
+/* =========================================================
+   写真・スタンプ・手書きメモの重なり判定
+========================================================= */
+
+function getPlannerOverlappingObjects(date, type, id){
+
+    const layout = document.querySelector(
+        "#plannerTimeline .planner-layout"
+    );
+
+    if (!layout) return [];
+
+    // 各種類の画面上の要素を取得
+    const elements = [];
+
+    layout.querySelectorAll(".planner-photo-box").forEach(element => {
+
+        elements.push({
+            type: "photo",
+            id: element.dataset.photoId,
+            element: element
+        });
+
+    });
+
+    layout.querySelectorAll(".planner-sticker").forEach(element => {
+
+        elements.push({
+            type: "sticker",
+            id: element.dataset.stickerId,
+            element: element
+        });
+
+    });
+
+    layout.querySelectorAll(".planner-drawing-group").forEach(element => {
+
+        elements.push({
+            type: "drawing",
+            id: element.dataset.noteId,
+            element: element
+        });
+
+    });
+
+    // 並べ替え対象の要素を探す
+    const target = elements.find(item =>
+        item.type === type &&
+        String(item.id) === String(id)
+    );
+
+    if (!target) return [];
+
+    const targetRect =
+        target.element.getBoundingClientRect();
+
+    // 実際の表示位置・サイズで重なりを判定
+    const overlapping = elements.filter(item => {
+
+        const rect =
+            item.element.getBoundingClientRect();
+
+        return (
+            targetRect.left < rect.right &&
+            targetRect.right > rect.left &&
+            targetRect.top < rect.bottom &&
+            targetRect.bottom > rect.top
+        );
+
+    });
+
+    // 保存されている共通順に並べる
+    const commonOrder =
+        getPlannerObjectOrder(date);
+
+    overlapping.sort((a, b) => {
+
+        const indexA = commonOrder.findIndex(obj =>
+            obj.type === a.type &&
+            String(obj.id) === String(a.id)
+        );
+
+        const indexB = commonOrder.findIndex(obj =>
+            obj.type === b.type &&
+            String(obj.id) === String(b.id)
+        );
+
+        return indexA - indexB;
+
+    });
+
+    return overlapping;
+
+}
+
+
+/* =========================================================
+   写真・スタンプ・手書きメモの順番入れ替え
+========================================================= */
+
+function movePlannerObjectOrder(date, type, id, direction){
+
+    // 指定したものと実際に重なっているものだけ取得
+    const overlapping =
+        getPlannerOverlappingObjects(date, type, id);
+
+    if (overlapping.length < 2) return;
+
+    // 重なっているものだけ共通順を取得
+    const objects = getPlannerObjectOrder(date);
+
+    const overlappingKeys = new Set(
+        overlapping.map(item =>
+            getPlannerObjectKey(item.type, item.id)
+        )
+    );
+
+    const group = objects.filter(item =>
+        overlappingKeys.has(
+            getPlannerObjectKey(item.type, item.id)
+        )
+    );
+
+    const currentIndex = group.findIndex(item =>
+        item.type === type &&
+        String(item.id) === String(id)
+    );
+
+    if (currentIndex === -1) return;
+
+    const nextIndex = currentIndex + direction;
+
+    // 重なっているグループの端なら移動しない
+    if (
+        nextIndex < 0 ||
+        nextIndex >= group.length
+    ){
+        return;
+    }
+
+    // 重なっているもの同士だけ順番を交換
+    [
+        group[currentIndex],
+        group[nextIndex]
+    ] = [
+        group[nextIndex],
+        group[currentIndex]
+    ];
+
+    // 元の一覧の該当位置だけ交換
+    const firstIndex = objects.findIndex(item =>
+        overlappingKeys.has(
+            getPlannerObjectKey(item.type, item.id)
+        )
+    );
+
+    const groupPositions = objects
+        .map((item, index) => ({
+            item,
+            index
+        }))
+        .filter(entry =>
+            overlappingKeys.has(
+                getPlannerObjectKey(
+                    entry.item.type,
+                    entry.item.id
+                )
+            )
+        )
+        .map(entry => entry.index);
+
+    groupPositions.forEach((position, index) => {
+        objects[position] = group[index];
+    });
+
+    // 新しい順番を保存
+    savePlannerObjectOrder(date, objects);
+
+}
+
+
+// 重なっているグループ内で最前面・最背面へ移動
+function movePlannerObjectToEdge(date, type, id, edge){
+
+    const overlapping =
+        getPlannerOverlappingObjects(date, type, id);
+
+    if (overlapping.length < 2) return;
+
+    const objects = getPlannerObjectOrder(date);
+
+    const overlappingKeys = new Set(
+        overlapping.map(item =>
+            getPlannerObjectKey(item.type, item.id)
+        )
+    );
+
+    const group = objects.filter(item =>
+        overlappingKeys.has(
+            getPlannerObjectKey(item.type, item.id)
+        )
+    );
+
+    const currentIndex = group.findIndex(item =>
+        item.type === type &&
+        String(item.id) === String(id)
+    );
+
+    if (currentIndex === -1) return;
+
+    const [target] = group.splice(currentIndex, 1);
+
+    if (edge === "front") {
+        group.push(target);
+    } else {
+        group.unshift(target);
+    }
+
+    const positions = objects
+        .map((item, index) => ({ item, index }))
+        .filter(entry =>
+            overlappingKeys.has(
+                getPlannerObjectKey(
+                    entry.item.type,
+                    entry.item.id
+                )
+            )
+        )
+        .map(entry => entry.index);
+
+    positions.forEach((position, index) => {
+        objects[position] = group[index];
+    });
+
+    savePlannerObjectOrder(date, objects);
+}
+
+
+
+
 function showPlanner(date, fromCalendar = false){
 
     selectedCalendarDate = date;
@@ -3061,7 +3462,7 @@ function renderPlannerDrawings(date) {
         height: `${height}px`,
         overflow: "visible",
         pointerEvents: "none",
-        zIndex: "32"
+        zIndex: "auto"
     });
 
     /* 選択中のグループ */
@@ -3189,6 +3590,10 @@ function renderPlannerDrawings(date) {
        各手書きグループを作成
     ===================== */
 
+
+    const commonOrder =
+    getPlannerObjectOrder(date);
+
     drawings.forEach(note => {
 
         const noteWidth =
@@ -3235,7 +3640,18 @@ function renderPlannerDrawings(date) {
             touchAction: "none",
             userSelect: "none",
             WebkitUserSelect: "none",
-            zIndex: "33"
+
+
+zIndex: String(
+    Math.max(
+        1,
+        commonOrder.findIndex(obj =>
+            obj.type === "drawing" &&
+            String(obj.id) === String(note.id)
+        ) + 1
+    )
+),
+
         });
 
         /* 手書きキャンバス */
@@ -5114,21 +5530,46 @@ async function renderPlannerStickers(date) {
         height: "100%",
         overflow: "visible",
         pointerEvents: "none",
-        zIndex: "40"
+        zIndex: "auto"
     });
 
     const data = db.load();
 
-    const placements =
-        Array.isArray(data.plannerStickerPlacements)
-            ? data.plannerStickerPlacements.filter(
-                item => item.date === date
-            )
-            : [];
 
-    placements.sort(
-        (a, b) => (a.zIndex || 0) - (b.zIndex || 0)
+
+
+const placements =
+    Array.isArray(data.plannerStickerPlacements)
+        ? data.plannerStickerPlacements.filter(
+            item => item.date === date
+        )
+        : [];
+
+// 共通の重なり順を取得
+const commonOrder =
+    getPlannerObjectOrder(date);
+
+// 共通順に合わせてスタンプを並べる
+placements.sort((a, b) => {
+
+    const indexA = commonOrder.findIndex(
+        obj =>
+            obj.type === "sticker" &&
+            String(obj.id) === String(a.id)
     );
+
+    const indexB = commonOrder.findIndex(
+        obj =>
+            obj.type === "sticker" &&
+            String(obj.id) === String(b.id)
+    );
+
+    return indexA - indexB;
+
+});
+
+
+
 
     /* =====================
        編集状態を管理
@@ -5371,7 +5812,19 @@ if (deleteButton) {
             boxSizing: "border-box",
             transform: `rotate(${item.rotation || 0}deg)`,
             transformOrigin: "center center",
-            zIndex: String(item.zIndex || 1),
+
+
+zIndex: String(
+    Math.max(
+        1,
+        commonOrder.findIndex(obj =>
+            obj.type === "sticker" &&
+            String(obj.id) === String(item.id)
+        ) + 1
+    )
+),
+
+
             pointerEvents: "auto",
             userSelect: "none",
             touchAction: "none",
@@ -6079,6 +6532,12 @@ async function renderPlannerPhotos(date) {
             : []
     ).filter(item => item.date === date);
 
+
+        // 写真・スタンプ・手書きメモの共通順
+    const commonOrder =
+        getPlannerObjectOrder(date);
+
+
     const layer = document.createElement("div");
 
     layer.className = "planner-photos-layer";
@@ -6091,7 +6550,7 @@ async function renderPlannerPhotos(date) {
         height: `${board.offsetHeight}px`,
         overflow: "visible",
         pointerEvents: "none",
-        zIndex: "1",
+        zIndex: "auto",
         boxSizing: "border-box"
     });
 
@@ -6140,6 +6599,13 @@ async function renderPlannerPhotos(date) {
             selectedImage.style.outline = "none";
         }
 
+
+                selectedBox
+            .querySelector(".planner-photo-order-toolbar")
+            ?.style.setProperty("display", "none");
+
+
+
         selectedBox = null;
         selectedImage = null;
 
@@ -6177,13 +6643,29 @@ async function renderPlannerPhotos(date) {
 
         const photoBox = document.createElement("div");
 
+        photoBox.className = "planner-photo-box";
+photoBox.dataset.photoId = photo.id;
+
         Object.assign(photoBox.style, {
             position: "absolute",
             top: `${Math.max(0, Number(photo.top) || 0)}px`,
             left: `${Math.max(0, Number(photo.left) || 0)}px`,
             width: `${Math.max(50, Number(photo.width) || 150)}px`,
             pointerEvents: "auto",
-            zIndex: String(1 + (Number(photo.zIndex) || 0)),
+
+
+                        zIndex: String(
+                Math.max(
+                    1,
+                    commonOrder.findIndex(obj =>
+                        obj.type === "photo" &&
+                        String(obj.id) === String(photo.id)
+                    ) + 1
+                )
+            ),
+
+
+
             transform: `rotate(${Number(photo.rotation) || 0}deg)`,
             transformOrigin: "center center"
         });
@@ -6365,6 +6847,108 @@ async function renderPlannerPhotos(date) {
             cropHandle
         ];
 
+
+                /*
+          重なり順の操作ボタン
+        */
+
+        const orderToolbar = document.createElement("div");
+
+        orderToolbar.className = "planner-photo-order-toolbar";
+
+        Object.assign(orderToolbar.style, {
+            position: "absolute",
+            left: "50%",
+            top: "-48px",
+            transform: "translateX(-50%)",
+            display: "none",
+            alignItems: "center",
+            gap: "4px",
+            padding: "4px",
+            borderRadius: "10px",
+            background: "rgba(40,40,40,0.9)",
+            zIndex: "30",
+            whiteSpace: "nowrap",
+            pointerEvents: "auto"
+        });
+
+        const orderButtons = [
+    { label: "🔼", title: "1つ前へ", action: -1 },
+    { label: "🔽", title: "1つ後ろへ", action: 1 },
+    { label: "⏫", title: "最前面へ", action: "front" },
+    { label: "⏬", title: "最背面へ", action: "back" }
+];
+
+        orderButtons.forEach(item => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = item.label;
+            button.title = item.title;
+
+            Object.assign(button.style, {
+                width: "34px",
+                height: "32px",
+                border: "none",
+                borderRadius: "7px",
+                background: "#ffffff",
+                color: "#333333",
+                fontSize: "16px",
+                fontWeight: "bold",
+                padding: "0",
+                touchAction: "manipulation"
+            });
+
+            button.addEventListener("pointerdown", event => {
+                event.preventDefault();
+                event.stopPropagation();
+            });
+
+            button.addEventListener("click", event => {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (item.action === "front") {
+                    movePlannerObjectToEdge(
+                        date,
+                        "photo",
+                        photo.id,
+                        "front"
+                    );
+                } else if (item.action === "back") {
+                    movePlannerObjectToEdge(
+                        date,
+                        "photo",
+                        photo.id,
+                        "back"
+                    );
+                } else {
+                    movePlannerObjectOrder(
+                        date,
+                        "photo",
+                        photo.id,
+                        item.action
+                    );
+                }
+
+                renderPlannerPhotos(date);
+                renderPlannerStickers(date);
+                renderPlannerDrawings(date);
+
+            });
+
+            orderToolbar.appendChild(button);
+
+        });
+
+        photoBox.appendChild(orderToolbar);
+
+
+
+
+
         function updateHandleRotation() {
 
             const angle = -(Number(photo.rotation) || 0);
@@ -6393,6 +6977,8 @@ async function renderPlannerPhotos(date) {
             handles.forEach(handle => {
                 handle.style.display = "flex";
             });
+
+            orderToolbar.style.display = "flex";
 
             image.style.outline = "2px solid #c85d8b";
         }
