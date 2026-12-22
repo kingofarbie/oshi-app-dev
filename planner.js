@@ -5865,14 +5865,14 @@ placements.sort((a, b) => {
 
 if (deleteButton) {
     deleteButton.style.display = "none";
-
-element
-    .querySelector(".planner-sticker-order-toolbar")
-    ?.style.setProperty("display", "none");
-
-
 }
 
+const oldOrderToolbar =
+    sticker.querySelector(".planner-sticker-order-toolbar");
+
+if (oldOrderToolbar) {
+    oldOrderToolbar.style.display = "none";
+}
 
 
 
@@ -6392,6 +6392,29 @@ function exitStickerEditMode() {
 
     hidePlannerObjectOrderToolbar();
 }
+
+
+function enterStickerEditMode() {
+
+    exitStickerEditMode();
+
+    element.dataset.editMode = "true";
+
+    element.style.outline = "2px solid #e8a6c1";
+
+    resizeHandle.style.display = "flex";
+    rotateHandle.style.display = "flex";
+    deleteButton.style.display = "flex";
+
+    showPlannerObjectOrderToolbar(
+        date,
+        "sticker",
+        element.dataset.stickerId
+    );
+
+}
+
+
 
         /* =====================
            スタンプ本体のドラッグ移動
