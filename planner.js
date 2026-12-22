@@ -421,6 +421,237 @@ function movePlannerObjectToEdge(date, type, id, edge){
 
 
 
+
+/* =========================================
+   写真・スタンプ・手書き 共通の重なり順ツールバー
+========================================= */
+
+// 現在選択しているオブジェクト
+window.plannerSelectedOrderObject = null;
+
+
+// 共通ツールバーを作成
+function ensurePlannerObjectOrderToolbar() {
+
+    const title =
+        document.getElementById("plannerTitle");
+
+    if (!title) return null;
+
+    let toolbar =
+        document.querySelector(
+            ".planner-object-order-toolbar"
+        );
+
+    if (toolbar) {
+        return toolbar;
+    }
+
+    toolbar = document.createElement("div");
+
+    toolbar.className =
+        "planner-object-order-toolbar";
+
+    Object.assign(toolbar.style, {
+        display: "none",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+        margin: "10px auto",
+        padding: "6px 10px",
+        width: "fit-content",
+        maxWidth: "90%",
+        borderRadius: "12px",
+        background: "rgba(40,40,40,0.92)",
+        boxShadow: "0 2px 8px #0004",
+        position: "relative",
+        zIndex: "1000"
+    });
+
+    const buttons = [
+        {
+            label: "🔼",
+            title: "1つ前へ",
+            direction: -1
+        },
+        {
+            label: "🔽",
+            title: "1つ後ろへ",
+            direction: 1
+        },
+        {
+            label: "⏫",
+            title: "最前面へ",
+            edge: "front"
+        },
+        {
+            label: "⏬",
+            title: "最背面へ",
+            edge: "back"
+        }
+    ];
+
+    buttons.forEach(item => {
+
+        const button =
+            document.createElement("button");
+
+        button.type = "button";
+        button.textContent = item.label;
+        button.title = item.title;
+
+        Object.assign(button.style, {
+            width: "42px",
+            height: "38px",
+            border: "none",
+            borderRadius: "8px",
+            background: "#ffffff",
+            fontSize: "20px",
+            cursor: "pointer"
+        });
+
+        button.addEventListener("click", event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const selected =
+                window.plannerSelectedOrderObject;
+
+            if (!selected) return;
+
+            if (item.edge) {
+
+                movePlannerObjectToEdge(
+                    selected.date,
+                    selected.type,
+                    selected.id,
+                    item.edge
+                );
+
+            } else {
+
+                movePlannerObjectOrder(
+                    selected.date,
+                    selected.type,
+                    selected.id,
+                    item.direction
+                );
+            }
+
+            applyPlannerObjectOrderToDom(
+                selected.date
+            );
+        });
+
+        toolbar.appendChild(button);
+    });
+
+    title.insertAdjacentElement(
+        "afterend",
+        toolbar
+    );
+
+    return toolbar;
+}
+
+
+// 共通ツールバーを表示
+function showPlannerObjectOrderToolbar(
+    date,
+    type,
+    id
+) {
+
+    const toolbar =
+        ensurePlannerObjectOrderToolbar();
+
+    if (!toolbar) return;
+
+    window.plannerSelectedOrderObject = {
+        date: date,
+        type: type,
+        id: id
+    };
+
+    toolbar.style.display = "flex";
+}
+
+
+// 共通ツールバーを非表示
+function hidePlannerObjectOrderToolbar() {
+
+    const toolbar =
+        document.querySelector(
+            ".planner-object-order-toolbar"
+        );
+
+    if (toolbar) {
+        toolbar.style.display = "none";
+    }
+
+    window.plannerSelectedOrderObject = null;
+}
+
+
+// 保存された共通順を画面に反映
+function applyPlannerObjectOrderToDom(date) {
+
+    const commonOrder =
+        getPlannerObjectOrder(date);
+
+    const layout =
+        document.querySelector(
+            "#plannerTimeline .planner-layout"
+        );
+
+    if (!layout) return;
+
+    commonOrder.forEach((item, index) => {
+
+        let selector = "";
+
+        if (item.type === "photo") {
+            selector = ".planner-photo-box";
+        }
+
+        if (item.type === "sticker") {
+            selector = ".planner-sticker";
+        }
+
+        if (item.type === "drawing") {
+            selector = ".planner-drawing-group";
+        }
+
+        if (!selector) return;
+
+        layout.querySelectorAll(selector).forEach(element => {
+
+            let elementId = "";
+
+            if (item.type === "photo") {
+                elementId = element.dataset.photoId;
+            }
+
+            if (item.type === "sticker") {
+                elementId = element.dataset.stickerId;
+            }
+
+            if (item.type === "drawing") {
+                elementId = element.dataset.noteId;
+            }
+
+            if (String(elementId) === String(item.id)) {
+                element.style.zIndex = String(index + 1);
+            }
+        });
+    });
+}
+
+
+
+
+
 function showPlanner(date, fromCalendar = false){
 
     selectedCalendarDate = date;
@@ -3474,25 +3705,27 @@ function renderPlannerDrawings(date) {
 
     function clearSelection() {
 
-        layer
-            .querySelectorAll(".planner-drawing-group")
-            .forEach(group => {
+    layer
+        .querySelectorAll(".planner-drawing-group")
+        .forEach(group => {
 
-                group.dataset.editMode = "false";
+            group.dataset.editMode = "false";
 
-                group.style.outline = "none";
+            group.style.outline = "none";
 
-                group
-                    .querySelectorAll(
-                        ".planner-drawing-handle"
-                    )
-                    .forEach(handle => {
-                        handle.style.display = "none";
-                    });
-            });
+            group
+                .querySelectorAll(
+                    ".planner-drawing-handle"
+                )
+                .forEach(handle => {
+                    handle.style.display = "none";
+                });
+        });
 
-        selectedGroup = null;
-    }
+    selectedGroup = null;
+
+    hidePlannerObjectOrderToolbar();
+}
 
     /* =====================
        選択状態にする
@@ -3500,23 +3733,30 @@ function renderPlannerDrawings(date) {
 
     function selectGroup(group) {
 
-        clearSelection();
+    clearSelection();
 
-        selectedGroup = group;
+    selectedGroup = group;
 
-        group.dataset.editMode = "true";
+    group.dataset.editMode = "true";
 
-        group.style.outline =
-            "2px dashed #ec6a9b";
+    group.style.outline =
+        "2px dashed #ec6a9b";
 
-        group
-            .querySelectorAll(
-                ".planner-drawing-handle"
-            )
-            .forEach(handle => {
-                handle.style.display = "flex";
-            });
-    }
+    group
+        .querySelectorAll(
+            ".planner-drawing-handle"
+        )
+        .forEach(handle => {
+            handle.style.display = "flex";
+        });
+
+    // 共通ツールバーを表示
+    showPlannerObjectOrderToolbar(
+        date,
+        "drawing",
+        group.dataset.noteId
+    );
+}
 
     /* =====================
        保存データを更新
@@ -5620,12 +5860,20 @@ placements.sort((a, b) => {
 
 if (deleteButton) {
     deleteButton.style.display = "none";
+
+element
+    .querySelector(".planner-sticker-order-toolbar")
+    ?.style.setProperty("display", "none");
+
+
 }
 
 
 
 
         });
+
+    hidePlannerObjectOrderToolbar();
 
     }
 
@@ -5992,7 +6240,108 @@ deleteButton.addEventListener(
 element.appendChild(deleteButton);
 
 
+/*
+  重なり順の操作ボタン
+*/
 
+const orderToolbar = document.createElement("div");
+
+orderToolbar.className = "planner-sticker-order-toolbar";
+
+Object.assign(orderToolbar.style, {
+    position: "absolute",
+    left: "50%",
+    top: "-48px",
+    transform: "translateX(-50%)",
+    display: "none",
+    alignItems: "center",
+    gap: "4px",
+    padding: "4px",
+    borderRadius: "10px",
+    background: "rgba(40,40,40,0.9)",
+    zIndex: "30",
+    whiteSpace: "nowrap",
+    pointerEvents: "auto"
+});
+
+const orderButtons = [
+    { label: "🔼", title: "1つ前へ", action: -1 },
+    { label: "🔽", title: "1つ後ろへ", action: 1 },
+    { label: "⏫", title: "最前面へ", action: "front" },
+    { label: "⏬", title: "最背面へ", action: "back" }
+];
+
+orderButtons.forEach(item => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = item.label;
+    button.title = item.title;
+
+    Object.assign(button.style, {
+        width: "34px",
+        height: "32px",
+        border: "none",
+        borderRadius: "7px",
+        background: "#ffffff",
+        color: "#333333",
+        fontSize: "16px",
+        fontWeight: "bold",
+        padding: "0",
+        touchAction: "manipulation"
+    });
+
+    button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        event.stopPropagation();
+    });
+
+    button.addEventListener("click", event => {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (item.action === "front") {
+
+            movePlannerObjectToEdge(
+                date,
+                "sticker",
+                element.dataset.stickerId,
+                "front"
+            );
+
+        } else if (item.action === "back") {
+
+            movePlannerObjectToEdge(
+                date,
+                "sticker",
+                element.dataset.stickerId,
+                "back"
+            );
+
+        } else {
+
+            movePlannerObjectOrder(
+                date,
+                "sticker",
+                element.dataset.stickerId,
+                item.action
+            );
+
+        }
+
+        renderPlannerPhotos(date);
+        renderPlannerStickers(date);
+        renderPlannerDrawings(date);
+
+    });
+
+    orderToolbar.appendChild(button);
+
+});
+
+element.appendChild(orderToolbar);
 
 
 
@@ -6004,20 +6353,29 @@ element.appendChild(deleteButton);
            編集モードの切り替え
         ===================== */
 
-        function enterStickerEditMode() {
+        
+function enterStickerEditMode() {
 
-            exitStickerEditMode();
+    exitStickerEditMode();
 
-            element.dataset.editMode = "true";
+    element.dataset.editMode = "true";
 
-            element.style.outline =
-                "2px solid #e8a6c1";
+    element.style.outline =
+        "2px solid #e8a6c1";
 
-            resizeHandle.style.display = "flex";
-            rotateHandle.style.display = "flex";
-            deleteButton.style.display = "flex";
+    resizeHandle.style.display = "flex";
+    rotateHandle.style.display = "flex";
+    deleteButton.style.display = "flex";
 
-        }
+    // 共通ツールバーを表示
+    showPlannerObjectOrderToolbar(
+        date,
+        "sticker",
+        element.dataset.stickerId
+    );
+}
+
+
 
         /* =====================
            スタンプ本体のドラッグ移動
@@ -6610,6 +6968,8 @@ async function renderPlannerPhotos(date) {
         selectedImage = null;
 
         setPhotoInteraction(false);
+
+        hidePlannerObjectOrderToolbar();
     }
 
     window.plannerPhotoOutsideHandler = event => {
@@ -6965,23 +7325,31 @@ photoBox.dataset.photoId = photo.id;
           編集モード
         */
 
-        function enterPhotoEditMode() {
 
-            if (selectedBox && selectedBox !== photoBox) {
-                exitPhotoEditMode();
-            }
+        
+function enterPhotoEditMode() {
 
-            selectedBox = photoBox;
-            selectedImage = image;
+    if (selectedBox && selectedBox !== photoBox) {
+        exitPhotoEditMode();
+    }
 
-            handles.forEach(handle => {
-                handle.style.display = "flex";
-            });
+    selectedBox = photoBox;
+    selectedImage = image;
 
-            orderToolbar.style.display = "flex";
+    handles.forEach(handle => {
+        handle.style.display = "flex";
+    });
 
-            image.style.outline = "2px solid #c85d8b";
-        }
+    // 共通ツールバーを表示
+    showPlannerObjectOrderToolbar(
+        date,
+        "photo",
+        photo.id
+    );
+
+    image.style.outline = "2px solid #c85d8b";
+}
+
 
         image.addEventListener("click", event => {
 
