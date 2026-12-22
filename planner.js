@@ -7011,18 +7011,26 @@ async function renderPlannerPhotos(date) {
         hidePlannerObjectOrderToolbar();
     }
 
-    window.plannerPhotoOutsideHandler = event => {
+window.plannerPhotoOutsideHandler = event => {
 
-        if (!selectedBox) return;
+    if (!selectedBox) return;
 
-        if (selectedBox.contains(event.target)) return;
+    // 写真本体・操作ハンドル内なら解除しない
+    if (selectedBox.contains(event.target)) return;
 
-        if (
-            event.target.closest(".planner-crop-editor")
-        ) return;
+    // トリミング画面内なら解除しない
+    if (
+        event.target.closest(".planner-crop-editor")
+    ) return;
 
-        exitPhotoEditMode();
-    };
+    // 共通の重なり順ツールバー内なら解除しない
+    if (
+        event.target.closest(".planner-object-order-toolbar")
+    ) return;
+
+    exitPhotoEditMode();
+};
+
 
     document.addEventListener(
         "pointerdown",
