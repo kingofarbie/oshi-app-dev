@@ -311,7 +311,7 @@ function movePlannerObjectOrder(date, type, id, direction){
 
     if (currentIndex === -1) return;
 
-    const nextIndex = currentIndex + direction;
+    const nextIndex = currentIndex - direction;
 
     // 重なっているグループの端なら移動しない
     if (
