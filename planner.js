@@ -6359,26 +6359,66 @@ element.appendChild(orderToolbar);
         ===================== */
 
         
-function enterStickerEditMode() {
 
-    exitStickerEditMode();
+function exitStickerEditMode() {
 
-    element.dataset.editMode = "true";
+    const currentLayer =
+        timeline
+            ? timeline.querySelector(
+                ".planner-stickers-layer"
+            )
+            : layer;
 
-    element.style.outline =
-        "2px solid #e8a6c1";
+    if (!currentLayer) return;
 
-    resizeHandle.style.display = "flex";
-    rotateHandle.style.display = "flex";
-    deleteButton.style.display = "flex";
+    currentLayer.querySelectorAll(
+        ".planner-sticker"
+    ).forEach(sticker => {
 
-    // 共通ツールバーを表示
-    showPlannerObjectOrderToolbar(
-        date,
-        "sticker",
-        element.dataset.stickerId
-    );
+        sticker.dataset.editMode = "false";
+        sticker.style.outline = "none";
+
+        const resizeHandle =
+            sticker.querySelector(
+                ".planner-sticker-resize-handle"
+            );
+
+        const rotateHandle =
+            sticker.querySelector(
+                ".planner-sticker-rotate-handle"
+            );
+
+        const deleteButton =
+            sticker.querySelector(
+                ".planner-sticker-delete-button"
+            );
+
+        const oldOrderToolbar =
+            sticker.querySelector(
+                ".planner-sticker-order-toolbar"
+            );
+
+        if (resizeHandle) {
+            resizeHandle.style.display = "none";
+        }
+
+        if (rotateHandle) {
+            rotateHandle.style.display = "none";
+        }
+
+        if (deleteButton) {
+            deleteButton.style.display = "none";
+        }
+
+        if (oldOrderToolbar) {
+            oldOrderToolbar.style.display = "none";
+        }
+
+    });
+
+    hidePlannerObjectOrderToolbar();
 }
+
 
 
 
