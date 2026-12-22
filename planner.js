@@ -464,8 +464,13 @@ function ensurePlannerObjectOrderToolbar() {
         borderRadius: "12px",
         background: "rgba(40,40,40,0.92)",
         boxShadow: "0 2px 8px #0004",
-        position: "relative",
-        zIndex: "1000"
+
+        position: "fixed",
+top: "105px",
+left: "50%",
+transform: "translateX(-50%)",
+zIndex: "10000"
+
     });
 
     const buttons = [
