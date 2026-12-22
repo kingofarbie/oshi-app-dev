@@ -7436,7 +7436,6 @@ function enterPhotoEditMode() {
             event.preventDefault();
             event.stopPropagation();
 
-            enterPhotoEditMode();
 
             const rect = layer.getBoundingClientRect();
 
@@ -7523,6 +7522,17 @@ function enterPhotoEditMode() {
             image.style.cursor = "grab";
 
             setPhotoInteraction(false);
+
+
+
+            if (!moved) {
+    enterPhotoEditMode();
+    return;
+}
+
+hidePlannerObjectOrderToolbar();
+
+
 
             if (!moved) return;
 
