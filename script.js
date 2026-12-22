@@ -4430,18 +4430,21 @@ async function plannerCreateScheduleImage(includeFamily) {
 
 const exportPhotoData = db.load();
 
-const exportPhotos = Array.isArray(exportPhotoData.plannerPhotos)
+const exportPhotos = Array.isArray(exportPhotoData?.plannerPhotos)
     ? exportPhotoData.plannerPhotos
     : [];
 
 const clonedPhotos = [
-    ...timelineClone.querySelectorAll(".planner-photo-box")
+    ...timelineClone.querySelectorAll(
+        ".planner-photos-layer .planner-free-photo"
+    )
 ];
 
 await Promise.all(
-    clonedPhotos.map(async photoBox => {
+    clonedPhotos.map(async photoImage => {
 
-        const photoId = photoBox.dataset.photoId;
+        const photoBox = photoImage.parentElement;
+        const photoId = photoBox?.dataset.photoId;
 
         if (!photoId) return;
 
@@ -4455,14 +4458,7 @@ await Promise.all(
         // トリミング済み写真は現在の表示を維持
         if (savedPhoto.crop) return;
 
-        const photoImage = photoBox.querySelector(
-            ".planner-free-photo"
-        );
-
-        if (!photoImage) return;
-
         try {
-
             const media = await getMediaFile(savedPhoto.id);
 
             if (!media?.file) return;
@@ -4486,22 +4482,15 @@ await Promise.all(
                 }
             });
 
-        } catch(error) {
-
+        } catch (error) {
             console.error(
                 "共有用写真の読み込みエラー:",
                 photoId,
                 error
             );
-
         }
     })
-
-
-
 );
-
-
 
 
 
