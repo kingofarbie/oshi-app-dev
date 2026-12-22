@@ -4544,6 +4544,40 @@ await Promise.all(
             )
         );
 
+
+
+        // ========================================
+// 📷 共有画像：撮影直前の写真状態を確認
+// ========================================
+
+timelineClone.querySelectorAll(
+    ".planner-photo-box"
+).forEach((photoBox, index) => {
+
+    const img = photoBox.querySelector(
+        ".planner-free-photo"
+    );
+
+    const rect = photoBox.getBoundingClientRect();
+    const style = getComputedStyle(photoBox);
+
+    console.log("撮影直前：写真", index + 1, {
+        src: img?.src,
+        complete: img?.complete,
+        naturalWidth: img?.naturalWidth,
+        naturalHeight: img?.naturalHeight,
+        display: style.display,
+        visibility: style.visibility,
+        opacity: style.opacity,
+        width: rect.width,
+        height: rect.height,
+        top: rect.top,
+        left: rect.left
+    });
+});
+
+
+
         const canvas = await window.html2canvas(exportRoot, {
             backgroundColor: "#ffffff",
             scale: Math.min(
