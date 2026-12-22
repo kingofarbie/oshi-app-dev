@@ -4421,6 +4421,43 @@ async function plannerCreateScheduleImage(includeFamily) {
                 });
         });
 
+
+        // ========================================
+// 📷 共有画像用の写真読み込み完了を待つ
+// ========================================
+
+const clonedPhotos = [
+    ...timelineClone.querySelectorAll(
+        ".planner-photo-box img"
+    )
+];
+
+await Promise.all(
+    clonedPhotos.map(async photoImage => {
+
+        if (photoImage.complete && photoImage.naturalWidth > 0) {
+            return;
+        }
+
+        try {
+            await photoImage.decode();
+        } catch (error) {
+            await new Promise(resolve => {
+                photoImage.addEventListener(
+                    "load",
+                    resolve,
+                    { once: true }
+                );
+
+                photoImage.addEventListener(
+                    "error",
+                    resolve,
+                    { once: true }
+                );
+            });
+        }
+    })
+);
         
 
         // ヘッダーの下端を実際の表示位置から計測する
