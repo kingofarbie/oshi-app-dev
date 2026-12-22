@@ -4425,7 +4425,7 @@ async function plannerCreateScheduleImage(includeFamily) {
 
 
 // ========================================
-// 📷 共有画像用の写真をIndexedDBから再読み込み
+// 📷 共有画像用写真の読み込み確認
 // ========================================
 
 const exportPhotoData = db.load();
@@ -4436,41 +4436,39 @@ const exportPhotos = Array.isArray(exportPhotoData?.plannerPhotos)
 
 const clonedPhotos = [
     ...timelineClone.querySelectorAll(
-        ".planner-photo-box"
+        ".planner-photos-layer .planner-free-photo"
     )
 ];
 
-await Promise.all(
-    clonedPhotos.map(async photoBox => {
+console.log("共有画像：複製写真の数", clonedPhotos.length);
+console.log("共有画像：保存写真の数", exportPhotos.length);
+console.log("共有画像：対象日", selectedCalendarDate);
 
-        const photoId = photoBox.dataset.photoId;
+await Promise.all(
+    clonedPhotos.map(async photoImage => {
+
+        const photoBox = photoImage.closest(".planner-photo-box");
+        const photoId = photoBox?.dataset.photoId;
+
+        console.log("共有画像：写真ID", photoId);
 
         if (!photoId) return;
 
         const savedPhoto = exportPhotos.find(item =>
-            String(item.id) === String(photoId) &&
-            item.date === selectedCalendarDate
+            String(item.id) === String(photoId)
         );
+
+        console.log("共有画像：保存データ", savedPhoto);
 
         if (!savedPhoto) return;
-
-        const photoImage = photoBox.querySelector(
-            ".planner-free-photo"
-        );
-
-        if (!photoImage) return;
 
         try {
 
             const media = await getMediaFile(savedPhoto.id);
 
-            if (!media?.file) {
-                console.error(
-                    "共有用写真がIndexedDBにありません:",
-                    photoId
-                );
-                return;
-            }
+            console.log("共有画像：IndexedDB取得結果", media);
+
+            if (!media?.file) return;
 
             const newURL = URL.createObjectURL(media.file);
 
@@ -4491,77 +4489,26 @@ await Promise.all(
                 }
             });
 
-            // トリミング済みの場合は共有用複製にも反映
-            if (savedPhoto.crop && photoImage.naturalWidth > 0) {
+            console.log(
+                "共有画像：写真読み込み完了",
+                photoId,
+                photoImage.naturalWidth
+            );
 
-                const crop = savedPhoto.crop;
-
-                const naturalWidth = photoImage.naturalWidth;
-                const naturalHeight = photoImage.naturalHeight;
-
-                const sx = Math.max(
-                    0,
-                    Math.min(0.99, Number(crop.x) || 0)
-                );
-
-                const sy = Math.max(
-                    0,
-                    Math.min(0.99, Number(crop.y) || 0)
-                );
-
-                const sw = Math.max(
-                    0.01,
-                    Math.min(1 - sx, Number(crop.width) || 1)
-                );
-
-                const sh = Math.max(
-                    0.01,
-                    Math.min(1 - sy, Number(crop.height) || 1)
-                );
-
-                const canvas = document.createElement("canvas");
-
-                canvas.width = Math.max(
-                    1,
-                    Math.round(naturalWidth * sw)
-                );
-
-                canvas.height = Math.max(
-                    1,
-                    Math.round(naturalHeight * sh)
-                );
-
-                const context = canvas.getContext("2d");
-
-                if (context) {
-
-                    context.drawImage(
-                        photoImage,
-                        Math.round(naturalWidth * sx),
-                        Math.round(naturalHeight * sy),
-                        canvas.width,
-                        canvas.height,
-                        0,
-                        0,
-                        canvas.width,
-                        canvas.height
-                    );
-
-                    photoImage.src = canvas.toDataURL("image/png");
-                }
-            }
-
-        } catch(error) {
+        } catch (error) {
 
             console.error(
-                "共有用写真の読み込みエラー:",
+                "共有画像：写真読み込み失敗",
                 photoId,
                 error
             );
-
         }
     })
 );
+
+
+
+
 
 
 
