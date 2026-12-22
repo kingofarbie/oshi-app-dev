@@ -4188,6 +4188,7 @@ async function plannerCreateScheduleImage(includeFamily) {
     }
 
     let exportRoot = null;
+    let exportPhotoUrls = [];
 
     try {
         const layoutRect = originalLayout.getBoundingClientRect();
@@ -4422,43 +4423,89 @@ async function plannerCreateScheduleImage(includeFamily) {
         });
 
 
-        // ========================================
-// 📷 共有画像用の写真読み込み完了を待つ
+
+// ========================================
+// 📷 共有画像用の写真をIndexedDBから再読み込み
 // ========================================
 
+const exportPhotoData = db.load();
+
+const exportPhotos = Array.isArray(exportPhotoData.plannerPhotos)
+    ? exportPhotoData.plannerPhotos
+    : [];
+
 const clonedPhotos = [
-    ...timelineClone.querySelectorAll(
-        ".planner-photo-box img"
-    )
+    ...timelineClone.querySelectorAll(".planner-photo-box")
 ];
 
 await Promise.all(
-    clonedPhotos.map(async photoImage => {
+    clonedPhotos.map(async photoBox => {
 
-        if (photoImage.complete && photoImage.naturalWidth > 0) {
-            return;
-        }
+        const photoId = photoBox.dataset.photoId;
+
+        if (!photoId) return;
+
+        const savedPhoto = exportPhotos.find(item =>
+            String(item.id) === String(photoId) &&
+            item.date === selectedCalendarDate
+        );
+
+        if (!savedPhoto) return;
+
+        // トリミング済み写真は現在の表示を維持
+        if (savedPhoto.crop) return;
+
+        const photoImage = photoBox.querySelector(
+            ".planner-free-photo"
+        );
+
+        if (!photoImage) return;
 
         try {
-            await photoImage.decode();
-        } catch (error) {
-            await new Promise(resolve => {
-                photoImage.addEventListener(
-                    "load",
-                    resolve,
-                    { once: true }
-                );
 
-                photoImage.addEventListener(
-                    "error",
-                    resolve,
-                    { once: true }
-                );
+            const media = await getMediaFile(savedPhoto.id);
+
+            if (!media?.file) return;
+
+            const newURL = URL.createObjectURL(media.file);
+
+            exportPhotoUrls.push(newURL);
+
+            await new Promise(resolve => {
+
+                photoImage.onload = resolve;
+                photoImage.onerror = resolve;
+
+                photoImage.src = newURL;
+
+                if (
+                    photoImage.complete &&
+                    photoImage.naturalWidth > 0
+                ) {
+                    resolve();
+                }
             });
+
+        } catch(error) {
+
+            console.error(
+                "共有用写真の読み込みエラー:",
+                photoId,
+                error
+            );
+
         }
     })
+
+
+
 );
-        
+
+
+
+
+
+
 
         // ヘッダーの下端を実際の表示位置から計測する
         const rootRect = exportRoot.getBoundingClientRect();
@@ -4549,8 +4596,23 @@ await Promise.all(
         if (exportRoot) {
             exportRoot.remove();
         }
+
+        // 共有画像用に作った写真URLを解放
+        exportPhotoUrls.forEach(url => {
+            URL.revokeObjectURL(url);
+        });
     }
+
+
+
 }
+
+
+
+
+
+
+
 
 
 
