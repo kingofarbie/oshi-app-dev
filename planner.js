@@ -6361,65 +6361,37 @@ element.appendChild(orderToolbar);
         
 
 function exitStickerEditMode() {
-
     const currentLayer =
         timeline
-            ? timeline.querySelector(
-                ".planner-stickers-layer"
-            )
+            ? timeline.querySelector(".planner-stickers-layer")
             : layer;
 
     if (!currentLayer) return;
 
-    currentLayer.querySelectorAll(
-        ".planner-sticker"
-    ).forEach(sticker => {
-
+    currentLayer.querySelectorAll(".planner-sticker").forEach(sticker => {
         sticker.dataset.editMode = "false";
         sticker.style.outline = "none";
 
         const resizeHandle =
-            sticker.querySelector(
-                ".planner-sticker-resize-handle"
-            );
+            sticker.querySelector(".planner-sticker-resize-handle");
 
         const rotateHandle =
-            sticker.querySelector(
-                ".planner-sticker-rotate-handle"
-            );
+            sticker.querySelector(".planner-sticker-rotate-handle");
 
         const deleteButton =
-            sticker.querySelector(
-                ".planner-sticker-delete-button"
-            );
+            sticker.querySelector(".planner-sticker-delete-button");
 
         const oldOrderToolbar =
-            sticker.querySelector(
-                ".planner-sticker-order-toolbar"
-            );
+            sticker.querySelector(".planner-sticker-order-toolbar");
 
-        if (resizeHandle) {
-            resizeHandle.style.display = "none";
-        }
-
-        if (rotateHandle) {
-            rotateHandle.style.display = "none";
-        }
-
-        if (deleteButton) {
-            deleteButton.style.display = "none";
-        }
-
-        if (oldOrderToolbar) {
-            oldOrderToolbar.style.display = "none";
-        }
-
+        if (resizeHandle) resizeHandle.style.display = "none";
+        if (rotateHandle) rotateHandle.style.display = "none";
+        if (deleteButton) deleteButton.style.display = "none";
+        if (oldOrderToolbar) oldOrderToolbar.style.display = "none";
     });
 
     hidePlannerObjectOrderToolbar();
 }
-
-
 
 
         /* =====================
