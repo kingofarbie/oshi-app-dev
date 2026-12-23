@@ -4425,7 +4425,7 @@ async function plannerCreateScheduleImage(includeFamily) {
 
 
 // ========================================
-// 📷 共有画像用写真の読み込み確認
+// 📷 共有画像用写真をCanvas画像に変換
 // ========================================
 
 const exportPhotoData = db.load();
@@ -4436,21 +4436,14 @@ const exportPhotos = Array.isArray(exportPhotoData?.plannerPhotos)
 
 const clonedPhotos = [
     ...timelineClone.querySelectorAll(
-        ".planner-photos-layer .planner-free-photo"
+        ".planner-photo-box"
     )
 ];
 
-console.log("共有画像：複製写真の数", clonedPhotos.length);
-console.log("共有画像：保存写真の数", exportPhotos.length);
-console.log("共有画像：対象日", selectedCalendarDate);
-
 await Promise.all(
-    clonedPhotos.map(async photoImage => {
+    clonedPhotos.map(async photoBox => {
 
-        const photoBox = photoImage.closest(".planner-photo-box");
-        const photoId = photoBox?.dataset.photoId;
-
-        console.log("共有画像：写真ID", photoId);
+        const photoId = photoBox.dataset.photoId;
 
         if (!photoId) return;
 
@@ -4458,26 +4451,38 @@ await Promise.all(
             String(item.id) === String(photoId)
         );
 
-        console.log("共有画像：保存データ", savedPhoto);
-
         if (!savedPhoto) return;
+
+        const photoImage = photoBox.querySelector(
+            ".planner-free-photo"
+        );
+
+        if (!photoImage) return;
 
         try {
 
             const media = await getMediaFile(savedPhoto.id);
 
-            console.log("共有画像：IndexedDB取得結果", media);
-
-            if (!media?.file) return;
+            if (!media?.file) {
+                console.error(
+                    "共有用写真がIndexedDBにありません:",
+                    photoId
+                );
+                return;
+            }
 
             const newURL = URL.createObjectURL(media.file);
 
             exportPhotoUrls.push(newURL);
 
-            await new Promise(resolve => {
+            // IndexedDBから写真を読み込む
+            await new Promise((resolve, reject) => {
 
                 photoImage.onload = resolve;
-                photoImage.onerror = resolve;
+
+                photoImage.onerror = () => {
+                    reject(new Error("写真の読み込みに失敗しました"));
+                };
 
                 photoImage.src = newURL;
 
@@ -4489,23 +4494,110 @@ await Promise.all(
                 }
             });
 
+            const naturalWidth = photoImage.naturalWidth;
+            const naturalHeight = photoImage.naturalHeight;
+
+            if (!naturalWidth || !naturalHeight) return;
+
+            // Canvasに写真を描き込む
+            const canvas = document.createElement("canvas");
+
+            const crop = savedPhoto.crop;
+
+            let sx = 0;
+            let sy = 0;
+            let sw = 1;
+            let sh = 1;
+
+            if (crop) {
+
+                sx = Math.max(
+                    0,
+                    Math.min(0.99, Number(crop.x) || 0)
+                );
+
+                sy = Math.max(
+                    0,
+                    Math.min(0.99, Number(crop.y) || 0)
+                );
+
+                sw = Math.max(
+                    0.01,
+                    Math.min(1 - sx, Number(crop.width) || 1)
+                );
+
+                sh = Math.max(
+                    0.01,
+                    Math.min(1 - sy, Number(crop.height) || 1)
+                );
+            }
+
+            const sourceX = Math.round(naturalWidth * sx);
+            const sourceY = Math.round(naturalHeight * sy);
+
+            const sourceWidth = Math.max(
+                1,
+                Math.round(naturalWidth * sw)
+            );
+
+            const sourceHeight = Math.max(
+                1,
+                Math.round(naturalHeight * sh)
+            );
+
+            canvas.width = sourceWidth;
+            canvas.height = sourceHeight;
+
+            const context = canvas.getContext("2d");
+
+            if (!context) return;
+
+            context.drawImage(
+                photoImage,
+                sourceX,
+                sourceY,
+                sourceWidth,
+                sourceHeight,
+                0,
+                0,
+                sourceWidth,
+                sourceHeight
+            );
+
+            // Blob URLではなくData URLに置き換える
+            photoImage.src = canvas.toDataURL("image/png");
+
+            await new Promise(resolve => {
+
+                if (
+                    photoImage.complete &&
+                    photoImage.naturalWidth > 0
+                ) {
+                    resolve();
+                    return;
+                }
+
+                photoImage.onload = resolve;
+                photoImage.onerror = resolve;
+            });
+
             console.log(
-                "共有画像：写真読み込み完了",
+                "共有画像：Canvas変換完了",
                 photoId,
-                photoImage.naturalWidth
+                photoImage.naturalWidth,
+                photoImage.naturalHeight
             );
 
         } catch (error) {
 
             console.error(
-                "共有画像：写真読み込み失敗",
+                "共有画像：Canvas変換エラー",
                 photoId,
                 error
             );
         }
     })
 );
-
 
 
 
