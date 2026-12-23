@@ -1041,6 +1041,91 @@ async function inspectBackupFile(file){
     }
 
 
+        /* =================================================
+       🔍 1日手帳の写真バックアップ診断
+    ================================================= */
+
+    console.group("🔍 1日手帳・写真バックアップ診断");
+
+    const plannerPhotos =
+        manifest.mainData?.plannerPhotos;
+
+    const mediaList =
+        Array.isArray(manifest.media)
+            ? manifest.media
+            : [];
+
+    const photoList =
+        Array.isArray(plannerPhotos)
+            ? plannerPhotos
+            : [];
+
+    const mediaIdMap = new Map(
+        mediaList.map(item => [
+            String(item.id),
+            item
+        ])
+    );
+
+    const photoDiagnostics = photoList.map(photo => {
+
+        const id = String(photo.id);
+
+        const media = mediaIdMap.get(id);
+
+        return {
+            photoId: id,
+            date: photo.date,
+            hasMatchingMedia: !!media,
+            mediaPath: media?.backupPath || null,
+            mediaType: media?.type || null,
+            fileType: media?.fileType || null,
+            mediaSize: media?.size ?? null,
+            zipFileExists: media
+                ? entryMap.has(media.backupPath)
+                : false
+        };
+
+    });
+
+    console.log("① plannerPhotos の存在", {
+        exists: Array.isArray(plannerPhotos),
+        count: photoList.length
+    });
+
+    console.log("② 写真配置データ", photoList);
+
+    console.log("③ メディア全体", {
+        count: mediaList.length,
+        items: mediaList
+    });
+
+    console.log("④ 写真IDとメディアIDの対応", {
+        matched: photoDiagnostics.filter(
+            item => item.hasMatchingMedia
+        ).length,
+        unmatched: photoDiagnostics.filter(
+            item => !item.hasMatchingMedia
+        ).length,
+        details: photoDiagnostics
+    });
+
+    console.log("⑤ ZIP内の写真ファイル", 
+        entries
+            .filter(entry => entry.name.startsWith("media/"))
+            .map(entry => ({
+                name: entry.name,
+                size: entry.size
+            }))
+    );
+
+    console.log("⑥ ZIP内の全ファイル名",
+        entries.map(entry => entry.name)
+    );
+
+    console.groupEnd();
+
+
     validateManifest(manifest);
 
 
