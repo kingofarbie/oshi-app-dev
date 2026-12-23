@@ -684,12 +684,13 @@ async function verifyBackupContent(snapshot, backupData){
 
 for(const key of Object.keys(original)){
 
-    if(
-        key === "file" ||
-        key === "type"
-    ){
-        continue;
-    }
+if(
+    key === "file" ||
+    key === "type" ||
+    key === "backupPath"
+){
+    continue;
+}
 
 
             if(
