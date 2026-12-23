@@ -713,17 +713,40 @@ async function verifyBackupContent(snapshot, backupData){
         }
 
 
-        /* メディア本体の情報を照合 */
+/* メディア本体の情報を照合 */
 
-        if(
-            original.type !== restored.type ||
-            original.file.size !== restored.file.size
-        ){
-            throw new Error(
-                "メディア情報が一致しません: " + id
-            );
-        }
+// MIMEタイプは保存形式によって格納場所が異なる場合がある
+const originalType =
+    original.type ||
+    original.file.type ||
+    "";
 
+const restoredType =
+    restored.type ||
+    restored.file.type ||
+    "";
+
+// 両方にタイプ情報がある場合だけ比較する
+if(
+    originalType &&
+    restoredType &&
+    originalType !== restoredType
+){
+    throw new Error(
+        "メディア情報が一致しません: " +
+        id + " / type"
+    );
+}
+
+// ファイルサイズは必ず照合する
+if(
+    original.file.size !== restored.file.size
+){
+    throw new Error(
+        "メディア情報が一致しません: " +
+        id + " / size"
+    );
+}
 
         /* メディア本体の実データを照合 */
 
