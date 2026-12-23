@@ -698,7 +698,9 @@ function getExtension(type){
 function getExpectedMediaPath(item){
 
     const baseName = safeFileName(item.id);
-    const extension = getExtension(item.type);
+    const extension = getExtension(
+    item.fileType || item.type
+);
 
     /*
      * 新形式：
