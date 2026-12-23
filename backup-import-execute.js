@@ -1516,6 +1516,49 @@ const plan =
         );
     }
 
+
+
+/* =================================================
+   1日手帳の写真配置・実ファイル診断
+================================================= */
+
+console.log(
+    "【写真復元診断】取り込み計画",
+    {
+        plannerPhotos:
+            plan.mainDataCandidate.plannerPhotos,
+
+        plannerPhotosCount:
+            Array.isArray(
+                plan.mainDataCandidate.plannerPhotos
+            )
+                ? plan.mainDataCandidate.plannerPhotos.length
+                : "配列ではありません",
+
+        plannerPhotoIds:
+            Array.isArray(
+                plan.mainDataCandidate.plannerPhotos
+            )
+                ? plan.mainDataCandidate.plannerPhotos.map(
+                    item => item?.id
+                )
+                : [],
+
+        mediaAddCount:
+            plan.mediaAdd.length,
+
+        mediaAddIds:
+            plan.mediaAdd.map(
+                item => item?.id
+            )
+    }
+);
+
+
+
+
+
+
 if(plan.errors && plan.errors.length){
     throw new Error(
         "取り込み計画にエラーがあるため中止しました。\n\n" +

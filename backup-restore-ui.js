@@ -135,6 +135,7 @@ function getSupportedRestoreItems(){
         /* 手帳 */
         "plannerNotes",
         "plannerStickerPlacements",
+        "plannerPhotos",
 
         /* お気に入り */
         "favoriteEvents",
@@ -3475,8 +3476,10 @@ function showImportSuccess(result){
     addLine(lines, "予定", items.events);
     addLine(lines, "カテゴリー", items.categories);
     addLine(lines, "思い出", items.dayMemories);
+
     addLine(lines, "手帳メモ", items.plannerNotes);
     addLine(lines, "手帳ステッカー", items.plannerStickerPlacements);
+    addLine(lines, "1日手帳の写真配置", items.plannerPhotos);
     addLine(lines, "記念日", items.anniversaryDays);
     addLine(lines, "思い出記念日", items.memorialDays);
 
@@ -3669,6 +3672,7 @@ async function requestConflictChoices(preview){
             categories: "カテゴリー",
             plannerNotes: "1日手帳メモ",
             plannerStickerPlacements: "1日手帳スタンプ",
+            plannerPhotos: "1日手帳の写真配置",
             anniversaryDays: "記念日",
             dayMemories: "思い出",
             settings: "設定",
