@@ -82,6 +82,113 @@ function createBackupSelectionUI(){
     const sources = manager.getSources();
     const mainItems = manager.getMainDataItems();
 
+
+
+
+/* =====================================
+   バックアップ対象・写真データ一括調査
+===================================== */
+
+(async function(){
+
+    const manager = window.BackupManager;
+
+    const mainItems = manager?.getMainDataItems?.() || [];
+    const sources = manager?.getSources?.() || [];
+
+    console.group("🔍 バックアップ写真・対象データ調査");
+
+    console.log("① BackupManager", {
+        exists: !!manager,
+        getMainDataItems: typeof manager?.getMainDataItems,
+        collectSelectedData: typeof manager?.collectSelectedData,
+        createZipBlob: typeof manager?.createZipBlob
+    });
+
+    console.log("② 写真配置の登録", {
+        plannerPhotos: mainItems.filter(x => x.id === "plannerPhotos"),
+        全メイン項目: mainItems.map(x => x.id)
+    });
+
+    console.log("③ メディア登録", {
+        media: sources.filter(x => x.id === "media")
+    });
+
+    const panel = document.getElementById("backupSelectionPanel");
+
+    console.log("④ 画面上の選択項目", {
+        panelExists: !!panel,
+        plannerPhotos: panel
+            ? [...panel.querySelectorAll("[data-backup-id]")]
+                .filter(x => x.dataset.backupId === "plannerPhotos")
+                .map(x => ({
+                    checked: x.checked,
+                    parentText: x.parentElement?.textContent
+                }))
+            : null,
+        selectedIds: panel
+            ? [...panel.querySelectorAll("[data-backup-id]:checked")]
+                .map(x => x.dataset.backupId)
+            : null
+    });
+
+    const raw = localStorage.getItem("oshi_app_data");
+
+    let appData = null;
+
+    try {
+        appData = JSON.parse(raw);
+    } catch(e) {}
+
+    console.log("⑤ メインDBの写真配置", {
+        plannerPhotosExists:
+            !!appData &&
+            Object.prototype.hasOwnProperty.call(appData, "plannerPhotos"),
+        plannerPhotosCount:
+            Array.isArray(appData?.plannerPhotos)
+                ? appData.plannerPhotos.length
+                : null,
+        plannerPhotosSample:
+            appData?.plannerPhotos?.slice?.(0, 3)
+    });
+
+    try {
+
+        const media = await manager.readMediaData();
+
+        const photoIds = (appData?.plannerPhotos || [])
+            .map(x => String(x.id));
+
+        const mediaIds = media.map(x => String(x.id));
+
+        console.log("⑥ IndexedDBの写真実データ", {
+            totalMedia: media.length,
+            plannerPhotoCount: photoIds.length,
+            matchedCount: photoIds.filter(id => mediaIds.includes(id)).length,
+            missingIds: photoIds.filter(id => !mediaIds.includes(id)),
+            sample: media.slice(0, 3).map(x => ({
+                id: x.id,
+                type: x.type,
+                fileType: x.file?.type,
+                size: x.file?.size
+            }))
+        });
+
+    } catch(error) {
+
+        console.error("⑥ IndexedDB読み取りエラー", error);
+
+    }
+
+    console.groupEnd();
+
+})();
+
+
+
+
+
+
     const button =
         document.getElementById("saveAppBackupButton");
 
