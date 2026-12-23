@@ -730,6 +730,16 @@ const restoredType =
     restored.file.type ||
     "";
 
+
+console.log("メディアtype照合:", {
+    id,
+    originalType: original.type,
+    originalFileType: original.file.type,
+    restoredType: restored.type,
+    restoredFileType: restored.file.type
+});
+
+
 // 両方にタイプ情報がある場合だけ比較する
 if(
     originalType &&
