@@ -1193,18 +1193,17 @@ async function inspectBackupFile(file){
         });
 
 
-        const restoredBlob = new Blob(
+const restoredBlob = new Blob(
 
-            [result.blob],
+    [result.blob],
 
-            {
+    {
 
-                type: metadata.type
+        type: metadata.fileType || ""
 
-            }
+    }
 
-        );
-
+);
 
         restoredMedia.push({
 

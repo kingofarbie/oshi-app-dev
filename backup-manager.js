@@ -224,6 +224,14 @@ const MAIN_DATA_ITEMS = [
         path:"plannerStickerPlacements"
     },
 
+
+    {
+        id:"plannerPhotos",
+        name:"1日手帳の写真配置",
+        category:"1日手帳",
+        path:"plannerPhotos"
+    },
+
     {
         id:"memorialDays",
         name:"記念日・メモリアルデー",

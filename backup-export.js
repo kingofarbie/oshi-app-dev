@@ -334,11 +334,11 @@ async function createZipBlob(backupData){
         }
 
 
-        /* 実ファイルからサイズと形式を取得 */
+/* 実ファイルのサイズとMIMEタイプを保存 */
 
-        metadata.size = item.file.size;
+metadata.size = item.file.size;
 
-        metadata.type = item.file.type;
+metadata.fileType = item.file.type;
 
 
         /* ZIP内の保存先 */

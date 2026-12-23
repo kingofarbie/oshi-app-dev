@@ -1457,17 +1457,18 @@ function compareMainDataBase(backupData){
        ID付き配列
     -------------------------------- */
 
-    const arrayKeys = [
-        "events",
-        "categories",
-        "plannerNotes",
-        "plannerStickerPlacements",
-        "anniversaryDays",
+const arrayKeys = [
+    "events",
+    "categories",
+    "plannerNotes",
+    "plannerStickerPlacements",
+    "plannerPhotos",
+    "anniversaryDays",
 
-        /* 予定共有履歴 */
-        "eventShareHistory",
-        "eventShareImportHistory"
-    ];
+    /* 予定共有履歴 */
+    "eventShareHistory",
+    "eventShareImportHistory"
+];
 
     arrayKeys.forEach(key => {
 
@@ -4098,14 +4099,17 @@ async function createImportPreview(backupData){
 
     /* メディア */
 
-    count.mediaAdd =
-        media.add.length;
+count.mediaAdd =
+    media.add.length;
 
-    count.mediaSameIdHeld =
-        media.sameId.length;
+count.mediaSameIdHeld =
+    media.sameId.length;
 
-    count.mediaInvalid =
-        media.invalid.length;
+count.mediaConflict =
+    media.conflict.length;
+
+count.mediaInvalid =
+    media.invalid.length;
 
 
     return {

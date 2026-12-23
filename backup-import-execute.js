@@ -542,6 +542,8 @@ async function addMediaWithoutOverwrite(records){
 }
 
 
+
+
 /* =========================================================
    今回追加したメディアだけを取り消す
    IDと一時識別印の両方が一致した場合だけ削除
@@ -990,9 +992,95 @@ function rollbackMainData(
 
 async function verifyMediaIds(expectedRecords){
 
+    if(!Array.isArray(expectedRecords)){
+        throw new Error(
+            "保存後検査の対象メディア一覧が不正です。"
+        );
+    }
+
+    if(
+        !globalThis.crypto ||
+        !globalThis.crypto.subtle
+    ){
+        throw new Error(
+            "メディアの保存後検査に必要なSHA-256機能がありません。"
+        );
+    }
+
+    function calculateHash(blob){
+
+        if(!(blob instanceof Blob)){
+            throw new Error(
+                "保存後検査対象の実ファイルが不正です。"
+            );
+        }
+
+        return blob.arrayBuffer().then(buffer =>
+            globalThis.crypto.subtle.digest(
+                "SHA-256",
+                buffer
+            )
+        ).then(hashBuffer =>
+            Array.from(new Uint8Array(hashBuffer))
+                .map(byte =>
+                    byte.toString(16).padStart(2,"0")
+                )
+                .join("")
+        );
+
+    }
+
+    function normalizeMetadata(item){
+
+        const result = {};
+
+        for(const key of Object.keys(item).sort()){
+
+            if(
+                key === "file" ||
+                key === "backupPath" ||
+                key === IMPORT_TOKEN_FIELD
+            ){
+                continue;
+            }
+
+            result[key] = item[key];
+
+        }
+
+        function sortObject(value){
+
+            if(Array.isArray(value)){
+                return value.map(sortObject);
+            }
+
+            if(
+                value &&
+                typeof value === "object" &&
+                !(value instanceof Blob)
+            ){
+
+                const sorted = {};
+
+                for(const key of Object.keys(value).sort()){
+                    sorted[key] = sortObject(value[key]);
+                }
+
+                return sorted;
+
+            }
+
+            return value;
+
+        }
+
+        return JSON.stringify(sortObject(result));
+
+    }
+
     const db = await openMediaDB();
 
-    return new Promise((resolve,reject)=>{
+    const savedRecords = await new Promise((resolve,reject)=>{
 
         let transaction;
 
@@ -1004,60 +1092,133 @@ async function verifyMediaIds(expectedRecords){
             return;
         }
 
-        const request =
-            transaction.objectStore(STORE_NAME).getAllKeys();
+        const store = transaction.objectStore(STORE_NAME);
+        const results = [];
+        let failed = false;
 
+        for(const item of expectedRecords){
 
-        request.onsuccess = function(){
+            if(
+                !item ||
+                item.id === undefined ||
+                item.id === null
+            ){
+                failed = true;
+                break;
+            }
 
-            const ids = new Set(
-                request.result.map(String)
-            );
+            const request = store.get(item.id);
 
-            const missing = expectedRecords
-                .filter(item => !ids.has(String(item.id)))
-                .map(item => item.id);
+            request.onsuccess = function(){
+                results.push({
+                    expected:item,
+                    actual:request.result || null
+                });
+            };
 
+            request.onerror = function(){
+                failed = true;
 
-            if(missing.length){
+                try{
+                    transaction.abort();
+                }catch(ignore){}
+            };
+
+        }
+
+        transaction.oncomplete = function(){
+
+            db.close();
+
+            if(failed){
                 reject(new Error(
-                    "取り込み後に確認できないメディアがあります: " +
-                    missing.length + "件"
+                    "メディア保存後の読み取りに失敗しました。"
                 ));
                 return;
             }
 
+            resolve(results);
 
-            resolve({
-                checked:expectedRecords.length,
-                missing:missing.length
-            });
-
-        };
-
-
-        request.onerror = function(){
-            reject(request.error || new Error(
-                "メディア保存後の確認に失敗しました。"
-            ));
-        };
-
-
-        transaction.oncomplete = function(){
-            db.close();
         };
 
         transaction.onerror = function(){
+
             db.close();
+
+            reject(transaction.error || new Error(
+                "メディア保存後の検査に失敗しました。"
+            ));
+
         };
 
         transaction.onabort = function(){
+
             db.close();
+
+            reject(transaction.error || new Error(
+                "メディア保存後の検査が中止されました。"
+            ));
+
         };
 
     });
 
+    let checked = 0;
+
+    for(const pair of savedRecords){
+
+        const expected = pair.expected;
+        const actual = pair.actual;
+
+        if(!actual){
+            throw new Error(
+                "取り込み後に確認できないメディアがあります: " +
+                String(expected.id)
+            );
+        }
+
+        if(!(actual.file instanceof Blob)){
+            throw new Error(
+                "保存後の実ファイルが確認できません: " +
+                String(expected.id)
+            );
+        }
+
+        const expectedHash =
+            await calculateHash(expected.file);
+
+        const actualHash =
+            await calculateHash(actual.file);
+
+        if(expectedHash !== actualHash){
+            throw new Error(
+                "保存後の写真・動画の内容が一致しません: " +
+                String(expected.id)
+            );
+        }
+
+        if(
+            normalizeMetadata(expected) !==
+            normalizeMetadata(actual)
+        ){
+            throw new Error(
+                "保存後のメディア保存情報が一致しません: " +
+                String(expected.id)
+            );
+        }
+
+        checked++;
+
+    }
+
+    return {
+        checked:checked,
+        verified:true
+    };
+
 }
+
+
 
 
 /* =========================================================
