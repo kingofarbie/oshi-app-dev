@@ -682,11 +682,15 @@ async function verifyBackupContent(snapshot, backupData){
 
         /* メディアの保存情報を照合 */
 
-        for(const key of Object.keys(original)){
+for(const key of Object.keys(original)){
 
-            if(key === "file"){
-                continue;
-            }
+    if(
+        key === "file" ||
+        key === "type"
+    ){
+        continue;
+    }
+
 
             if(
                 !Object.prototype.hasOwnProperty.call(
