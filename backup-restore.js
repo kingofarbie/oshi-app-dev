@@ -882,12 +882,29 @@ function validateManifest(manifest){
                 "$"
             ).test(item.backupPath);
 
-        if(!isLegacy && !isNumbered){
-            throw new Error(
-                "メディアIDと保存先の対応が一致しません: " +
-                idKey
-            );
+if(!isLegacy && !isNumbered){
+
+    console.error(
+        "【メディア保存先診断】不一致",
+        {
+            id: item.id,
+            backupPath: item.backupPath,
+            type: item.type,
+            fileType: item.fileType,
+            expected: expected,
+            isLegacy: isLegacy,
+            isNumbered: isNumbered
         }
+    );
+
+    throw new Error(
+        "メディアIDと保存先の対応が一致しません: " +
+        idKey
+    );
+}
+
+
+
 
     }
 
