@@ -7040,13 +7040,41 @@ window.plannerPhotoOutsideHandler = event => {
 
     for (const photo of photos) {
 
+        console.log("【写真表示診断】配置データ", {
+            id: photo.id,
+            date: photo.date
+        });
+
         const media = await getMediaFile(photo.id);
 
-        if (!media?.file) continue;
+        console.log("【写真表示診断】IndexedDB取得", {
+            id: photo.id,
+            exists: !!media,
+            hasFile: !!media?.file,
+            fileType: media?.file?.type,
+            size: media?.file?.size
+        });
+
+        if (!media?.file) {
+            console.error("【写真表示診断】実ファイル取得失敗", photo.id);
+            continue;
+        }
 
         const imageURL = createMediaURL(media);
 
-        if (!imageURL) continue;
+        console.log("【写真表示診断】Blob URL生成", {
+            id: photo.id,
+            imageURL
+        });
+
+        if (!imageURL) {
+            console.error("【写真表示診断】Blob URL生成失敗", photo.id);
+            continue;
+        }
+
+
+
+        
 
         const photoBox = document.createElement("div");
 
@@ -7079,10 +7107,33 @@ photoBox.dataset.photoId = photo.id;
 
         const image = document.createElement("img");
 
-        image.className = "planner-free-photo";
-        image.src = imageURL;
-        image.alt = "手帳に配置した写真";
-        image.draggable = false;
+image.className = "planner-free-photo";
+image.alt = "手帳に配置した写真";
+image.draggable = false;
+
+/* 写真の読み込み診断 */
+
+image.addEventListener("load", () => {
+    console.log("【写真表示診断】画像読み込み成功", {
+        id: photo.id,
+        naturalWidth: image.naturalWidth,
+        naturalHeight: image.naturalHeight
+    });
+});
+
+image.addEventListener("error", event => {
+    console.error("【写真表示診断】画像読み込み失敗", {
+        id: photo.id,
+        src: image.src,
+        event
+    });
+});
+
+image.src = imageURL;
+
+
+
+
 
         Object.assign(image.style, {
             display: "block",
