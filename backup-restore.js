@@ -860,6 +860,18 @@ function validateManifest(manifest){
 
         mediaPaths.add(item.backupPath);
 
+
+
+
+        console.log("【検査到達】メディア項目", {
+    id: item.id,
+    backupPath: item.backupPath,
+    type: item.type,
+    fileType: item.fileType
+});
+
+
+
         const expected = getExpectedMediaPath(item);
 
         const isLegacy =
