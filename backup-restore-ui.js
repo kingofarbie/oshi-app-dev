@@ -3963,6 +3963,23 @@ window.startRestoreBackup = async function(){
 
     const selectedIds = getSelectedRestoreIds();
 
+
+    console.log("【復元選択ID診断】", {
+    selectedIds,
+    plannerPhotosSelected:
+        selectedIds.includes("main:plannerPhotos"),
+    mediaSelected:
+        selectedIds.includes("media"),
+    backupPlannerPhotos:
+        inspectedBackupData?.mainData?.plannerPhotos?.length,
+    backupMedia:
+        inspectedBackupData?.media?.length
+});
+
+
+
+
+
     if(selectedIds.length === 0){
 
         showMessage(
