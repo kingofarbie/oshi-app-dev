@@ -4095,6 +4095,24 @@ window.startRestoreBackup = async function(){
         window.lastBackupImportSelectionPreview =
             selectedPreview;
 
+
+            console.log("【写真復元・比較結果の確認】", {
+    plannerPhotosComparison:
+        selectedPreview.mainData?.items?.plannerPhotos,
+
+    plannerPhotosAdd:
+        selectedPreview.mainData?.items?.plannerPhotos?.add?.length,
+
+    mediaAddCount:
+        selectedPreview.media?.add?.length,
+
+    mediaAddIds:
+        selectedPreview.media?.add?.map(item => item.id),
+
+    plannerPhotosBackup:
+        selectedPreview.mainData?.items?.plannerPhotos?.add
+});
+
         console.log(
             "🔐 選択項目だけの取り込み予定:",
             selectedPreview
