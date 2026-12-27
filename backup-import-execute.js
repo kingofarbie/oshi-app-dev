@@ -1505,6 +1505,32 @@ const plan =
     );
 
 
+    console.log(
+    "【写真復元・実行直前診断】",
+    {
+        selectedMedia:
+            preview.selectedMedia,
+
+        mediaAdd:
+            plan.mediaAdd,
+
+        mediaAddCount:
+            plan.mediaAdd?.length,
+
+        plannerPhotos:
+            plan.mainDataCandidate?.plannerPhotos,
+
+        plannerPhotosCount:
+            plan.mainDataCandidate?.plannerPhotos?.length
+    }
+);
+
+
+
+
+
+
+
     if(
         !plan ||
         plan.mode !== "READ_ONLY_PLAN" ||
