@@ -1837,15 +1837,16 @@ function buildMainDataCandidate(currentData, comparison){
        ID付き配列
     ----------------------------------------------- */
 
-    [
-        "events",
-        "categories",
-        "plannerNotes",
-        "plannerStickerPlacements",
-        "anniversaryDays",
-        "eventShareHistory",
-        "eventShareImportHistory"
-    ].forEach(key => {
+[
+    "events",
+    "categories",
+    "plannerNotes",
+    "plannerStickerPlacements",
+    "plannerPhotos",
+    "anniversaryDays",
+    "eventShareHistory",
+    "eventShareImportHistory"
+].forEach(key => {
 
         const item = items[key];
 
@@ -3025,23 +3026,19 @@ async function createImportPlan(source, choices){
 
     /* ID付き配列 */
 
-    [
-        "events",
-        "categories",
-        "plannerNotes",
-        "plannerStickerPlacements",
-        "anniversaryDays",
-        "eventShareHistory",
-        "eventShareImportHistory"
-    ].forEach(key => {
-
-        prepareArray(
-            key,
-            mainComparison.items &&
-            mainComparison.items[key]
-        );
-
-    });
+[
+    "events",
+    "categories",
+    "plannerNotes",
+    "plannerStickerPlacements",
+    "plannerPhotos",
+    "anniversaryDays",
+    "eventShareHistory",
+    "eventShareImportHistory"
+].forEach(key => {
+    prepareArray(key, mainComparison.items && mainComparison.items[key]);
+});
+    
 
     /* オブジェクト形式の項目 */
 
@@ -3072,6 +3069,31 @@ const built = buildMainDataCandidate(
     currentData,
     comparisonWithChoices
 );
+
+
+
+console.log("【写真配置・候補生成直後】", {
+    comparisonPhotos:
+        comparisonWithChoices.items?.plannerPhotos,
+
+    comparisonAddCount:
+        comparisonWithChoices.items?.plannerPhotos?.add?.length,
+
+    currentPhotos:
+        currentData.plannerPhotos,
+
+    candidatePhotos:
+        built.candidate?.plannerPhotos,
+
+    candidatePhotoCount:
+        built.candidate?.plannerPhotos?.length,
+
+    errors:
+        built.errors
+});
+
+
+
     /* -----------------------------------------------
        比較段階で検出された不正データを引き継ぐ
     ----------------------------------------------- */
@@ -3099,25 +3121,24 @@ const built = buildMainDataCandidate(
     ----------------------------------------------- */
 
     const mainItemKeys = [
-
-        "events",
-        "categories",
-        "plannerNotes",
-        "plannerStickerPlacements",
-        "anniversaryDays",
-        "dayMemories",
-        "settings",
-        "favorites",
-        "sportsCalendar",
-        "healthCalendar",
-        "money",
-        "memorialDays",
-        "favoriteEvents",
-        "favoritePhotos",
-        "eventShareHistory",
-        "eventShareImportHistory"
-
-    ];
+    "events",
+    "categories",
+    "plannerNotes",
+    "plannerStickerPlacements",
+    "plannerPhotos",
+    "anniversaryDays",
+    "dayMemories",
+    "settings",
+    "favorites",
+    "sportsCalendar",
+    "healthCalendar",
+    "money",
+    "memorialDays",
+    "favoriteEvents",
+    "favoritePhotos",
+    "eventShareHistory",
+    "eventShareImportHistory"
+];
 
     let mainDataAddCandidates =
 
