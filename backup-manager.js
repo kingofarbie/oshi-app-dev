@@ -136,6 +136,22 @@ const BACKUP_SOURCES = [
         storage:"IndexedDB",
         database:"oshi_app_media",
         store:"media"
+    },
+
+        {
+        id:"stickyNotes",
+        name:"付箋メモ",
+        category:"ページウィジェット",
+        storage:"localStorage",
+        key:"oshi_sticky_notes"
+    },
+
+    {
+        id:"checklists",
+        name:"チェックリスト",
+        category:"ページウィジェット",
+        storage:"localStorage",
+        key:"oshi_checklists"
     }
 
 ];
