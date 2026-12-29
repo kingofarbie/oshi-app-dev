@@ -2134,6 +2134,102 @@ if(plan.errors && plan.errors.length){
 
     }
 
+
+    /* =================================================
+   localStorage置き換え候補の検証
+================================================= */
+
+const replacementWrites = [];
+
+const localStorageReplace =
+    Array.isArray(plan.localStorageReplace)
+        ? plan.localStorageReplace
+        : [];
+
+const replacementKeys = new Set();
+
+for(const item of localStorageReplace){
+
+    if(
+        !item ||
+        typeof item.key !== "string" ||
+        !registeredLocalStorageKeys.has(item.key)
+    ){
+        throw new Error(
+            "未登録の置き換え項目があるため中止しました。"
+        );
+    }
+
+    /* 子どもデータは専用処理のため置き換え禁止 */
+
+    if(item.key === CHILDREN_KEY){
+        throw new Error(
+            "子どもデータを通常の置き換え処理に含めることはできません。"
+        );
+    }
+
+    /* 重複・追加候補との重複を拒否 */
+
+    if(
+        replacementKeys.has(item.key) ||
+        checkedKeys.has(item.key)
+    ){
+        throw new Error(
+            "localStorage項目が重複しています: " +
+            item.key
+        );
+    }
+
+    replacementKeys.add(item.key);
+
+    /* 置き換え元と保存先の形式を確認 */
+
+    if(
+        typeof item.rawValue !== "string" ||
+        typeof item.expectedCurrentRawValue !== "string"
+    ){
+        throw new Error(
+            "置き換えデータの保存形式が不正です: " +
+            item.key
+        );
+    }
+
+    /* 比較時点からPC側が変わっていないか確認 */
+
+    if(
+        localStorage.getItem(item.key) !==
+        item.expectedCurrentRawValue
+    ){
+        throw new Error(
+            "PC側のデータが比較後に変更されています: " +
+            item.key
+        );
+    }
+
+    /* バックアップ側の保存文字列を検証 */
+
+    let parsedReplacement;
+
+    try{
+        parsedReplacement = JSON.parse(item.rawValue);
+    }catch(error){
+        parsedReplacement = item.rawValue;
+    }
+
+    replacementWrites.push({
+
+        key: item.key,
+
+        rawValue: item.rawValue,
+
+        originalRawValue:
+            item.expectedCurrentRawValue
+
+    });
+
+}
+
+
     /* =================================================
        既存データの保護検査
        既存内容の変更は禁止
@@ -2528,6 +2624,27 @@ for(const key of Object.keys(baselineData)){
 
     }
 
+
+
+    /* =================================================
+   localStorage置き換え先の再確認
+================================================= */
+
+for(const item of replacementWrites){
+
+    if(
+        localStorage.getItem(item.key) !==
+        item.originalRawValue
+    ){
+        throw new Error(
+            "保護バックアップ作成中に置き換え対象が変更されたため中止しました: " +
+            item.key
+        );
+    }
+
+}
+
+
     /* =================================================
        ここから実際の変更処理
     ================================================= */
@@ -2540,6 +2657,8 @@ for(const key of Object.keys(baselineData)){
     let selectedWriteAttempted = false;
 
     const writtenGenericItems = [];
+
+    const writtenReplacementItems = [];
 
     try{
 
@@ -2650,6 +2769,52 @@ for(const key of Object.keys(baselineData)){
 
         }
 
+
+
+
+        /* =================================================
+   localStorage競合項目の置き換え
+================================================= */
+
+for(const item of replacementWrites){
+
+    /* 書き換え直前にPC側の元データを再確認 */
+
+    if(
+        localStorage.getItem(item.key) !==
+        item.originalRawValue
+    ){
+        throw new Error(
+            "置き換え直前にPC側のデータが変更されました: " +
+            item.key
+        );
+    }
+
+    /* 置き換え履歴を先に記録 */
+
+    writtenReplacementItems.push(item);
+
+    /* スマホ側のバックアップデータに置き換え */
+
+    localStorage.setItem(
+        item.key,
+        item.rawValue
+    );
+
+    /* 保存結果を確認 */
+
+    if(
+        localStorage.getItem(item.key) !==
+        item.rawValue
+    ){
+        throw new Error(
+            "localStorageの置き換えを確認できません: " +
+            item.key
+        );
+    }
+
+}
+
         /* メインデータを保存 */
 
         candidateJSON =
@@ -2708,11 +2873,26 @@ for(const key of Object.keys(baselineData)){
                 verified:true
             },
 
-            localStorage:{
-                added:writtenGenericItems.length,
-                keys:writtenGenericItems.map(item=>item.key),
-                verified:true
-            },
+
+
+localStorage:{
+    added:writtenGenericItems.length,
+
+    keys:writtenGenericItems.map(
+        item=>item.key
+    ),
+
+    replaced:writtenReplacementItems.length,
+
+    replacedKeys:writtenReplacementItems.map(
+        item=>item.key
+    ),
+
+    verified:true
+},
+
+
+
 
             children:{
                 added:
@@ -2866,6 +3046,70 @@ for(const key of Object.keys(baselineData)){
             }
 
         }
+
+
+        /* =================================================
+   localStorage置き換え分を巻き戻す
+================================================= */
+
+for(
+    let i = writtenReplacementItems.length - 1;
+    i >= 0;
+    i--
+){
+
+    const item = writtenReplacementItems[i];
+
+    try{
+
+        /* 今回のバックアップ内容が残っている場合だけ戻す */
+
+        if(
+            localStorage.getItem(item.key) ===
+            item.rawValue
+        ){
+
+            localStorage.setItem(
+                item.key,
+                item.originalRawValue
+            );
+
+            /* 元のPCデータに戻ったか確認 */
+
+            if(
+                localStorage.getItem(item.key) !==
+                item.originalRawValue
+            ){
+                throw new Error(
+                    "元のデータとの一致を確認できません。"
+                );
+            }
+
+            rollbackResults.push(
+                item.key +
+                "：PC側の元データに復元しました。"
+            );
+
+        }else{
+
+            rollbackResults.push(
+                item.key +
+                "：別の変更が確認されたため触れていません。"
+            );
+
+        }
+
+    }catch(rollbackError){
+
+        rollbackResults.push(
+            item.key +
+            "：復元失敗：" +
+            rollbackError.message
+        );
+
+    }
+
+}
 
         /* その他のlocalStorage追加分を巻き戻す */
 

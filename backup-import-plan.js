@@ -3265,6 +3265,129 @@ console.log("【写真配置・候補生成直後】", {
 
     }
 
+
+
+    /* =================================================
+   通常のlocalStorage競合・置き換え候補を作成
+================================================= */
+
+const localStorageReplace = [];
+
+const localStorageChoices =
+    choices && typeof choices === "object"
+        ? choices
+        : {};
+
+for(const item of preview.localStorage.conflict){
+
+    if(
+        !item ||
+        typeof item.key !== "string"
+    ){
+        throw new Error(
+            "localStorage競合データの形式が不正です。"
+        );
+    }
+
+    /* 子どもデータは専用処理のため除外 */
+
+    if(item.key === "oshi_app_children"){
+        continue;
+    }
+
+    const choiceKey = JSON.stringify([
+        "localStorage",
+        item.key
+    ]);
+
+    const choice = localStorageChoices[choiceKey];
+
+    /* PC側を残す場合は変更しない */
+
+    if(choice === "pc"){
+        continue;
+    }
+
+    if(choice !== "backup"){
+        throw new Error(
+            "競合項目の選択が完了していません: " +
+            item.key
+        );
+    }
+
+    /* PC側の元データが確認できること */
+
+    if(typeof item.currentRawValue !== "string"){
+        throw new Error(
+            "PC側の元データを確認できません: " +
+            item.key
+        );
+    }
+
+    let backupRawValue;
+
+    if(
+        Object.prototype.hasOwnProperty.call(
+            item,
+            "backupRawValue"
+        )
+    ){
+
+        if(typeof item.backupRawValue !== "string"){
+            throw new Error(
+                "スマホ側の元データが不正です: " +
+                item.key
+            );
+        }
+
+        backupRawValue = item.backupRawValue;
+
+    }else{
+
+        /* 旧形式バックアップとの互換処理 */
+
+        backupRawValue =
+            typeof item.backup === "string"
+                ? item.backup
+                : JSON.stringify(item.backup);
+
+    }
+
+    /* 保存文字列と比較データの整合性確認 */
+
+    let parsedBackup;
+
+    try{
+        parsedBackup = JSON.parse(backupRawValue);
+    }catch(error){
+        parsedBackup = backupRawValue;
+    }
+
+    if(
+        toJSON(parsedBackup) !==
+        toJSON(item.backup)
+    ){
+        throw new Error(
+            "スマホ側の保存文字列とデータが一致しません: " +
+            item.key
+        );
+    }
+
+    localStorageReplace.push({
+
+        key: item.key,
+
+        rawValue: backupRawValue,
+
+        expectedCurrentRawValue:
+            item.currentRawValue
+
+    });
+
+}
+
+
+
     /* -----------------------------------------------
        読み取り専用の取り込み計画
     ----------------------------------------------- */
@@ -3284,6 +3407,9 @@ console.log("【写真配置・候補生成直後】", {
 
         localStorageAdd:
             cloneJSON(preview.localStorage.add),
+
+        localStorageReplace:
+            cloneJSON(localStorageReplace),
 
         mediaAdd:
             preview.media.add.slice(),

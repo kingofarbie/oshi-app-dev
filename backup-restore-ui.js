@@ -3456,6 +3456,20 @@ function showImportSuccess(result){
             ? result.media.skippedExisting
             : 0;
 
+            const localStorageAdded =
+    result.localStorage &&
+    Number.isFinite(result.localStorage.added)
+        ? result.localStorage.added
+        : 0;
+
+const localStorageReplaced =
+    result.localStorage &&
+    Number.isFinite(result.localStorage.replaced)
+        ? result.localStorage.replaced
+        : 0;
+
+
+
     const lines = [
 
         "【取り込み結果】",
@@ -3544,6 +3558,16 @@ function showImportSuccess(result){
         mainAdded + "件"
     );
 
+
+    lines.push(
+    "",
+    "■ 独立保存データ（localStorage）",
+    "新規追加：" + localStorageAdded + "件",
+    "置き換え：" + localStorageReplaced + "件"
+);
+
+
+
     lines.push(
         "",
         "■ 写真・動画",
@@ -3572,7 +3596,11 @@ function showImportSuccess(result){
             ),
 
         "",
-        "既存データの削除・上書きは行っていません。",
+
+
+"選択した競合項目のみ、バックアップ側のデータに置き換えました。",
+"それ以外の既存データは保護されています。",
+
         "",
         "別の項目を取り込む場合は、同じZIPをもう一度選択してください。"
     );
@@ -3759,6 +3787,65 @@ async function requestConflictChoices(preview){
 
     collect(preview.mainData);
 
+
+    /* =================================================
+   通常のlocalStorage競合も選択対象にする
+================================================= */
+
+const localStorageConflicts =
+    Array.isArray(preview.localStorage?.conflict)
+        ? preview.localStorage.conflict
+        : [];
+
+const registeredSources =
+    window.BackupManager.getSources();
+
+for(const item of localStorageConflicts){
+
+    if(
+        !item ||
+        typeof item.key !== "string" ||
+        item.key === "oshi_app_children"
+    ){
+        continue;
+    }
+
+    const key = JSON.stringify([
+        "localStorage",
+        item.key
+    ]);
+
+    if(seen.has(key)){
+        continue;
+    }
+
+    seen.add(key);
+
+    const source = registeredSources.find(source =>
+        source.storage === "localStorage" &&
+        source.key === item.key
+    );
+
+    conflicts.push({
+
+        key: key,
+
+        path: ["localStorage"],
+
+        identity: item.key,
+
+        label: source
+            ? source.name
+            : item.key,
+
+        backup: item.backup,
+
+        current: item.current
+
+    });
+
+}
+
     if(conflicts.length === 0){
         return {};
     }
@@ -3853,10 +3940,9 @@ async function requestConflictChoices(preview){
 
                 choices[index] = option.value;
 
-                confirmButton.disabled =
-                    choices.length !== conflicts.length ||
-                    choices.some(value => !value);
 
+                confirmButton.disabled =
+    !conflicts.every((_, i) => !!choices[i]);
             });
 
             label.appendChild(radio);

@@ -3716,27 +3716,25 @@ if(
 
             /* 同じ内容なら取込済 */
 
-            if(
-                isSame(
-                    item.value,
-                    currentValue
-                )
-            ){
+if(isSame(item.value, currentValue)){
 
-                result.same.push(key);
+    result.same.push(key);
 
-            }else{
+}else{
 
-                /* 既存データとの違いは上書きせず保留 */
+    result.conflict.push({
 
-                result.conflict.push({
-                    key: key,
-                    backup: item.value,
-                    current: currentValue
-                });
+        key: key,
 
-            }
+        backup: item.value,
+        current: currentValue,
 
+        backupRawValue: item.rawValue,
+        currentRawValue: localStorage.getItem(key)
+
+    });
+
+}
         });
 
     return result;
