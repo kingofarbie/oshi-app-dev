@@ -240,11 +240,12 @@ function getSupportedRestoreItems(){
 
         }
 
-        return {
-            label: "保留",
-            canSelect: false,
-            detail: "比較できるデータがありません"
-        };
+return {
+    label: "復元データなし",
+    canSelect: false,
+    detail: "バックアップにも復元できるデータがありません"
+};
+
 
     }
 
