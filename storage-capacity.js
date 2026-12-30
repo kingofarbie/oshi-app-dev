@@ -19,12 +19,16 @@
 
 function formatStorageSize(bytes){
 
-    if(typeof bytes !== "number" || !Number.isFinite(bytes)){
-        return "取得できません";
+    if(
+        bytes === null ||
+        bytes === undefined ||
+        !Number.isFinite(bytes)
+    ){
+        return I18n.t("storageUnavailable");
     }
 
     if(bytes < 1024){
-        return bytes + " B";
+        return bytes.toFixed(0) + " B";
     }
 
     if(bytes < 1024 * 1024){
@@ -32,10 +36,12 @@ function formatStorageSize(bytes){
     }
 
     if(bytes < 1024 * 1024 * 1024){
-        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
     }
 
-    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    return (
+        bytes / (1024 * 1024 * 1024)
+    ).toFixed(2) + " GB";
 
 }
 
@@ -79,22 +85,18 @@ function getStorageWarningLevel(usage, quota){
 
 function getStorageWarningText(level){
 
-    if(level === "danger"){
-        return "🔴 保存容量が不足する可能性があります";
-    }
+    const messages = {
+        safe: "storageSafe",
+        warning: "storageWarning",
+        danger: "storageDanger",
+        unknown: "storageUnknown"
+    };
 
-    if(level === "warning"){
-        return "🟡 保存容量が少なくなっています";
-    }
-
-    if(level === "safe"){
-        return "🟢 保存容量に余裕があります";
-    }
-
-    return "⚪ 保存容量の状態を判定できません";
+    return I18n.t(
+        messages[level] || "storageUnknown"
+    );
 
 }
-
 
 function getStorageWarningColor(level){
 
@@ -114,66 +116,67 @@ function getStorageWarningColor(level){
 const STORAGE_KEY_LABELS = {
 
     "oshi_app_data": {
-        name: "アプリのメインデータ",
-        description: "予定・推し・お金・設定など"
+        name: "storageKeyMain",
+        description: "storageItemDescription"
     },
 
     "oshi_app_children": {
-        name: "家族・子ども関連データ",
-        description: "家族・子ども関連の保存情報"
+        name: "storageKeyChildren",
+        description: "storageItemDescription"
     },
 
     "oshi_app_children_selected": {
-        name: "選択中の家族情報",
-        description: "現在選択している家族の情報"
+        name: "storageKeyChildrenSelected",
+        description: "storageItemDescription"
     },
 
     "anniversary_color_history": {
-        name: "記念日カラー履歴",
-        description: "記念日表示に関するカラー情報"
+        name: "storageKeyAnniversary",
+        description: "storageItemDescription"
     },
 
     "oshi_notification_history": {
-        name: "通知履歴",
-        description: "通知に関する履歴"
+        name: "storageKeyNotification",
+        description: "storageItemDescription"
     },
 
     "favoriteMovieSort": {
-        name: "お気に入り動画の並び順",
-        description: "動画表示の並び順設定"
+        name: "storageKeyFavoriteMovie",
+        description: "storageItemDescription"
     },
 
     "calendarMovieSort": {
-        name: "カレンダー動画の並び順",
-        description: "動画表示の並び順設定"
+        name: "storageKeyCalendarMovie",
+        description: "storageItemDescription"
     },
 
     "favoritePhotoSort": {
-        name: "お気に入り写真の並び順",
-        description: "写真表示の並び順設定"
+        name: "storageKeyFavoritePhoto",
+        description: "storageItemDescription"
     },
 
     "calendarPhotoSort": {
-        name: "カレンダー写真の並び順",
-        description: "写真表示の並び順設定"
+        name: "storageKeyCalendarPhoto",
+        description: "storageItemDescription"
     },
 
     "theme": {
-        name: "背景テーマ",
-        description: "アプリ全体のテーマ設定"
+        name: "storageKeyTheme",
+        description: "storageItemDescription"
     },
 
     "oshi_last_page": {
-        name: "最後に開いたページ",
-        description: "次回起動時の表示ページ"
+        name: "storageKeyLastPage",
+        description: "storageItemDescription"
     },
 
     "oshi_last_planner_date": {
-        name: "最後に開いた手帳の日付",
-        description: "1日手帳の日付"
+        name: "storageKeyLastPlannerDate",
+        description: "storageItemDescription"
     }
 
 };
+
 
 
 function getLocalStorageUsage(){
@@ -195,21 +198,19 @@ function getLocalStorageUsage(){
 
             totalBytes += bytes;
 
-            const info = STORAGE_KEY_LABELS[key] || {
-
-                name: key,
-
-                description: "アプリ内で使用されている保存データ"
-
-            };
+            const info = STORAGE_KEY_LABELS[key];
 
             items.push({
 
                 key: key,
 
-                name: info.name,
+                name: info
+                    ? I18n.t(info.name)
+                    : key,
 
-                description: info.description,
+                description: info
+                    ? I18n.t(info.description)
+                    : I18n.t("storageItemDescription"),
 
                 bytes: bytes
 
@@ -242,38 +243,37 @@ function getLocalStorageUsage(){
 
 }
 
-
 /* =====================================================
    3. メインデータの内訳
 ===================================================== */
 
 const STORAGE_DATA_LABELS = {
 
-    events: "予定・スケジュール",
+    events: "storageDataEvents",
 
-    oshis: "推し情報",
+    oshis: "storageDataOshis",
 
-    oshiDetails: "推しの詳細情報",
+    oshiDetails: "storageDataOshiDetails",
 
-    money: "家計・推し活のお金",
+    money: "storageDataMoney",
 
-    settings: "アプリ設定",
+    settings: "storageDataSettings",
 
-    familySchedule: "家族スケジュール",
+    familySchedule: "storageDataFamilySchedule",
 
-    categories: "予定カテゴリ",
+    categories: "storageDataCategories",
 
-    templates: "持ち物テンプレート",
+    templates: "storageDataTemplates",
 
-    anniversaries: "記念日・誕生日",
+    anniversaries: "storageDataAnniversaries",
 
-    health: "健康関連データ",
+    health: "storageDataHealth",
 
-    sports: "スポーツ関連データ",
+    sports: "storageDataSports",
 
-    games: "試合関連データ",
+    games: "storageDataGames",
 
-    children: "家族・子ども関連データ"
+    children: "storageDataChildren"
 
 };
 
@@ -325,8 +325,10 @@ function getMainDataBreakdown(){
 
                 key: key,
 
-                name:
-                    STORAGE_DATA_LABELS[key] || key,
+                name: STORAGE_DATA_LABELS[key]
+    ? I18n.t(STORAGE_DATA_LABELS[key])
+    : key,
+
 
                 bytes: bytes
 
@@ -519,7 +521,7 @@ async function getIndexedDBMediaInfo(){
     ){
 
         result.error =
-            "このブラウザではデータベース一覧を取得できません";
+        I18n.t("storageDatabaseListUnavailable");
 
         return result;
 
@@ -541,7 +543,7 @@ async function getIndexedDBMediaInfo(){
         if(!exists){
 
             result.error =
-                "写真・動画用データベースが見つかりません";
+    I18n.t("storageDatabaseNotFound");
 
             return result;
 
@@ -693,7 +695,7 @@ async function getIndexedDBMediaInfo(){
         );
 
         result.error =
-            "IndexedDBの詳細を取得できませんでした";
+    I18n.t("storageDatabaseDetailsUnavailable");
 
     }
 
@@ -934,7 +936,8 @@ function createLocalStorageDetails(info){
 
     if(items.length === 0){
 
-        html = "<p>保存データはありません。</p>";
+        html =
+            `<p>${I18n.t("storageNoSavedData")}</p>`;
 
     }
 
@@ -966,7 +969,7 @@ function createLocalStorageDetails(info){
                     ">
 
                         <strong>
-                            メインデータの内訳
+                            ${I18n.t("storageMainBreakdown")}
                         </strong>
 
                 `;
@@ -977,7 +980,7 @@ function createLocalStorageDetails(info){
 
                         data.name,
 
-                        "oshi_app_data 内の保存データ",
+                        I18n.t("storageMainDataDescription"),
 
                         data.bytes
 
@@ -997,7 +1000,6 @@ function createLocalStorageDetails(info){
 
 }
 
-
 /* =====================================================
    11. IndexedDB 内訳表示
 ===================================================== */
@@ -1008,19 +1010,7 @@ function createIndexedDBDetails(info){
 
     let html = "";
 
-    if(!media.supported){
-
-        return `
-
-            <p>
-                ${storageCapacityEscape(media.error)}
-            </p>
-
-        `;
-
-    }
-
-    if(!media.found){
+    if(!media.supported || !media.found){
 
         return `
 
@@ -1035,16 +1025,16 @@ function createIndexedDBDetails(info){
     html += `
 
         <p>
-            写真・動画などのメディア保存用データベース
+            ${I18n.t("storageMediaDatabaseDescription")}
         </p>
 
         <p>
-            保存件数：
-            <strong>${media.count} 件</strong>
+            ${I18n.t("storageSavedCount")}：
+            <strong>${media.count}</strong>
         </p>
 
         <p>
-            データの推定サイズ：
+            ${I18n.t("storageEstimatedSize")}：
             <strong>${formatStorageSize(media.bytes)}</strong>
         </p>
 
@@ -1056,7 +1046,7 @@ function createIndexedDBDetails(info){
 
             store.name,
 
-            "IndexedDBの保存領域",
+            I18n.t("storageIndexedStoreDescription"),
 
             store.bytes
 
@@ -1065,7 +1055,8 @@ function createIndexedDBDetails(info){
         html += `
 
             <small style="color:#777;">
-                保存件数：${store.count} 件
+                ${I18n.t("storageSavedCount")}：
+                ${store.count}
             </small>
 
         `;
@@ -1075,8 +1066,7 @@ function createIndexedDBDetails(info){
     html += `
 
         <p style="font-size:12px;color:#777;">
-            ※データベース内の値を読み取った推定サイズです。
-            ブラウザが管理する実際の使用量とは異なる場合があります。
+            ${I18n.t("storageEstimateDisclaimer")}
         </p>
 
     `;
@@ -1084,7 +1074,6 @@ function createIndexedDBDetails(info){
     return html;
 
 }
-
 
 /* =====================================================
    12. 設定画面への容量表示
@@ -1100,7 +1089,7 @@ async function refreshStorageCapacity(){
     if(!result) return;
 
     result.textContent =
-        "容量情報を確認中...";
+        I18n.t("storageChecking");
 
     try{
 
@@ -1139,21 +1128,22 @@ async function refreshStorageCapacity(){
                     margin:8px 0;
                 ">
 
-                    ${percent.toFixed(1)}% 使用中
+                    ${percent.toFixed(1)}% ${I18n.t("storagePercentUsed")}
 
                 </div>
 
                 ${createStorageProgress(
 
-                    "ブラウザ全体の使用量",
+                    I18n.t("storageBrowserTotalUsage"),
 
                     usage,
 
                     quota,
 
-                    "使用量：" +
+                    I18n.t("storageUsageLabel") + "：" +
                     formatStorageSize(usage) +
-                    " ／ 最大容量の目安：" +
+                    " ／ " +
+                    I18n.t("storageMaxCapacityLabel") + "：" +
                     formatStorageSize(quota),
 
                     warning
@@ -1161,7 +1151,7 @@ async function refreshStorageCapacity(){
                 )}
 
                 <p>
-                    残り容量の目安：
+                    ${I18n.t("storageRemainingLabel")}：
                     <strong>
                         ${formatStorageSize(remaining)}
                     </strong>
@@ -1174,16 +1164,16 @@ async function refreshStorageCapacity(){
             overallHtml = `
 
                 <p>
-                    ブラウザ全体の容量情報を取得できませんでした。
+                    ${I18n.t("storageBrowserUnavailable")}
                 </p>
 
                 <p>
-                    使用量：
+                    ${I18n.t("storageUsageLabel")}：
                     ${formatStorageSize(usage)}
                 </p>
 
                 <p>
-                    最大容量：
+                    ${I18n.t("storageMaxCapacityLabel")}：
                     ${formatStorageSize(quota)}
                 </p>
 
@@ -1208,14 +1198,14 @@ async function refreshStorageCapacity(){
             </div>
 
             <p style="font-size:12px;color:#777;">
-                個別の最大容量はブラウザから取得できません。
+                ${I18n.t("storageLocalMaxUnavailable")}
             </p>
 
             ${createStorageDetailButton(
 
                 "storageLocalDetails",
 
-                "localStorageの内訳を見る"
+                I18n.t("storageLocalDetails")
 
             )}
 
@@ -1240,12 +1230,12 @@ async function refreshStorageCapacity(){
         let indexedUsageText =
             typeof indexedEstimate === "number"
                 ? formatStorageSize(indexedEstimate)
-                : "取得できません";
+                : I18n.t("storageUnavailable");
 
         let mediaUsageText =
             typeof media.bytes === "number"
                 ? formatStorageSize(media.bytes)
-                : "取得できません";
+                : I18n.t("storageUnavailable");
 
         const indexedHtml = `
 
@@ -1261,23 +1251,23 @@ async function refreshStorageCapacity(){
             </div>
 
             <p style="font-size:12px;color:#777;">
-                ブラウザ全体のIndexedDB使用量の目安
+                ${I18n.t("storageIndexedEstimate")}
             </p>
 
             <p>
-                アプリの写真・動画データ：
+                ${I18n.t("storageMediaLabel")}：
                 <strong>${mediaUsageText}</strong>
             </p>
 
             <p style="font-size:12px;color:#777;">
-                個別の最大容量は取得できない場合があります。
+                ${I18n.t("storageIndexedMaxUnavailable")}
             </p>
 
             ${createStorageDetailButton(
 
                 "storageIndexedDBDetails",
 
-                "IndexedDBの内訳を見る"
+                I18n.t("storageIndexedDetails")
 
             )}
 
@@ -1300,8 +1290,7 @@ async function refreshStorageCapacity(){
 
             actionText = `
                 <p style="color:#dc2626;font-weight:bold;">
-                    🔴 ブラウザ全体の保存容量が不足する可能性があります。
-                    保存データの整理を検討してください。
+                    🔴 ${I18n.t("storageActionDanger")}
                 </p>
             `;
 
@@ -1309,8 +1298,7 @@ async function refreshStorageCapacity(){
 
             actionText = `
                 <p style="color:#d97706;font-weight:bold;">
-                    🟡 ブラウザ全体の保存容量が少なくなっています。
-                    使用量の大きい保存データを確認してください。
+                    🟡 ${I18n.t("storageActionWarning")}
                 </p>
             `;
 
@@ -1318,7 +1306,7 @@ async function refreshStorageCapacity(){
 
             actionText = `
                 <p style="color:#16a34a;font-weight:bold;">
-                    🟢 現在、ブラウザ全体の保存容量には余裕があります。
+                    🟢 ${I18n.t("storageActionSafe")}
                 </p>
             `;
 
@@ -1326,8 +1314,7 @@ async function refreshStorageCapacity(){
 
             actionText = `
                 <p>
-                    ⚪ 容量不足の判定はできません。
-                    各保存場所の使用量を確認してください。
+                    ⚪ ${I18n.t("storageActionUnknown")}
                 </p>
             `;
 
@@ -1343,7 +1330,7 @@ async function refreshStorageCapacity(){
                 margin-bottom:16px;
             ">
 
-                <h3>💾 保存容量の状態</h3>
+                <h3>💾 ${I18n.t("storageTitle")}</h3>
 
                 <p style="
                     font-weight:bold;
@@ -1389,13 +1376,15 @@ async function refreshStorageCapacity(){
                 background:rgba(128,128,128,0.08);
             ">
 
-                <h4>🔎 対応が必要な場所</h4>
+                <h4>🔎 ${I18n.t("storageAction")}</h4>
 
                 ${actionText}
 
                 <p style="font-size:12px;color:#777;">
-                    最終確認：
-                    ${new Date(info.checkedAt).toLocaleString("ja-JP")}
+                    ${I18n.t("storageLastCheckedLabel")}：
+                    ${new Date(info.checkedAt).toLocaleString(
+                        document.documentElement.lang || "ja"
+                    )}
                 </p>
 
             </div>
@@ -1407,9 +1396,8 @@ async function refreshStorageCapacity(){
                 margin-top:12px;
             ">
 
-                ※容量はブラウザによる推定値です。
-                個別の保存場所の上限は取得できない場合があります。
-                この機能は確認専用で、保存データの変更・削除は行いません。
+                ${I18n.t("storageEstimateNote")}
+                ${I18n.t("storageReadOnly")}
 
             </p>
 
@@ -1423,7 +1411,7 @@ async function refreshStorageCapacity(){
         );
 
         result.textContent =
-            "容量情報を取得できませんでした。";
+            I18n.t("storageUnavailable");
 
     }
 
