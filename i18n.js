@@ -325,6 +325,32 @@ function translatePage(){
         select.value = currentLanguage;
     }
 
+
+        // 現在の言語に合わせて国旗を更新
+    const flags = {
+        ja: "🇯🇵",
+        en: "🇺🇸",
+        ko: "🇰🇷",
+        "zh-CN": "🇨🇳",
+        "zh-TW": "🇹🇼",
+        es: "🇪🇸",
+        fr: "🇫🇷",
+        de: "🇩🇪",
+        "pt-BR": "🇧🇷",
+        th: "🇹🇭"
+    };
+
+    const flagButton =
+        document.getElementById("languageFlagButton");
+
+    if(flagButton){
+        flagButton.textContent =
+            flags[currentLanguage] || "🇯🇵";
+    }
+
+
+
+
 }
 
 /* =====================================================
@@ -368,13 +394,6 @@ function changeLanguage(language){
             flags[currentLanguage] || "🇯🇵";
     }
 
-    // 選択リストを閉じる
-    const select =
-        document.getElementById("languageSelect");
-
-    if(select){
-        select.style.display = "none";
-    }
 
     translatePage();
 
