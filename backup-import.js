@@ -3785,6 +3785,25 @@ if(isSame(item.value, currentValue)){
 }
         });
 
+
+
+console.log("【localStorage比較結果】", {
+    add: result.add.map(item => ({
+        key: item.key,
+        value: item.value
+    })),
+    conflict: result.conflict.map(item => ({
+        key: item.key,
+        backup: item.backup,
+        current: item.current
+    })),
+    invalid: result.invalid
+});
+
+
+
+
+
     return result;
 
 }
