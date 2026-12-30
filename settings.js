@@ -289,9 +289,8 @@ function loadAppTitle(){
 
     const data = db.load();
 
-    const title =
-        data.settings?.appTitle ||
-        "推し活日記";
+    const customTitle =
+        data.settings?.appTitle || "";
 
     const titleElement =
         document.getElementById("app-title");
@@ -299,27 +298,23 @@ function loadAppTitle(){
     if(titleElement){
 
         titleElement.textContent =
-            title;
+            customTitle || I18n.t("appTitle");
 
-        titleElement.style.visibility = 
+        titleElement.style.visibility =
             "visible";
 
     }
 
     const input =
-        document.getElementById(
-            "appTitleInput"
-        );
+        document.getElementById("appTitleInput");
 
     if(input){
 
-        input.value =
-            title;
+        input.value = customTitle;
 
     }
 
 }
-
 
 /* =====================
    📖 アプリタイトル保存
@@ -338,9 +333,8 @@ function saveAppTitle(){
 
     const title =
         input.value.trim();
-
-    const finalTitle =
-        title || "推し活日記";
+    
+    const finalTitle = title;
 
     const data =
         db.load();
@@ -366,12 +360,13 @@ function saveAppTitle(){
             "app-title"
         );
 
-    if(titleElement){
+if(titleElement){
 
-        titleElement.textContent =
-            finalTitle;
+    titleElement.textContent =
+        finalTitle || I18n.t("appTitle");
 
-    }
+}
+
 
 }
 

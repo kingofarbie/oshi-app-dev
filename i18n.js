@@ -312,11 +312,44 @@ function translatePage(){
     document.documentElement.lang =
         currentLanguage;
 
-    const title = document.getElementById("app-title");
 
-    if(title){
-        title.textContent = t("appTitle");
+
+const title = document.getElementById("app-title");
+
+if(title){
+
+    let customTitle = "";
+
+    try{
+
+        const raw =
+            localStorage.getItem("oshi_app_data");
+
+        if(raw){
+
+            const data = JSON.parse(raw);
+
+            customTitle =
+                data?.settings?.appTitle || "";
+
+        }
+
+    }catch(error){
+
+        console.warn(
+            "カスタムタイトルの読み込みに失敗しました",
+            error
+        );
+
     }
+
+    title.textContent =
+        customTitle || t("appTitle");
+
+}
+
+
+
 
     const select =
         document.getElementById("languageSelect");
