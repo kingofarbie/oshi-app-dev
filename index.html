@@ -159,7 +159,20 @@
 
     <h1 id="app-title">推し活日記</h1>
 
-    <!-- 言語切り替え -->
+<!-- 言語切り替え -->
+
+<div id="languageSwitcher">
+
+    <button
+        type="button"
+        id="languageFlagButton"
+        onclick="toggleLanguageList()"
+        aria-label="言語を選択">
+
+        🇯🇵
+
+    </button>
+
     <select
         id="languageSelect"
         onchange="changeLanguage(this.value)"
@@ -177,6 +190,10 @@
         <option value="th">🇹🇭 ไทย</option>
 
     </select>
+
+</div>
+
+
 
 </div>
 
