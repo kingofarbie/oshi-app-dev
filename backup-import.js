@@ -2658,6 +2658,8 @@ function compareAdditive(backup, current, path, comparison){
 
 function compareLocalStorage(backupStorage){
 
+    console.log("【確認】compareLocalStorage 実行");
+
     const result = {
         add: [],
         same: [],
