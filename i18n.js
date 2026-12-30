@@ -346,6 +346,36 @@ function changeLanguage(language){
         );
     } catch(e) {}
 
+    // 国旗を更新
+    const flags = {
+        ja: "🇯🇵",
+        en: "🇺🇸",
+        ko: "🇰🇷",
+        "zh-CN": "🇨🇳",
+        "zh-TW": "🇹🇼",
+        es: "🇪🇸",
+        fr: "🇫🇷",
+        de: "🇩🇪",
+        "pt-BR": "🇧🇷",
+        th: "🇹🇭"
+    };
+
+    const flagButton =
+        document.getElementById("languageFlagButton");
+
+    if(flagButton){
+        flagButton.textContent =
+            flags[currentLanguage] || "🇯🇵";
+    }
+
+    // 選択リストを閉じる
+    const select =
+        document.getElementById("languageSelect");
+
+    if(select){
+        select.style.display = "none";
+    }
+
     translatePage();
 
     window.dispatchEvent(
@@ -357,6 +387,7 @@ function changeLanguage(language){
     );
 
 }
+
 
 /* =====================================================
    外部公開
