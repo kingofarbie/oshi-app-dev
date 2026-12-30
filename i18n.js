@@ -411,6 +411,22 @@ window.I18n = {
 
 window.changeLanguage = changeLanguage;
 
+
+window.toggleLanguageList = function(){
+
+    const select =
+        document.getElementById("languageSelect");
+
+    if(!select) return;
+
+    select.style.display =
+        select.style.display === "block"
+            ? "none"
+            : "block";
+
+};
+
+
 /* =====================================================
    起動
 ===================================================== */
