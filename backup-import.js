@@ -1492,17 +1492,31 @@ const arrayKeys = [
         );
     }
 
-    /* --------------------------------
-       設定
-    -------------------------------- */
 
-    if(hasOwn(backupMain, "settings")){
-        result.items.settings = compareMap(
-            backupMain.settings,
-            currentData.settings,
-            "設定"
-        );
-    }
+
+/* --------------------------------
+   設定
+   ・planはサーバー側の会員資格を正とする
+   ・バックアップからplanを復元しない
+   ・それ以外の設定は通常どおり比較
+-------------------------------- */
+
+if(hasOwn(backupMain, "settings")){
+
+    const backupSettings = {
+        ...backupMain.settings
+    };
+
+    /* 会員プラン情報は比較対象から除外 */
+    delete backupSettings.plan;
+
+    result.items.settings = compareMap(
+        backupSettings,
+        currentData.settings,
+        "設定"
+    );
+}
+
 
     /* --------------------------------
        お気に入り
