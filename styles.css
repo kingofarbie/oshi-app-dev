@@ -854,3 +854,64 @@ button[style*="background"],
     z-index:4;
 }
 
+
+/* =========================
+   言語切り替え
+   メニューの左隣に国旗だけ表示
+========================= */
+
+#languageSwitcher{
+    position:absolute;
+    right:62px;
+    top:50%;
+    transform:translateY(-50%);
+    width:40px;
+    height:40px;
+    z-index:4;
+}
+
+#languageFlagButton{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    width:40px;
+    height:40px;
+
+    padding:0;
+    margin:0;
+
+    font-size:23px;
+    line-height:1;
+
+    background:transparent;
+    border:none;
+    border-radius:8px;
+
+    cursor:pointer;
+}
+
+/* 選択リストは通常時は隠す */
+#languageSelect{
+    display:none;
+
+    position:absolute;
+    right:0;
+    top:44px;
+
+    width:160px;
+    max-width:160px;
+
+    margin:0;
+    padding:8px;
+
+    font-size:14px;
+
+    background:#ffffff;
+    color:#222222;
+
+    border:1px solid #dddddd;
+    border-radius:10px;
+
+    z-index:10001;
+}
