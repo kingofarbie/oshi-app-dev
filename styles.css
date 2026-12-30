@@ -856,8 +856,7 @@ button[style*="background"],
 
 
 /* =========================
-   言語切り替え
-   メニューの左隣に国旗だけ表示
+   言語選択メニュー
 ========================= */
 
 #languageSwitcher{
@@ -867,7 +866,7 @@ button[style*="background"],
     transform:translateY(-50%);
     width:40px;
     height:40px;
-    z-index:4;
+    z-index:10002;
 }
 
 #languageFlagButton{
@@ -878,40 +877,53 @@ button[style*="background"],
     width:40px;
     height:40px;
 
-    padding:0;
     margin:0;
+    padding:0;
 
     font-size:23px;
-    line-height:1;
-
     background:transparent;
     border:none;
     border-radius:8px;
-
-    cursor:pointer;
 }
 
-/* 選択リストは通常時は隠す */
+/* 言語リスト */
 #languageSelect{
     display:none;
 
     position:absolute;
-    right:0;
     top:44px;
+    right:0;
 
-    width:160px;
-    max-width:160px;
+    width:180px;
+    max-height:70vh;
+    overflow-y:auto;
 
-    margin:0;
-    padding:8px;
-
-    font-size:14px;
+    padding:6px;
 
     background:#ffffff;
-    color:#222222;
-
     border:1px solid #dddddd;
-    border-radius:10px;
+    border-radius:12px;
 
-    z-index:10001;
+    box-shadow:0 5px 18px rgba(0,0,0,.2);
+}
+
+/* リスト内の言語ボタン */
+#languageSelect button{
+    display:block;
+
+    width:100%;
+    margin:0;
+    padding:11px 10px;
+
+    text-align:left;
+    font-size:14px;
+
+    color:#222222;
+    background:#ffffff;
+    border:none;
+    border-radius:7px;
+}
+
+#languageSelect button:active{
+    background:#f2f2f2;
 }
