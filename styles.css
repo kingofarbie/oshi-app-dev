@@ -890,14 +890,15 @@ button[style*="background"],
 #languageSelect{
     display:none;
 
-    position:absolute;
-    top:44px;
-    right:0;
+    position:fixed;
+    top:60px;
+    right:62px;
 
     width:180px;
     max-height:70vh;
     overflow-y:auto;
 
+    margin:0;
     padding:6px;
 
     background:#ffffff;
@@ -905,6 +906,7 @@ button[style*="background"],
     border-radius:12px;
 
     box-shadow:0 5px 18px rgba(0,0,0,.2);
+    z-index:99999;
 }
 
 /* リスト内の言語ボタン */
