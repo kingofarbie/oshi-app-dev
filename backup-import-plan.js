@@ -3266,6 +3266,15 @@ console.log("【写真配置・候補生成直後】", {
     }
 
 
+console.log(
+    "【アプリ設定の競合確認】",
+    preview.localStorage.conflict.map(item => ({
+        key: item.key,
+        backup: item.backup,
+        current: item.current
+    }))
+);
+
 
     /* =================================================
    通常のlocalStorage競合・置き換え候補を作成
