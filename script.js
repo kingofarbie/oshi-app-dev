@@ -34,14 +34,6 @@ let selectedOshiId = null;
 let currentDetailEventId = null;
 
 
-/* =====================
-   DB
-===================== */
-
-
-
-
-
 
 /* =====================
    推しマスタ読込
@@ -72,8 +64,6 @@ async function loadMaster(){
     }
 
 }
-
-
 
 
 /* =====================
