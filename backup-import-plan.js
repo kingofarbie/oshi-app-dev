@@ -3388,6 +3388,85 @@ for(const item of preview.localStorage.conflict){
 
 
 
+/* =================================================
+   PC側が空だった項目を安全な置き換え候補にする
+================================================= */
+
+for(const item of preview.localStorage.add){
+
+    if(
+        !item ||
+        item.replaceEmpty !== true ||
+        typeof item.key !== "string"
+    ){
+        continue;
+    }
+
+    /* 子どもデータは専用処理のため除外 */
+
+    if(
+        item.key === "oshi_app_children" ||
+        item.key === "oshi_app_children_selected"
+    ){
+        continue;
+    }
+
+    if(typeof item.currentRawValue !== "string"){
+        throw new Error(
+            "空データの元の保存状態を確認できません: " +
+            item.key
+        );
+    }
+
+    if(typeof item.rawValue !== "string"){
+        throw new Error(
+            "バックアップ側の保存データが不正です: " +
+            item.key
+        );
+    }
+
+    /* バックアップの保存文字列を検証 */
+
+    let parsedBackup;
+
+    try{
+
+        parsedBackup = JSON.parse(item.rawValue);
+
+    }catch(error){
+
+        throw new Error(
+            "バックアップ側のデータを解析できません: " +
+            item.key
+        );
+
+    }
+
+    if(
+        toJSON(parsedBackup) !==
+        toJSON(item.value)
+    ){
+        throw new Error(
+            "バックアップ側の保存文字列とデータが一致しません: " +
+            item.key
+        );
+    }
+
+    /* 空の保存先だけを置き換え対象にする */
+
+    localStorageReplace.push({
+
+        key: item.key,
+
+        rawValue: item.rawValue,
+
+        expectedCurrentRawValue:
+            item.currentRawValue
+
+    });
+
+}
+
     /* -----------------------------------------------
        読み取り専用の取り込み計画
     ----------------------------------------------- */
@@ -3405,8 +3484,13 @@ for(const item of preview.localStorage.conflict){
         mainDataCandidate:
             built.candidate,
 
+
         localStorageAdd:
-            cloneJSON(preview.localStorage.add),
+        cloneJSON(
+        preview.localStorage.add.filter(item =>
+            !item || item.replaceEmpty !== true
+        )
+    ),
 
         localStorageReplace:
             cloneJSON(localStorageReplace),
@@ -3512,8 +3596,12 @@ for(const item of preview.localStorage.conflict){
             mediaAddCandidates:
                 preview.media.add.length,
 
-            localStorageAddCandidates:
-                preview.localStorage.add.length,
+
+
+                localStorageAddCandidates:
+    preview.localStorage.add.filter(item =>
+        !item || item.replaceEmpty !== true
+    ).length,
 
             errors:
                 built.errors.length

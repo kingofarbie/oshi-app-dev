@@ -3714,6 +3714,52 @@ if(
 
             }
 
+
+            /* PC側が空の入れ物で、バックアップ側にデータがある場合 */
+
+const currentIsEmptyArray =
+    Array.isArray(currentValue) &&
+    currentValue.length === 0;
+
+const currentIsEmptyObject =
+    currentValue !== null &&
+    typeof currentValue === "object" &&
+    !Array.isArray(currentValue) &&
+    Object.keys(currentValue).length === 0;
+
+const backupHasArrayData =
+    Array.isArray(item.value) &&
+    item.value.length > 0;
+
+const backupHasObjectData =
+    item.value !== null &&
+    typeof item.value === "object" &&
+    !Array.isArray(item.value) &&
+    Object.keys(item.value).length > 0;
+
+if(
+    (currentIsEmptyArray && backupHasArrayData) ||
+    (currentIsEmptyObject && backupHasObjectData)
+){
+
+    result.add.push({
+
+        key: key,
+
+        value: item.value,
+        rawValue: item.rawValue,
+
+        currentRawValue: currentRaw,
+        replaceEmpty: true
+
+    });
+
+    return;
+
+}
+
+
+
             /* 同じ内容なら取込済 */
 
 if(isSame(item.value, currentValue)){
