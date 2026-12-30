@@ -1081,6 +1081,20 @@ function createIndexedDBDetails(info){
 
 async function refreshStorageCapacity(){
 
+console.log(
+    "現在の言語:",
+    I18n.getLanguage()
+);
+
+console.log(
+    "保存容量翻訳テスト:",
+    I18n.t("storageKeyMain"),
+    I18n.t("storageNoSavedData"),
+    I18n.t("storageMediaDatabaseDescription")
+);
+
+
+
     const result =
         document.getElementById(
             "storageCapacityResult"
