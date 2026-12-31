@@ -983,4 +983,22 @@ function closeFavoritePhotos() {
     if (homeTab) {
         homeTab.classList.add("active");
     }
+
 }
+
+/* =====================
+   言語変更時にホームを再翻訳
+===================== */
+
+window.addEventListener(
+    "languageChanged",
+    function(){
+
+        displayHomeSchedule();
+        displayUpcomingEvents();
+        displayFavoritePhotoCard();
+        favoritePhotoUpdateHomeCount();
+        displayCountdown();
+
+    }
+);
