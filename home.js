@@ -178,7 +178,8 @@ function eventStartDate(e){
         if(list.length === 0){
 
             box.innerHTML =
-                "該当なし";
+            I18n.t("noMatchingEvents");
+
 
             return;
 
@@ -342,8 +343,10 @@ function displayUpcomingEvents(){
 
     if(events.length === 0){
 
-        box.innerHTML = "該当なし";
-        return;
+        box.innerHTML =
+    I18n.t("noMatchingEvents");
+
+    return;
 
     }
 
@@ -548,16 +551,11 @@ async function displayFavoritePhotoCard(){
         displayPhotos.length === 0
     ){
 
-        box.innerHTML = `
-
-            <div
-                class="favorite-photo-empty">
-
-                ⭐ お気に入り写真はありません
-
-            </div>
-
-        `;
+box.innerHTML = `
+    <div class="favorite-photo-empty">
+        ${I18n.t("noFavoritePhotos")}
+    </div>
+`;
 
         return;
 
@@ -794,7 +792,9 @@ function displayCountdown() {
 
     if(!next){
 
-        box.innerHTML = "予定はありません";
+        box.innerHTML =
+        I18n.t("noUpcomingEvents");
+
         box.style.background = "";
         box.style.border = "";
 
@@ -827,20 +827,26 @@ function displayCountdown() {
             (diff % 3600000) / 60000
         );
 
-    let countdownText = "";
 
-    if(days >= 1){
+let countdownText = "";
 
-        countdownText =
-            `あと <span class="countdown-number-large">${days}</span>日`;
+if(days >= 1){
 
-    }
-    else{
+    countdownText =
+        I18n.t("countdownDays")
+        .replace("{days}", days);
 
-        countdownText =
-            `あと <span class="countdown-number-large">${hours}</span>時間 <span class="countdown-number-large">${mins}</span>分`;
+}
+else{
 
-    }
+    countdownText =
+        I18n.t("countdownHours")
+        .replace("{hours}", hours)
+        .replace("{minutes}", mins);
+
+}
+
+
 
     const category =
         getCategoryInfo(next.category);
@@ -848,12 +854,24 @@ function displayCountdown() {
     const icon =
         category?.icon || "📌";
 
-    const dateText =
-        `${start.getMonth() + 1}月` +
-        `${start.getDate()}日` +
-        ` ${String(start.getHours()).padStart(2, "0")}:` +
-        `${String(start.getMinutes()).padStart(2, "0")}まで`;
+const formattedDate =
+    new Intl.DateTimeFormat(
+        I18n.getLanguage(),
+        {
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+        }
+    ).format(start);
 
+const dateText =
+    I18n.t("countdownUntil")
+    .replace("{date}", formattedDate);
+
+
+    
     let cardClass = "";
 
     if(days === 1){

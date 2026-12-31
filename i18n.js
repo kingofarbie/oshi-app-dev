@@ -611,18 +611,98 @@ const TRANSLATIONS = {
 
 
 
-const noMatchingEventsTranslations = {
-    ja: "該当する予定はありません",
-    en: "No matching events",
-    ko: "해당하는 일정이 없습니다",
-    "zh-CN": "没有符合条件的日程",
-    "zh-TW": "沒有符合條件的行程",
-    es: "No hay eventos coincidentes",
-    fr: "Aucun événement correspondant",
-    de: "Keine passenden Termine",
-    "pt-BR": "Nenhum evento correspondente",
-    th: "ไม่มีกำหนดการที่ตรงกัน"
+
+const homeTranslations = {
+    ja: {
+        noMatchingEvents: "該当する予定はありません",
+        noFavoritePhotos: "⭐ お気に入り写真はありません",
+        noUpcomingEvents: "予定はありません",
+        countdownDays: "あと {days}日",
+        countdownHours: "あと {hours}時間 {minutes}分",
+        countdownUntil: "{date}まで"
+    },
+    en: {
+        noMatchingEvents: "No matching events",
+        noFavoritePhotos: "⭐ No favorite photos",
+        noUpcomingEvents: "No upcoming events",
+        countdownDays: "{days} days left",
+        countdownHours: "{hours} hours {minutes} minutes left",
+        countdownUntil: "Until {date}"
+    },
+    ko: {
+        noMatchingEvents: "해당하는 일정이 없습니다",
+        noFavoritePhotos: "⭐ 즐겨찾는 사진이 없습니다",
+        noUpcomingEvents: "예정된 일정이 없습니다",
+        countdownDays: "{days}일 남음",
+        countdownHours: "{hours}시간 {minutes}분 남음",
+        countdownUntil: "{date}까지"
+    },
+    "zh-CN": {
+        noMatchingEvents: "没有符合条件的日程",
+        noFavoritePhotos: "⭐ 没有收藏的照片",
+        noUpcomingEvents: "没有即将到来的日程",
+        countdownDays: "还有{days}天",
+        countdownHours: "还有{hours}小时{minutes}分钟",
+        countdownUntil: "截止至{date}"
+    },
+    "zh-TW": {
+        noMatchingEvents: "沒有符合條件的行程",
+        noFavoritePhotos: "⭐ 沒有收藏的照片",
+        noUpcomingEvents: "沒有即將到來的行程",
+        countdownDays: "還有{days}天",
+        countdownHours: "還有{hours}小時{minutes}分鐘",
+        countdownUntil: "直到{date}"
+    },
+    es: {
+        noMatchingEvents: "No hay eventos coincidentes",
+        noFavoritePhotos: "⭐ No hay fotos favoritas",
+        noUpcomingEvents: "No hay próximos eventos",
+        countdownDays: "Faltan {days} días",
+        countdownHours: "Faltan {hours} horas y {minutes} minutos",
+        countdownUntil: "Hasta {date}"
+    },
+    fr: {
+        noMatchingEvents: "Aucun événement correspondant",
+        noFavoritePhotos: "⭐ Aucune photo favorite",
+        noUpcomingEvents: "Aucun événement à venir",
+        countdownDays: "Dans {days} jours",
+        countdownHours: "Dans {hours} heures et {minutes} minutes",
+        countdownUntil: "Jusqu'au {date}"
+    },
+    de: {
+        noMatchingEvents: "Keine passenden Termine",
+        noFavoritePhotos: "⭐ Keine Lieblingsfotos",
+        noUpcomingEvents: "Keine bevorstehenden Termine",
+        countdownDays: "Noch {days} Tage",
+        countdownHours: "Noch {hours} Stunden und {minutes} Minuten",
+        countdownUntil: "Bis {date}"
+    },
+    "pt-BR": {
+        noMatchingEvents: "Nenhum evento correspondente",
+        noFavoritePhotos: "⭐ Nenhuma foto favorita",
+        noUpcomingEvents: "Nenhum evento próximo",
+        countdownDays: "Faltam {days} dias",
+        countdownHours: "Faltam {hours} horas e {minutes} minutos",
+        countdownUntil: "Até {date}"
+    },
+    th: {
+        noMatchingEvents: "ไม่มีกำหนดการที่ตรงกัน",
+        noFavoritePhotos: "⭐ ไม่มีรูปภาพโปรด",
+        noUpcomingEvents: "ไม่มีกำหนดการที่กำลังจะมาถึง",
+        countdownDays: "อีก {days} วัน",
+        countdownHours: "อีก {hours} ชั่วโมง {minutes} นาที",
+        countdownUntil: "ถึง {date}"
+    }
 };
+
+Object.keys(homeTranslations).forEach(language => {
+    Object.assign(
+        TRANSLATIONS[language],
+        homeTranslations[language]
+    );
+});
+
+
 
 Object.keys(noMatchingEventsTranslations).forEach(language => {
     TRANSLATIONS[language].noMatchingEvents =
