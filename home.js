@@ -947,9 +947,13 @@ function openFavoritePhotoPage(){
 
     page.classList.add("active");
 
+    // 現在の言語でページを翻訳
+    I18n.translatePage();
+
     favoritePhotoRender();
 
 }
+
 
 /* =================================
    ⭐ お気に入り写真を閉じてホームへ戻る
