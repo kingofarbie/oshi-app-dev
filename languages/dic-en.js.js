@@ -14,7 +14,7 @@ window.OSHI_DICTIONARIES.en = {
     ===================== */
 
     appTitle: "Oshi Activity Diary",
-    home: "Home",
+    home: "TEST HOME",
     planner: "Daily Planner",
     calendar: "Calendar",
     oshi: "Favorites",
