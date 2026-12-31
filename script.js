@@ -2895,6 +2895,10 @@ async function(){
         "home.html"
     );
 
+    /* ホームHTMLを現在の言語に翻訳 */
+    I18n.translatePage();
+
+
     /* =====================
        ホームHTMLが入った直後に
        ホームを表示
