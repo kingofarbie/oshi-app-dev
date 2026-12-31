@@ -507,10 +507,10 @@ async function favoritePhotoRender(){
             <div class="favorites-empty">
                 📷
                 <br>
-                お気に入り写真はありません
+                ${I18n.t("noFavoritePhotos")}
             </div>
         `;
-
+        
         return;
 
     }

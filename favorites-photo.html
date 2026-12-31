@@ -2,42 +2,53 @@
 
     <div class="favorite-photo-header">
 
-        <h2>⭐ お気に入り写真</h2>
+        <h2 data-i18n="favoritePhotosTitle">
+        ⭐ お気に入り写真
+        </h2>
 
 <div class="favorite-photo-actions">
 
     <button
         type="button"
-        onclick="favoritePhotoOpenPicker()">
+        onclick="favoritePhotoOpenPicker()"
+        title="写真を追加"
+        data-i18n-title="favoritePhotoAdd">
         ＋
     </button>
 
     <button
         type="button"
-        onclick="favoritePhotoDeleteMode()">
+        onclick="favoritePhotoDeleteMode()"
+        title="写真を削除"
+        data-i18n-title="favoritePhotoDelete">
         🗑
     </button>
 
     <button
         type="button"
-        onclick="favoritePhotoShareMode()">
+        onclick="favoritePhotoShareMode()"
+        title="写真を共有"
+        data-i18n-title="favoritePhotoShare">
         📤
     </button>
 
     <button
         type="button"
-        onclick="favoritePhotoSortMode()">
+        onclick="favoritePhotoSortMode()"
+        title="写真を並べ替え"
+        data-i18n-title="favoritePhotoSort">
         🔀
     </button>
 
     <button
         type="button"
-        onclick="closeFavoritePhotos()">
+        onclick="closeFavoritePhotos()"
+        title="閉じる"
+        data-i18n-title="close">
         ✕
     </button>
 
 </div>
-
 
     </div>
 
