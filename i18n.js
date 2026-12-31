@@ -2033,14 +2033,15 @@ let currentLanguage = getInitialLanguage();
 function t(key){
 
     const current =
-        TRANSLATIONS[currentLanguage];
+        window.OSHI_DICTIONARIES[currentLanguage];
 
     if(current && current[key] !== undefined){
         return current[key];
     }
 
-    return TRANSLATIONS.ja[key] ?? key;
+    return window.OSHI_DICTIONARIES.ja[key] ?? key;
 }
+
 
 /* =====================================================
    HTML翻訳
@@ -2059,7 +2060,7 @@ function translatePage(){
 
             const value =
                 dictionary[key] ??
-                TRANSLATIONS.ja[key];
+                window.OSHI_DICTIONARIES.ja[key]
 
             if(value !== undefined){
                 element.textContent = value;
@@ -2077,7 +2078,7 @@ function translatePage(){
 
             const value =
                 dictionary[key] ??
-                TRANSLATIONS.ja[key];
+                window.OSHI_DICTIONARIES.ja[key]
 
             if(value !== undefined){
                 element.placeholder = value;
@@ -2094,7 +2095,7 @@ function translatePage(){
 
             const value =
                 dictionary[key] ??
-                TRANSLATIONS.ja[key];
+                window.OSHI_DICTIONARIES.ja[key]
 
             if(value !== undefined){
                 element.setAttribute("aria-label", value);
@@ -2111,7 +2112,7 @@ function translatePage(){
 
             const value =
                 dictionary[key] ??
-                TRANSLATIONS.ja[key];
+                window.OSHI_DICTIONARIES.ja[key]
 
             if(value !== undefined){
                 element.setAttribute("title", value);
