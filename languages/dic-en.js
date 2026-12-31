@@ -249,6 +249,32 @@ window.OSHI_DICTIONARIES.en = {
     plannerAdd: "＋ Add",
     plannerToday: "📅 Today",
 
+
+    plannerContinueFromPrevious: "🔁 Continues from previous day",
+    plannerContinueToNext: "🔁 Continues to next day",
+    plannerCrossesMidnight: "📅 Overnight event",
+    plannerEdit: "✏️ Edit",
+    plannerDelete: "🗑️ Delete",
+    plannerCancel: "✖️ Cancel",
+    plannerNow: "● Now",
+
+
+
+    /* =====================
+       予定の共有情報
+    ===================== */
+
+    plannerShareSent: "📤 Shared",
+    plannerShareRecipients: "👥 Shared with:",
+    plannerShareDate: "🕒 Shared at:",
+    plannerShareReceived: "📥 Shared event imported",
+    plannerShareSender: "👤 Sender:",
+    plannerShareReceivedDate: "🕒 Received at:",
+    plannerShareUnknown: "Unknown",
+
+    plannerDrawingPlaceholder: "Add a handwritten note here",
+    plannerNotePlaceholder: "Add a note here",
+
     /* =====================
        Other
     ===================== */

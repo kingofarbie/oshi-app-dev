@@ -757,9 +757,37 @@ function showPlanner(date, fromCalendar = false){
 
     }
 
-    const week = [
-        "日", "月", "火", "水", "木", "金", "土"
-    ];
+/* =====================
+   現在の言語に合わせた日付表示
+===================== */
+
+const language = I18n.getLanguage();
+
+const localeMap = {
+    ja: "ja-JP",
+    en: "en-US",
+    ko: "ko-KR",
+    "zh-CN": "zh-CN",
+    "zh-TW": "zh-TW",
+    es: "es-ES",
+    fr: "fr-FR",
+    de: "de-DE",
+    "pt-BR": "pt-BR",
+    th: "th-TH"
+};
+
+const plannerDateText =
+    new Intl.DateTimeFormat(
+        localeMap[language] || "ja-JP",
+        {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            weekday: "long",
+            calendar: "gregory"
+        }
+    ).format(d);
+
 
     /* =====================
        タイトル
@@ -767,8 +795,9 @@ function showPlanner(date, fromCalendar = false){
 
     title.innerHTML = `
         <div class="planner-date-title">
-            📅 ${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日(${week[d.getDay()]})
+            📅 ${plannerDateText}
         </div>
+
 
         ${
             holiday
@@ -1351,7 +1380,7 @@ for(
                 class="planner-now-line"
                 style="top:${top}px;"
             >
-                ● 現在
+                ${I18n.t("plannerNow")}
             </div>
         `;
 
@@ -1435,7 +1464,7 @@ for(
 
             continuationHtml = `
                 <div class="planner-continuation-label">
-                    🔁 前日から継続中
+                    ${I18n.t("plannerContinueFromPrevious")}
                 </div>
             `;
 
@@ -1444,7 +1473,7 @@ for(
 
             continuationHtml = `
                 <div class="planner-continuation-label">
-                    🔁 翌日以降も継続
+                    ${I18n.t("plannerContinueToNext")}
                 </div>
             `;
 
@@ -1453,7 +1482,7 @@ for(
 
             continuationHtml = `
                 <div class="planner-continuation-label">
-                    📅 日をまたぐ予定
+                    ${I18n.t("plannerCrossesMidnight")}
                 </div>
             `;
 
@@ -1471,7 +1500,7 @@ for(
                         <div class="planner-share-info planner-share-sent">
 
                             <div>
-                                📤 共有済み
+                                ${I18n.t("plannerShareSent")}
                             </div>
 
                             ${
@@ -1479,7 +1508,7 @@ for(
                                 e.shareInfo.recipients.length > 0
                                     ? `
                                         <div>
-                                            👥 共有先：
+                                            ${I18n.t("plannerShareRecipients")}
                                             ${
                                                 Array.isArray(e.shareInfo.recipients)
                                                     ? e.shareInfo.recipients.join("、")
@@ -1494,7 +1523,7 @@ for(
                                 e.shareInfo.sharedAt
                                     ? `
                                         <div>
-                                            🕒 共有日時：
+                                            ${I18n.t("plannerShareDate")}
                                             ${formatShareDateTime(e.shareInfo.sharedAt)}
                                         </div>
                                       `
@@ -1512,19 +1541,19 @@ for(
                         <div class="planner-share-info planner-share-received">
 
                             <div>
-                                📥 共有予定を取り込みました
+                                ${I18n.t("plannerShareReceived")}
                             </div>
 
                             <div>
-                                👤 発信者：
-                                ${e.shareInfo?.sender || "不明"}
+                                ${I18n.t("plannerShareSender")}
+                                ${e.shareInfo?.sender || I18n.t("plannerShareUnknown")}
                             </div>
 
                             ${
                                 e.importedAt
                                     ? `
                                         <div>
-                                            🕒 受信日時：
+                                            ${I18n.t("plannerShareReceivedDate")}
                                             ${formatShareDateTime(e.importedAt)}
                                         </div>
                                       `
@@ -1536,6 +1565,10 @@ for(
                     : ""
             }
         `;
+
+
+
+
 
         /* =====================
            重複予定の位置
@@ -1627,34 +1660,33 @@ data-vertical-offset="${item.verticalOffset}"
                 ${shareInfoHtml}
 
 
-<div class="planner-event-actions">
+                <div class="planner-event-actions">
 
-    <button
-        type="button"
-        class="planner-edit-btn"
-        onclick="plannerEditEvent(event, ${e.id})"
-    >
-        ✏️ 編集
-    </button>
+                    <button
+                        type="button"
+                        class="planner-edit-btn"
+                        onclick="plannerEditEvent(event, ${e.id})"
+                    >
+                        ${I18n.t("plannerEdit")}
+                    </button>
 
-    <button
-        type="button"
-        class="planner-delete-btn"
-        onclick="plannerDeleteEvent(event, ${e.id})"
-    >
-        🗑️ 削除
-    </button>
+                    <button
+                        type="button"
+                        class="planner-delete-btn"
+                        onclick="plannerDeleteEvent(event, ${e.id})"
+                    >
+                        ${I18n.t("plannerDelete")}
+                    </button>
 
-    <button
-        type="button"
-        class="planner-cancel-btn"
-        onclick="event.stopPropagation(); plannerCancelEditMode();"
-    >
-        ✖️ キャンセル
-    </button>
+                    <button
+                        type="button"
+                        class="planner-cancel-btn"
+                        onclick="event.stopPropagation(); plannerCancelEditMode();"
+                    >
+                        ${I18n.t("plannerCancel")}
+                    </button>
 
-</div>
-
+                </div>
 
             </div>
         `;
@@ -1830,8 +1862,9 @@ placeholder.className =
 
 placeholder.textContent =
     noteMode === "drawing"
-        ? "ここに手書きメモを追加"
-        : "ここにメモを追加";
+        ? I18n.t("plannerDrawingPlaceholder")
+        : I18n.t("plannerNotePlaceholder");
+
 
 Object.assign(placeholder.style, {
     position: "absolute",
