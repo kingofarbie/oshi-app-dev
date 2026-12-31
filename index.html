@@ -111,20 +111,18 @@
 ================================= -->
 
 <div id="lineBrowserNotice">
-
     <div class="line-browser-notice-inner">
+        <div class="line-browser-notice-icon">🌐</div>
 
-        <div class="line-browser-notice-icon">
-            🌐
-        </div>
-
-        <h2 class="line-browser-notice-title">
+        <h2 class="line-browser-notice-title"
+            data-i18n="lineTitle">
             外部ブラウザで開いてください
         </h2>
 
-        <p class="line-browser-notice-text">
+        <p class="line-browser-notice-text"
+           data-i18n="lineDescription">
             LINEアプリ内では、保存内容や更新内容が
-            正常に反映されない場合があります。<br>
+            正常に反映されない場合があります。
             推し活手帳をご利用の際は、
             外部ブラウザで開いてください。
         </p>
@@ -132,30 +130,28 @@
         <button
             type="button"
             class="line-browser-notice-button"
-            onclick="openExternalBrowser()">
-
+            onclick="openExternalBrowser()"
+            data-i18n="openExternalBrowser">
             🌐 外部ブラウザで開く
-
         </button>
 
-        <div class="line-browser-notice-help">
+        <div class="line-browser-notice-help"
+             data-i18n="lineHelp">
             ボタンで開けない場合は、LINEのメニューから
             「ブラウザで開く」を選択してください。
         </div>
-
     </div>
-
 </div>
 
 
 <div class="header">
 
-    <button
-        id="homeMenuButton"
-        onclick="toggleHomeMenu()"
-        aria-label="メニュー">
-        ☰
-    </button>
+<button id="homeMenuButton" 
+onclick="toggleHomeMenu()" 
+aria-label="メニュー" 
+data-i18n-aria-label="menuAria">
+☰</button>
+
 
     <h1 id="app-title">推し活日記</h1>
 
@@ -165,10 +161,11 @@
 
     <span id="languageFlagButton">🇯🇵</span>
 
-    <select
-        id="languageSelect"
-        aria-label="言語を選択"
-        onchange="changeLanguage(this.value)">
+    <select id="languageSelect" 
+            aria-label="言語を選択" 
+            data-i18n-aria-label="languageSelect" 
+            onchange="changeLanguage(this.value)">
+
 
         <option value="ja">🇯🇵 日本語</option>
         <option value="en">🇺🇸 English</option>
@@ -305,213 +302,210 @@
      イベント入力ポップアップ
 ===================== -->
 
+
 <div id="eventFormModal" class="modal">
     <div class="modal-content event-modal">
 
-        <h2 id="eventFormTitle">
+        <h2 id="eventFormTitle" data-i18n="eventAddTitle">
             ➕ 予定追加
         </h2>
 
         <div class="event-form-row">
-            <label for="event-category">種類</label>
+            <label for="event-category" data-i18n="eventCategory">種類</label>
             <select id="event-category">
-                <option value="イベント">🎫 イベント</option>
-                <option value="フェス">🎵 フェス</option>
-                <option value="試合">⚽ 試合</option>
+                <option value="イベント" data-i18n="eventTypeEvent">🎫 イベント</option>
+                <option value="フェス" data-i18n="eventTypeFestival">🎵 フェス</option>
+                <option value="試合" data-i18n="eventTypeMatch">⚽ 試合</option>
             </select>
         </div>
 
         <div class="event-form-row">
-            <label for="event-title">イベント名</label>
-            <input type="text" id="event-title" placeholder="イベント名">
+            <label for="event-title" data-i18n="eventName">イベント名</label>
+            <input type="text" id="event-title"
+                   placeholder="イベント名"
+                   data-i18n-placeholder="eventName">
         </div>
 
-        
-<!-- =====================
-     💖 推しとの連携
-===================== -->
-
-<div class="event-form-row" id="event-oshi-row">
-
-    <label for="event-oshi">
-        💖 関連する推し
-    </label>
-
-    <select id="event-oshi">
-        <option value="">推しを指定しない</option>
-    </select>
-
-    <p
-        id="event-oshi-guide"
-        style="display:none;"
-    >
-        推しを追加すると、予定と連携できるようになります♡
-    </p>
-
-</div>
-
+        <div class="event-form-row" id="event-oshi-row">
+            <label for="event-oshi" data-i18n="relatedOshi">
+                💖 関連する推し
+            </label>
+            <select id="event-oshi">
+                <option value="" data-i18n="noOshiSelected">
+                    推しを指定しない
+                </option>
+            </select>
+            <p id="event-oshi-guide" style="display:none;"
+               data-i18n="oshiEventGuide">
+                推しを追加すると、予定と連携できるようになります♡
+            </p>
+        </div>
 
         <div class="event-form-row">
-            <label for="event-start">開始時間</label>
+            <label for="event-start" data-i18n="startTime">開始時間</label>
             <input type="datetime-local" id="event-start">
         </div>
 
         <div class="event-form-row">
-            <label for="event-end">終了時間</label>
+            <label for="event-end" data-i18n="endTime">終了時間</label>
             <input type="datetime-local" id="event-end">
         </div>
 
-        <!-- 🔁 繰り返し設定 -->
         <div class="event-form-row">
-            <label for="event-repeat">繰り返し</label>
+            <label for="event-repeat" data-i18n="repeat">繰り返し</label>
             <select id="event-repeat" onchange="toggleRepeatOptions()">
-                <option value="none">繰り返しなし</option>
-                <option value="daily">毎日</option>
-                <option value="weekly">毎週</option>
-                <option value="monthly">毎月</option>
-                <option value="yearly">毎年</option>
-                <option value="interval">指定間隔</option>
+                <option value="none" data-i18n="repeatNone">繰り返しなし</option>
+                <option value="daily" data-i18n="repeatDaily">毎日</option>
+                <option value="weekly" data-i18n="repeatWeekly">毎週</option>
+                <option value="monthly" data-i18n="repeatMonthly">毎月</option>
+                <option value="yearly" data-i18n="repeatYearly">毎年</option>
+                <option value="interval" data-i18n="repeatInterval">指定間隔</option>
             </select>
         </div>
 
         <div id="repeatOptions" style="display:none;">
 
             <div class="event-form-row" id="repeatIntervalRow" style="display:none;">
-                <label for="event-repeat-interval">間隔</label>
+                <label for="event-repeat-interval" data-i18n="interval">間隔</label>
                 <input type="number" id="event-repeat-interval"
                        min="1" max="365" value="1">
                 <select id="event-repeat-unit">
-                    <option value="day">日ごと</option>
-                    <option value="week">週ごと</option>
-                    <option value="month">か月ごと</option>
-                    <option value="year">年ごと</option>
+                    <option value="day" data-i18n="unitDay">日ごと</option>
+                    <option value="week" data-i18n="unitWeek">週ごと</option>
+                    <option value="month" data-i18n="unitMonth">か月ごと</option>
+                    <option value="year" data-i18n="unitYear">年ごと</option>
                 </select>
             </div>
 
             <div class="event-form-row" id="repeatMonthlyRow" style="display:none;">
-                <label for="event-repeat-monthly">毎月の指定</label>
+                <label for="event-repeat-monthly" data-i18n="monthlyRule">毎月の指定</label>
                 <select id="event-repeat-monthly" onchange="toggleMonthlyOptions()">
-                    <option value="date">同じ日付</option>
-                    <option value="weekday">第○曜日</option>
-                    <option value="lastWeekday">最終曜日</option>
+                    <option value="date" data-i18n="sameDate">同じ日付</option>
+                    <option value="weekday" data-i18n="nthWeekday">第○曜日</option>
+                    <option value="lastWeekday" data-i18n="lastWeekday">最終曜日</option>
                 </select>
             </div>
 
             <div id="repeatWeekdayOptions" style="display:none;">
                 <div class="event-form-row">
-                    <label for="event-repeat-week">何週目</label>
+                    <label for="event-repeat-week" data-i18n="whichWeek">何週目</label>
                     <select id="event-repeat-week">
-                        <option value="1">第1</option>
-                        <option value="2">第2</option>
-                        <option value="3">第3</option>
-                        <option value="4">第4</option>
-                        <option value="-1">最終</option>
+                        <option value="1" data-i18n="week1">第1</option>
+                        <option value="2" data-i18n="week2">第2</option>
+                        <option value="3" data-i18n="week3">第3</option>
+                        <option value="4" data-i18n="week4">第4</option>
+                        <option value="-1" data-i18n="weekLast">最終</option>
                     </select>
                 </div>
 
                 <div class="event-form-row">
-                    <label for="event-repeat-weekday">曜日</label>
+                    <label for="event-repeat-weekday" data-i18n="weekday">曜日</label>
                     <select id="event-repeat-weekday">
-                        <option value="0">日曜日</option>
-                        <option value="1">月曜日</option>
-                        <option value="2">火曜日</option>
-                        <option value="3">水曜日</option>
-                        <option value="4">木曜日</option>
-                        <option value="5">金曜日</option>
-                        <option value="6">土曜日</option>
+                        <option value="0" data-i18n="sunday">日曜日</option>
+                        <option value="1" data-i18n="monday">月曜日</option>
+                        <option value="2" data-i18n="tuesday">火曜日</option>
+                        <option value="3" data-i18n="wednesday">水曜日</option>
+                        <option value="4" data-i18n="thursday">木曜日</option>
+                        <option value="5" data-i18n="friday">金曜日</option>
+                        <option value="6" data-i18n="saturday">土曜日</option>
                     </select>
                 </div>
             </div>
 
             <div class="event-form-row">
-                <label for="event-repeat-end">終了条件</label>
+                <label for="event-repeat-end" data-i18n="repeatEndCondition">終了条件</label>
                 <select id="event-repeat-end" onchange="toggleRepeatEndOptions()">
-                    <option value="never">終了日なし</option>
-                    <option value="until">指定日まで</option>
-                    <option value="count">指定回数まで</option>
+                    <option value="never" data-i18n="noEndDate">終了日なし</option>
+                    <option value="until" data-i18n="untilDate">指定日まで</option>
+                    <option value="count" data-i18n="untilCount">指定回数まで</option>
                 </select>
             </div>
 
             <div class="event-form-row" id="repeatUntilRow" style="display:none;">
-                <label for="event-repeat-until">終了日</label>
+                <label for="event-repeat-until" data-i18n="endDate">終了日</label>
                 <input type="date" id="event-repeat-until">
             </div>
 
             <div class="event-form-row" id="repeatCountRow" style="display:none;">
-                <label for="event-repeat-count">繰り返す回数</label>
+                <label for="event-repeat-count" data-i18n="repeatCount">繰り返す回数</label>
                 <input type="number" id="event-repeat-count"
                        min="1" max="1000" value="10">
             </div>
-
         </div>
 
         <div class="event-form-row">
-            <label for="meeting-time">待ち合わせ</label>
+            <label for="meeting-time" data-i18n="meetingTime">待ち合わせ</label>
             <input type="time" id="meeting-time">
         </div>
 
         <div class="event-form-row">
-            <label for="event-place">場所</label>
-            <input type="text" id="event-place" placeholder="場所">
+            <label for="event-place" data-i18n="place">場所</label>
+            <input type="text" id="event-place"
+                   placeholder="場所"
+                   data-i18n-placeholder="place">
         </div>
 
         <div class="event-form-row">
-            <label for="companions">同伴者</label>
-            <input type="text" id="companions" placeholder="同伴者">
+            <label for="companions" data-i18n="companions">同伴者</label>
+            <input type="text" id="companions"
+                   placeholder="同伴者"
+                   data-i18n-placeholder="companions">
         </div>
 
         <div class="event-form-row">
-            <label for="map-url">地図</label>
-            <input type="url" id="map-url" placeholder="GoogleマップURL">
+            <label for="map-url" data-i18n="map">地図</label>
+            <input type="url" id="map-url"
+                   placeholder="GoogleマップURL"
+                   data-i18n-placeholder="mapUrlPlaceholder">
         </div>
 
         <div class="event-form-row">
-            <label for="ticket-url">チケット</label>
-            <input type="url" id="ticket-url" placeholder="チケットURL">
+            <label for="ticket-url" data-i18n="ticket">チケット</label>
+            <input type="url" id="ticket-url"
+                   placeholder="チケットURL"
+                   data-i18n-placeholder="ticketUrlPlaceholder">
         </div>
 
         <hr>
 
-        <h3>📦 テンプレート</h3>
+        <h3 data-i18n="template">📦 テンプレート</h3>
 
         <div class="template-select-area">
             <select id="templateSelect" onchange="applyTemplate()">
-                <option value="">テンプレートを選択</option>
+                <option value="" data-i18n="selectTemplate">テンプレートを選択</option>
             </select>
         </div>
 
-        <h3>👜 持ち物リスト</h3>
+        <h3 data-i18n="checklist">👜 持ち物リスト</h3>
 
         <div id="checklistContainer" class="checklist-list">
-            <div class="checklist-empty">
+            <div class="checklist-empty" data-i18n="noChecklist">
                 持ち物はありません
             </div>
         </div>
 
         <div class="checklist-add">
-            <input type="text" id="newChecklistItem" placeholder="持ち物を入力">
-
-            <button
-                type="button"
-                class="save-btn"
-                onclick="addChecklistItem()">
+            <input type="text" id="newChecklistItem"
+                   placeholder="持ち物を入力"
+                   data-i18n-placeholder="enterBelonging">
+            <button type="button" class="save-btn"
+                    onclick="addChecklistItem()"
+                    data-i18n="addChecklistItem">
                 ➕追加
             </button>
         </div>
 
         <div class="event-modal-buttons">
-            <button type="button" onclick="saveEvent()">
+            <button type="button" onclick="saveEvent()" data-i18n="save">
                 💾 保存
             </button>
-
-            <button type="button" onclick="closeEventModal()">
+            <button type="button" onclick="closeEventModal()" data-i18n="cancel">
                 キャンセル
             </button>
         </div>
 
     </div>
 </div>
-
 
 
 </div>
@@ -521,38 +515,40 @@
      イベント詳細モーダル
 ===================== -->
 
+
 <div id="eventDetailModal" class="modal">
 
     <div class="modal-content">
 
-        <h2 id="detail-title">
+        <h2 id="detail-title" data-i18n="eventDetails">
             イベント詳細
         </h2>
 
         <div id="detail-content"></div>
 
-<h3>👜 持ち物リスト</h3>
+        <h3 data-i18n="checklist">
+            👜 持ち物リスト
+        </h3>
 
-<div id="detail-checklist">
-
-まだ登録されていません
-
-</div>
-
+        <div id="detail-checklist" data-i18n="notRegistered">
+            まだ登録されていません
+        </div>
 
         <div class="event-button-area">
 
             <button
                 id="detailMapBtn"
                 class="map-btn"
-                style="display:none;">
+                style="display:none;"
+                data-i18n="map">
                 🗺 地図
             </button>
 
             <button
                 id="detailTicketBtn"
                 class="map-btn"
-                style="display:none;">
+                style="display:none;"
+                data-i18n="ticket">
                 🎫 チケット
             </button>
 
@@ -561,18 +557,22 @@
         <div class="event-button-area">
 
             <button
-                onclick="editCurrentEvent()">
+                onclick="editCurrentEvent()"
+                data-i18n="edit">
                 ✏️ 編集
             </button>
 
             <button
-                onclick="deleteCurrentEvent()">
+                onclick="deleteCurrentEvent()"
+                data-i18n="delete">
                 🗑 削除
             </button>
 
         </div>
 
-        <button onclick="closeEventDetail()">
+        <button
+            onclick="closeEventDetail()"
+            data-i18n="close">
             ❌ 閉じる
         </button>
 
@@ -621,11 +621,13 @@
      テンプレート編集
 ===================== -->
 
+
 <div id="templateEditorModal" class="modal">
 
     <div class="modal-content event-modal">
 
-        <h2 id="templateEditorTitle">
+        <h2 id="templateEditorTitle"
+            data-i18n="templateEditor">
             持ち物テンプレート
         </h2>
 
@@ -638,11 +640,13 @@
             <input
                 type="text"
                 id="newTemplateItem"
-                placeholder="持ち物を入力">
+                placeholder="持ち物を入力"
+                data-i18n-placeholder="enterBelonging">
 
             <button
                 type="button"
-                onclick="addTemplateItem()">
+                onclick="addTemplateItem()"
+                data-i18n="addChecklistItem">
 
                 ➕追加
 
@@ -650,13 +654,17 @@
 
         </div>
 
-        <button onclick="saveTemplate()">
+        <button
+            onclick="saveTemplate()"
+            data-i18n="save">
 
             💾 保存
 
         </button>
 
-        <button onclick="closeTemplateEditor()">
+        <button
+            onclick="closeTemplateEditor()"
+            data-i18n="cancel">
 
             キャンセル
 
@@ -754,7 +762,27 @@
 
 <script src="api.js"></script>
 <script src="holiday.js"></script>
+
+
+
+
+<!-- 翻訳辞書（10言語） -->
+<script src="languages/dic-ja.js"></script>
+<script src="languages/dic-en.js"></script>
+<script src="languages/dic-ko.js"></script>
+<script src="languages/dic-zh-CN.js"></script>
+<script src="languages/dic-zh-TW.js"></script>
+<script src="languages/dic-es.js"></script>
+<script src="languages/dic-fr.js"></script>
+<script src="languages/dic-de.js"></script>
+<script src="languages/dic-pt-BR.js"></script>
+<script src="languages/dic-th.js"></script>
+
+<!-- 言語切り替え・翻訳処理 -->
 <script src="i18n.js?v=1"></script>
+
+
+
 <!-- その他 -->
 <script src="common.js"></script>
 <script src="settings.js"></script>
@@ -874,58 +902,58 @@ ontouchend="photoDragEnd(event);photoDoubleTap(event)">
 
 
 
-<div id="photoSortMenu" class="photo-sort-menu" style="display:none;">
 
-<button onclick="setPhotoSort('new')">
-🆕 新しい順
-</button>
+<div id="photoSortMenu" class="sort-menu">
 
-<button onclick="setPhotoSort('old')">
-📜 古い順
-</button>
-
-<button onclick="setPhotoSort('favoriteNew')">
-⭐ お気に入り順（新しい順）
-</button>
-
-<button onclick="setPhotoSort('favoriteOld')">
-⭐ お気に入り順（古い順）
-</button>
-
-<button onclick="setPhotoSort('free')">
-✋ 自由
-</button>
-
-<button onclick="closePhotoSortMenu()">
-❌ 閉じる
-</button>
-
-</div>
-
-
-<div id="movieSortMenu" class="movie-sort-menu" style="display:none;">
-
-    <button onclick="setMovieSort('new')">
+    <button onclick="setPhotoSort('new')" data-i18n="newFirst">
         🆕 新しい順
     </button>
 
-    <button onclick="setMovieSort('old')">
+    <button onclick="setPhotoSort('old')" data-i18n="oldFirst">
         📜 古い順
     </button>
 
-    <button onclick="setMovieSort('favoriteNew')">
+    <button onclick="setPhotoSort('favoriteNew')" data-i18n="favoriteNew">
         ⭐ お気に入り順（新しい順）
     </button>
 
-    <button onclick="setMovieSort('favoriteOld')">
+    <button onclick="setPhotoSort('favoriteOld')" data-i18n="favoriteOld">
         ⭐ お気に入り順（古い順）
     </button>
 
-    <button onclick="setMovieSort('free')">
+    <button onclick="setPhotoSort('free')" data-i18n="freeOrder">
         ✋ 自由
     </button>
 
-    <button onclick="closeMovieSortMenu()">
+    <button onclick="closePhotoSortMenu()" data-i18n="photoSortClose">
+        ❌ 閉じる
+    </button>
+
+</div>
+
+<div id="movieSortMenu" class="sort-menu">
+
+    <button onclick="setMovieSort('new')" data-i18n="newFirst">
+        🆕 新しい順
+    </button>
+
+    <button onclick="setMovieSort('old')" data-i18n="oldFirst">
+        📜 古い順
+    </button>
+
+    <button onclick="setMovieSort('favoriteNew')" data-i18n="favoriteNew">
+        ⭐ お気に入り順（新しい順）
+    </button>
+
+    <button onclick="setMovieSort('favoriteOld')" data-i18n="favoriteOld">
+        ⭐ お気に入り順（古い順）
+    </button>
+
+    <button onclick="setMovieSort('free')" data-i18n="freeOrder">
+        ✋ 自由
+    </button>
+
+    <button onclick="closeMovieSortMenu()" data-i18n="photoSortClose">
         ❌ 閉じる
     </button>
 
@@ -992,10 +1020,8 @@ function openExternalBrowser() {
     if (!newWindow) {
 
         alert(
-            "外部ブラウザを開けませんでした。\n\n" +
-            "LINEのメニューから「ブラウザで開く」を選択してください。"
-        );
-
+    window.I18n.t("externalBrowserFailed")
+);
     }
 
 }
