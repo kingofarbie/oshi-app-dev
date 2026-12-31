@@ -611,6 +611,24 @@ const TRANSLATIONS = {
 
 
 
+const noMatchingEventsTranslations = {
+    ja: "該当する予定はありません",
+    en: "No matching events",
+    ko: "해당하는 일정이 없습니다",
+    "zh-CN": "没有符合条件的日程",
+    "zh-TW": "沒有符合條件的行程",
+    es: "No hay eventos coincidentes",
+    fr: "Aucun événement correspondant",
+    de: "Keine passenden Termine",
+    "pt-BR": "Nenhum evento correspondente",
+    th: "ไม่มีกำหนดการที่ตรงกัน"
+};
+
+Object.keys(noMatchingEventsTranslations).forEach(language => {
+    TRANSLATIONS[language].noMatchingEvents =
+        noMatchingEventsTranslations[language];
+});
+
 /* =====================================================
    保存容量画面・追加翻訳
 ===================================================== */
