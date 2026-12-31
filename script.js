@@ -3162,7 +3162,7 @@ async function(){
 
     I18n.translatePage();
 
-};
+
 
 
 
