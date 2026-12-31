@@ -25,6 +25,8 @@ async function loadHome(){
         home.innerHTML =
             await response.text();
 
+        I18n.translatePage();
+
         /* ホーム内容を読み込んだ後に表示 */
 
 displayHomeSchedule();
@@ -871,7 +873,7 @@ const dateText =
     .replace("{date}", formattedDate);
 
 
-    
+
     let cardClass = "";
 
     if(days === 1){
