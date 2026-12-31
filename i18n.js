@@ -696,11 +696,21 @@ const homeTranslations = {
 };
 
 Object.keys(homeTranslations).forEach(language => {
+
+    const dictionary =
+        window.OSHI_DICTIONARIES[language];
+
+    if(!dictionary){
+        return;
+    }
+
     Object.assign(
-        window.OSHI_DICTIONARIES[language],
+        dictionary,
         homeTranslations[language]
     );
+
 });
+
 
 
 /* =====================================================
