@@ -224,6 +224,14 @@ window.OSHI_DICTIONARIES.en = {
     homeViewFavoritePhotos: "⭐ View Favorite Photos",
 
 
+    favoritePhotosTitle: "📷 Favorite Photos",
+    favoritePhotosDescription: "Your favorite photos",
+    favoritePhotoAdd: "Add photo",
+    favoritePhotoDelete: "Delete photo",
+    favoritePhotoShare: "Share photo",
+    favoritePhotoSort: "Reorder photos",
+
+
 
     /* =====================
        Other

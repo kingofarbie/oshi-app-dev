@@ -697,11 +697,10 @@ const homeTranslations = {
 
 Object.keys(homeTranslations).forEach(language => {
     Object.assign(
-        TRANSLATIONS[language],
+        window.OSHI_DICTIONARIES[language],
         homeTranslations[language]
     );
 });
-
 
 
 /* =====================================================
@@ -1112,19 +1111,18 @@ const STORAGE_CAPACITY_TRANSLATIONS = {
 
 };
 
+
 Object.keys(STORAGE_CAPACITY_TRANSLATIONS).forEach(language => {
 
-    if(TRANSLATIONS[language]){
+    window.OSHI_DICTIONARIES[language] =
+        window.OSHI_DICTIONARIES[language] || {};
 
-        Object.assign(
-            TRANSLATIONS[language],
-            STORAGE_CAPACITY_TRANSLATIONS[language]
-        );
-
-    }
+    Object.assign(
+        window.OSHI_DICTIONARIES[language],
+        STORAGE_CAPACITY_TRANSLATIONS[language]
+    );
 
 });
-
 
 
 /* =====================================================
@@ -1958,13 +1956,15 @@ const INDEX_TRANSLATIONS = {
 
 Object.keys(INDEX_TRANSLATIONS).forEach(language => {
 
+    window.OSHI_DICTIONARIES[language] =
+        window.OSHI_DICTIONARIES[language] || {};
+
     Object.assign(
-        TRANSLATIONS[language],
+        window.OSHI_DICTIONARIES[language],
         INDEX_TRANSLATIONS[language]
     );
 
 });
-
 
 
 /* =====================================================

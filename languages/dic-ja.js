@@ -224,6 +224,16 @@ window.OSHI_DICTIONARIES.ja = {
     homeViewFavoritePhotos: "⭐ お気に入り写真を見る",
 
 
+    favoritePhotosTitle: "📷 お気に入り写真",
+    favoritePhotosDescription: "お気に入りの写真",
+    favoritePhotoAdd: "写真を追加",
+    favoritePhotoDelete: "写真を削除",
+    favoritePhotoShare: "写真を共有",
+    favoritePhotoSort: "写真を並べ替え",
+
+
+
+
 
     /* =====================
        その他
