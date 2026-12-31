@@ -25,15 +25,17 @@ async function loadHome(){
         home.innerHTML =
             await response.text();
 
-        I18n.translatePage();
-
         /* ホーム内容を読み込んだ後に表示 */
 
-displayHomeSchedule();
-displayUpcomingEvents();
-displayFavoritePhotoCard();
-favoritePhotoUpdateHomeCount();
-displayCountdown();
+        displayHomeSchedule();
+        displayUpcomingEvents();
+        displayFavoritePhotoCard();
+        favoritePhotoUpdateHomeCount();
+        displayCountdown();
+
+        /* 最後にホーム全体を翻訳 */
+
+        I18n.translatePage();
 
     }catch(error){
 
@@ -45,8 +47,6 @@ displayCountdown();
     }
 
 }
-
-
 
 
 
