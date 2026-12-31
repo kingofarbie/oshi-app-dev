@@ -2895,8 +2895,8 @@ async function(){
         "home.html"
     );
 
-    /* ホームHTMLを現在の言語に翻訳 */
-    I18n.translatePage();
+    /* ホームHTMLを現在の言語に翻訳 
+    I18n.translatePage(); */
 
 
     /* =====================
@@ -2924,29 +2924,33 @@ async function(){
         "planner.html"
     );
 
-    /* 1日手帳HTMLを現在の言語に翻訳 */
-    I18n.translatePage();
+    /* 1日手帳HTMLを現在の言語に翻訳 
+    I18n.translatePage();*/
 
 
     await loadHtml(
         "calendarContainer",
         "calendar.html"
     );
+    
+    
+    await loadHtml(
+        "settingsContainer", 
+        "settings.html"
+    );
 
-await loadHtml("settingsContainer", "settings.html");
-
-/* 💾 バックアップ復元機能を初期化 */
-if(typeof initRestoreBackupUI === "function"){
+    /* 💾 バックアップ復元機能を初期化 */
+    if(typeof initRestoreBackupUI === "function"){
     initRestoreBackupUI();
-}
+    }
 
-initFavoritePhotoSettings();
+    initFavoritePhotoSettings();
 
 
-/* 🎨 保存済みのページ別背景を反映 */
-await loadPageBackgroundSettings();
+    /* 🎨 保存済みのページ別背景を反映 */
+    await loadPageBackgroundSettings();
 
-refreshCurrentTheme();
+    refreshCurrentTheme();
 
 
 
@@ -2965,17 +2969,17 @@ refreshCurrentTheme();
     await loadHtml(
     "favoritePhotoContainer",
     "favorites-photo.html"
-);
+    );
 
 
-displayFavoritePhotos();
+    displayFavoritePhotos();
 
 
 
     await loadHtml(
     "oshiContainer",
     "oshi.html"
-);
+    );
 
 
     /* =====================
@@ -3038,45 +3042,44 @@ displayFavoritePhotos();
 
     updateTemplateSelect();
 
-        initAppTitle();
+    initAppTitle();
 
 
-/* =====================
+    /* =====================
    再読み込み時に
    最後に開いていたページを復元
-===================== */
+    ===================== */
 
-const lastPage =
-    localStorage.getItem("oshi_last_page");
+    const lastPage = localStorage.getItem("oshi_last_page");
 
-if(lastPage){
+            if(lastPage){
 
-    const targetPage =
-        document.getElementById(lastPage);
+            const targetPage =
+            document.getElementById(lastPage);
 
-    if(targetPage){
+        if(targetPage){
 
-        document
+            document
             .querySelectorAll(".page")
             .forEach(page => {
                 page.classList.remove("active");
             });
 
-        targetPage.classList.add("active");
+            targetPage.classList.add("active");
 
-        setHomeMenuButton("open");
+            setHomeMenuButton("open");
 
 
-        /* カレンダー */
-        if(lastPage === "calendarPage"){
+            /* カレンダー */
+            if(lastPage === "calendarPage"){
 
             renderCalendar();
 
-        }
+            }
 
 
-        /* 1日手帳 */
-        if(lastPage === "plannerPage"){
+            /* 1日手帳 */
+            if(lastPage === "plannerPage"){
 
             const savedDate =
                 localStorage.getItem(
@@ -3098,11 +3101,11 @@ if(lastPage){
 
             }
 
-        }
+            }
 
 
-        /* 推し */
-        if(lastPage === "oshiPage"){
+            /* 推し */
+            if(lastPage === "oshiPage"){
 
             if(
                 typeof loadOshiPage === "function"
@@ -3111,15 +3114,11 @@ if(lastPage){
                 loadOshiPage();
 
             }
+            }
 
 
-            
-
-        }
-
-
-        /* お気に入り */
-        if(lastPage === "favoritePage"){
+            /* お気に入り */
+            if(lastPage === "favoritePage"){
 
             if(
                 typeof favoritePhotoRender === "function"
@@ -3129,25 +3128,22 @@ if(lastPage){
 
             }
 
-        }
+            }
 
 
-        /* お金 */
-        if(lastPage === "moneyPage"){
+            /* お金 */
+            if(lastPage === "moneyPage"){
 
             if(
                 typeof loadMoneyPage === "function"
             ){
-
                 loadMoneyPage();
-
+            }
             }
 
-        }
 
-
-        /* ホーム */
-        if(lastPage === "home"){
+            /* ホーム */
+            if(lastPage === "home"){
 
             displayHomeSchedule();
             displayUpcomingEvents();
@@ -3155,13 +3151,18 @@ if(lastPage){
             favoritePhotoUpdateHomeCount();
             displayCountdown();
 
-        }
+            }
 
+        }
     }
 
-}
+    /* =====================
+       全HTML読み込み完了後に翻訳
+    ===================== */
 
+    I18n.translatePage();
 
+};
 
 
 
