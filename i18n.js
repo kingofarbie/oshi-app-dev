@@ -2049,7 +2049,7 @@ function t(key){
 function translatePage(){
 
     const dictionary =
-        TRANSLATIONS[currentLanguage];
+    window.OSHI_DICTIONARIES[currentLanguage];
 
     document.querySelectorAll("[data-i18n]")
         .forEach(element => {
