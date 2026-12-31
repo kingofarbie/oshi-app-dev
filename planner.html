@@ -18,7 +18,9 @@
 
     <hr>
 
-<h3>📝 今日の思い出</h3>
+<h3 data-i18n="plannerTodayMemory">
+    📝 今日の思い出
+</h3>
 
 <div id="plannerMemory">
 
@@ -26,7 +28,7 @@
 
         <div class="memory-header">
 
-          <span>📷 写真</span>
+          <span data-i18n="plannerPhoto">📷 写真</span>
 
             <div class="memory-header-actions">
 
@@ -62,7 +64,7 @@
 
     <div class="memory-header">
 
-        <span>🎥 動画</span>
+        <span data-i18n="plannerMovie">🎥 動画</span>
 
         <div class="memory-header-actions">
 
@@ -99,7 +101,7 @@
 
     <div class="memory-header">
 
-        <span>📝 メモ</span>
+        <span data-i18n="plannerMemo">📝 メモ</span>
 
         <div class="memory-header-actions">
 
@@ -136,7 +138,7 @@
 
     <div class="memory-section">
         <div class="memory-header">
-            <span>💰 支出</span>
+            <span data-i18n="plannerExpense">💰 支出</span>
             <button onclick="addExpense()">＋</button>
         </div>
 
@@ -147,7 +149,7 @@
 
     <div class="memory-section">
         <div class="memory-header">
-            <span>⭐ 評価</span>
+            <span data-i18n="plannerRating">⭐ 評価</span>
             <button onclick="addRating()">＋</button>
         </div>
 
@@ -158,7 +160,7 @@
 
     <div class="memory-section">
         <div class="memory-header">
-            <span>😊 今日の一言</span>
+            <span data-i18n="plannerComment">😊 今日の一言</span>
             <button onclick="addComment()">＋</button>
         </div>
 
@@ -175,23 +177,30 @@
 <div id="plannerBottomBar">
     <button
         id="plannerFamilyButton"
-        onclick="openPlannerFamily()">
+        onclick="openPlannerFamily()"
+        data-i18n="plannerFamily">
         👨‍👩‍👧 家族
     </button>
 
-    <button onclick="openDayMemory()">
+    <button 
+        onclick="openDayMemory()" 
+        data-i18n="plannerShare">
         📤 共有
     </button>
 
-    <button onclick="openPlannerAddMenu()">
+    <button 
+        onclick="openPlannerAddMenu()" 
+        data-i18n="plannerAdd">
         ＋ 追加
     </button>
 
     <button
         id="plannerTodayButton"
-        onclick="goToPlannerToday()">
+        onclick="goToPlannerToday()"
+        data-i18n="plannerToday">
         📅 今日
     </button>
+
 </div>
 
 

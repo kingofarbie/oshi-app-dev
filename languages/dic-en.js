@@ -234,6 +234,22 @@ window.OSHI_DICTIONARIES.en = {
 
 
     /* =====================
+       1日手帳
+    ===================== */
+
+    plannerTodayMemory: "📝 Today's Memories",
+    plannerPhoto: "📷 Photos",
+    plannerMovie: "🎥 Videos",
+    plannerMemo: "📝 Notes",
+    plannerExpense: "💰 Expenses",
+    plannerRating: "⭐ Rating",
+    plannerComment: "😊 Today's Comment",
+    plannerFamily: "👨‍👩‍👧 Family",
+    plannerShare: "📤 Share",
+    plannerAdd: "＋ Add",
+    plannerToday: "📅 Today",
+
+    /* =====================
        Other
     ===================== */
 

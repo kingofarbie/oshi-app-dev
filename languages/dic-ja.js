@@ -231,8 +231,21 @@ window.OSHI_DICTIONARIES.ja = {
     favoritePhotoShare: "写真を共有",
     favoritePhotoSort: "写真を並べ替え",
 
+    /* =====================
+       1日手帳
+    ===================== */
 
-
+    plannerTodayMemory: "📝 今日の思い出",
+    plannerPhoto: "📷 写真",
+    plannerMovie: "🎥 動画",
+    plannerMemo: "📝 メモ",
+    plannerExpense: "💰 支出",
+    plannerRating: "⭐ 評価",
+    plannerComment: "😊 今日の一言",
+    plannerFamily: "👨‍👩‍👧 家族",
+    plannerShare: "📤 共有",
+    plannerAdd: "＋ 追加",
+    plannerToday: "📅 今日",
 
 
     /* =====================
