@@ -704,11 +704,6 @@ Object.keys(homeTranslations).forEach(language => {
 
 
 
-Object.keys(noMatchingEventsTranslations).forEach(language => {
-    TRANSLATIONS[language].noMatchingEvents =
-        noMatchingEventsTranslations[language];
-});
-
 /* =====================================================
    保存容量画面・追加翻訳
 ===================================================== */
