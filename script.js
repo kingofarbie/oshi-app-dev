@@ -2924,6 +2924,9 @@ async function(){
         "planner.html"
     );
 
+    /* 1日手帳HTMLを現在の言語に翻訳 */
+    I18n.translatePage();
+
 
     await loadHtml(
         "calendarContainer",
