@@ -211,8 +211,19 @@ window.OSHI_DICTIONARIES.ja = {
     photoSortClose: "閉じる",
 
     // dic-ja.js
-mapUrlPlaceholder: "GoogleマップURL",
-ticketUrlPlaceholder: "チケットURL",
+    mapUrlPlaceholder: "GoogleマップURL",
+    ticketUrlPlaceholder: "チケットURL",
+
+
+
+    homeNextSchedule: "⏰ 次の予定",
+    homeTodaySchedule: "📅 本日の予定",
+    homeUpcomingEvents: "📌 直近のイベント",
+    homeFavoritePhotos: "⭐ お気に入り写真",
+    homePhotoCountUnit: "枚",
+    homeViewFavoritePhotos: "⭐ お気に入り写真を見る",
+
+
 
     /* =====================
        その他

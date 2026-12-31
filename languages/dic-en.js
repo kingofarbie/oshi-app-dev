@@ -14,7 +14,7 @@ window.OSHI_DICTIONARIES.en = {
     ===================== */
 
     appTitle: "Oshi Activity Diary",
-    home: "TEST HOME",
+    home: "HOME",
     planner: "Daily Planner",
     calendar: "Calendar",
     oshi: "Favorites",
@@ -212,8 +212,18 @@ window.OSHI_DICTIONARIES.en = {
 
 
     // dic-en.js
-mapUrlPlaceholder: "Google Maps URL",
-ticketUrlPlaceholder: "Ticket URL",
+    mapUrlPlaceholder: "Google Maps URL",
+    ticketUrlPlaceholder: "Ticket URL",
+
+
+    homeNextSchedule: "⏰ Next Schedule",
+    homeTodaySchedule: "📅 Today's Schedule",
+    homeUpcomingEvents: "📌 Upcoming Events",
+    homeFavoritePhotos: "⭐ Favorite Photos",
+    homePhotoCountUnit: "photos",
+    homeViewFavoritePhotos: "⭐ View Favorite Photos",
+
+
 
     /* =====================
        Other
