@@ -477,6 +477,100 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
     plannerDrawingNoStrokes: "線を描いてから保存してください。",
 
 
+        /* =====================
+       共通モーダル
+    ===================== */
+
+    numberInputTitle: "数値を入力",
+    commonConfirmCancel: "キャンセル",
+    commonConfirmOk: "確認",
+
+    recurringDeleteTitle: "🔁 繰り返し予定の削除",
+    recurringDeleteOne: "この日だけ削除",
+    recurringDeleteAll: "繰り返し予定をすべて削除",
+    recurringDeleteCancel: "キャンセル",
+
+    plannerNoteTitle: "📝 自由メモ",
+    plannerNoteContent: "メモ内容",
+    plannerNotePlaceholder: "ここにメモを追加",
+    plannerNoteFont: "フォント",
+    plannerNoteFontSans: "ゴシック体",
+    plannerNoteFontSerif: "明朝体",
+    plannerNoteFontSystem: "システム標準",
+    plannerNoteFontRounded: "丸ゴシック風",
+    plannerNoteFontMono: "等幅フォント",
+    plannerNoteFontCursive: "手書き風",
+    plannerNoteFontFantasy: "装飾フォント",
+
+    plannerNoteTextColor: "文字色",
+    plannerNoteBackgroundColor: "背景色",
+    plannerNoteBorderColor: "枠線の色",
+
+    plannerNoteColorBlack: "黒",
+    plannerNoteColorPink: "ピンク",
+    plannerNoteColorBlue: "青",
+    plannerNoteColorGreen: "緑",
+    plannerNoteColorPurple: "紫",
+    plannerNoteColorOrange: "オレンジ",
+    plannerNoteColorWhite: "白",
+    plannerNoteColorBrown: "茶色",
+    plannerNoteColorLightBlue: "水色",
+    plannerNoteColorIndigo: "藍色",
+    plannerNoteColorLime: "黄緑",
+    plannerNoteColorBlueGray: "青灰色",
+
+    plannerNoteColorLightPink: "薄いピンク",
+    plannerNoteColorCream: "クリーム",
+    plannerNoteColorYellow: "黄色",
+    plannerNoteColorLightGreen: "薄い緑",
+    plannerNoteColorLightBlueBg: "薄い青",
+    plannerNoteColorLightPurple: "薄い紫",
+    plannerNoteColorSakura: "桜色",
+    plannerNoteColorSky: "空色",
+    plannerNoteColorMint: "ミント",
+    plannerNoteColorLavender: "ラベンダー",
+    plannerNoteColorLightOrange: "薄いオレンジ",
+
+    plannerNoteBorderGray: "グレー",
+    plannerNoteBorderDarkPink: "濃いピンク",
+    plannerNoteBorderBrightBlue: "明るい青",
+
+    plannerNoteBorderStyle: "枠線の種類",
+    plannerNoteBorderSolid: "通常",
+    plannerNoteBorderDashed: "破線",
+    plannerNoteBorderDotted: "点線",
+    plannerNoteBorderThick: "太枠",
+    plannerNoteBorderDouble: "二重線",
+    plannerNoteBorderWavy: "波型",
+    plannerNoteBorderZigzag: "ギザギザ",
+    plannerNoteBorderCloud: "雲型",
+
+    plannerNotePreview: "プレビュー",
+    plannerNotePreviewSample: "メモの見本 ♡",
+
+    plannerDrawingPenColor: "ペンの色",
+    plannerDrawingPenWidth: "ペンの太さ",
+    plannerDrawingThin: "細い",
+    plannerDrawingNormal: "普通",
+    plannerDrawingThick: "太い",
+    plannerDrawingExtraThick: "極太",
+    plannerDrawingPen: "ペン",
+    plannerDrawingEraser: "消しゴム",
+    plannerDrawingUndo: "戻す",
+    plannerDrawingRedo: "やり直す",
+    plannerDrawingClear: "全消去",
+    plannerDrawingCanvas: "手書きメモの描画エリア",
+    plannerDrawingHelp: "指やペンで自由に書けます。",
+
+    plannerNoteSave: "💾 保存",
+    plannerNoteCancel: "キャンセル",
+
+
+    numberInputCancel: "キャンセル",
+    numberInputReset: "リセット",
+    numberInputSave: "保存",
+
+
 
     /* =====================
        その他

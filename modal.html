@@ -20,10 +20,10 @@
         <div
             id="numberInputTitle"
             class="number-input-title"
+            data-i18n="numberInputTitle"
         >
             数値を入力
         </div>
-
 
         <!-- 入力値表示 -->
         <div
@@ -106,44 +106,32 @@
         <!-- 下部操作 -->
         <div class="number-input-actions">
 
-            <button
-                type="button"
-                class="number-delete-button"
-                data-action="delete"
-            >
-                キャンセル
-            </button>
+<button
+    type="button"
+    class="number-delete-button"
+    data-action="delete"
+    data-i18n="numberInputCancel"
+>キャンセル</button>
 
-            <button
-                type="button"
-                class="number-reset-button"
-                data-action="reset"
-            >
-                リセット
-            </button>
+<button
+    type="button"
+    class="number-reset-button"
+    data-action="reset"
+    data-i18n="numberInputReset"
+>リセット</button>
 
-            <button
-                type="button"
-                class="number-save-button"
-                data-action="save"
-            >
-                保存
-            </button>
+<button
+    type="button"
+    class="number-save-button"
+    data-action="save"
+    data-i18n="numberInputSave"
+>保存</button>
 
-        </div>
+</div>
 
     </div>
 
 </div>
-
-
-
-
-
-
-
-
-
 
 
 
@@ -173,6 +161,7 @@
                 type="button"
                 id="commonConfirmCancelButton"
                 class="common-confirm-cancel"
+                data-i18n="commonConfirmCancel"
             >
                 キャンセル
             </button>
@@ -181,6 +170,7 @@
                 type="button"
                 id="commonConfirmOkButton"
                 class="common-confirm-ok"
+                data-i18n="commonConfirmOk"
             >
                 確認
             </button>
@@ -190,9 +180,6 @@
     </div>
 
 </div>
-
-
-
 
 
 <!-- ==============================
@@ -210,7 +197,10 @@
         aria-modal="true"
         aria-labelledby="recurringDeleteTitle"
     >
-        <h3 id="recurringDeleteTitle">
+        <h3
+            id="recurringDeleteTitle"
+            data-i18n="recurringDeleteTitle"
+        >
             🔁 繰り返し予定の削除
         </h3>
 
@@ -223,6 +213,7 @@
             <button
                 type="button"
                 id="recurringDeleteOneButton"
+                data-i18n="recurringDeleteOne"
             >
                 この日だけ削除
             </button>
@@ -230,6 +221,7 @@
             <button
                 type="button"
                 id="recurringDeleteAllButton"
+                data-i18n="recurringDeleteAll"
             >
                 繰り返し予定をすべて削除
             </button>
@@ -237,15 +229,13 @@
             <button
                 type="button"
                 id="recurringDeleteCancelButton"
+                data-i18n="recurringDeleteCancel"
             >
                 キャンセル
             </button>
         </div>
     </div>
 </div>
-
-
-
 
 
 <!-- =====================================================
@@ -264,370 +254,410 @@
         aria-labelledby="plannerNoteEditorTitle"
     >
 
-        <h2 id="plannerNoteEditorTitle">
+        <h2
+            id="plannerNoteEditorTitle"
+            data-i18n="plannerNoteTitle"
+        >
             📝 自由メモ
         </h2>
 
 
-<!-- 文字メモ設定 -->
-<div id="plannerNoteTextSettings">
+        <!-- 文字メモ設定 -->
+        <div id="plannerNoteTextSettings">
 
-    <!-- メモ内容 -->
-    <label for="plannerNoteText">
-        メモ内容
-    </label>
+            <!-- メモ内容 -->
+            <label
+                for="plannerNoteText"
+                data-i18n="plannerNoteContent"
+            >
+                メモ内容
+            </label>
 
-    <textarea
-        id="plannerNoteText"
-        rows="4"
-        placeholder="ここにメモを追加"
-    ></textarea>
+            <textarea
+                id="plannerNoteText"
+                rows="4"
+                placeholder="ここにメモを追加"
+                data-i18n-placeholder="plannerNotePlaceholder"
+            ></textarea>
+
+            <!-- フォント -->
+            <label
+                for="plannerNoteFont"
+                class="planner-note-font-label"
+                data-i18n="plannerNoteFont"
+            >
+                フォント
+            </label>
+
+            <select id="plannerNoteFont">
+                <option value="sans-serif" data-i18n="plannerNoteFontSans">ゴシック体</option>
+                <option value="serif" data-i18n="plannerNoteFontSerif">明朝体</option>
+                <option value="system-ui" data-i18n="plannerNoteFontSystem">システム標準</option>
+                <option value="ui-rounded, sans-serif" data-i18n="plannerNoteFontRounded">丸ゴシック風</option>
+                <option value="monospace" data-i18n="plannerNoteFontMono">等幅フォント</option>
+                <option value="cursive" data-i18n="plannerNoteFontCursive">手書き風</option>
+                <option value="fantasy" data-i18n="plannerNoteFontFantasy">装飾フォント</option>
+            </select>
 
 
-    <!-- フォント -->
-    <label
-        for="plannerNoteFont"
-        class="planner-note-font-label"
-    >
-        フォント
-    </label>
+            <!-- 色設定：横一列 -->
+            <div class="planner-note-color-settings">
 
-    <select id="plannerNoteFont">
-        <option value="sans-serif">ゴシック体</option>
-        <option value="serif">明朝体</option>
-        <option value="system-ui">システム標準</option>
-        <option value="ui-rounded, sans-serif">丸ゴシック風</option>
-        <option value="monospace">等幅フォント</option>
-        <option value="cursive">手書き風</option>
-        <option value="fantasy">装飾フォント</option>
-    </select>
+                <!-- 文字色 -->
+                <div class="planner-note-style-group">
+
+                    <div
+                        class="planner-note-style-title"
+                        data-i18n="plannerNoteTextColor"
+                    >
+                        文字色
+                    </div>
+
+                    <input
+                        type="hidden"
+                        id="plannerNoteColor"
+                        value="#333333"
+                    >
+
+                    <div class="planner-note-color-list">
+
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#333333" style="background:#333333" aria-label="黒" data-i18n-aria-label="plannerNoteColorBlack" aria-pressed="true"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#E91E63" style="background:#E91E63" aria-label="ピンク" data-i18n-aria-label="plannerNoteColorPink" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#2196F3" style="background:#2196F3" aria-label="青" data-i18n-aria-label="plannerNoteColorBlue" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#4CAF50" style="background:#4CAF50" aria-label="緑" data-i18n-aria-label="plannerNoteColorGreen" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#9C27B0" style="background:#9C27B0" aria-label="紫" data-i18n-aria-label="plannerNoteColorPurple" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#FF9800" style="background:#FF9800" aria-label="オレンジ" data-i18n-aria-label="plannerNoteColorOrange" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="白" data-i18n-aria-label="plannerNoteColorWhite" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#795548" style="background:#795548" aria-label="茶色" data-i18n-aria-label="plannerNoteColorBrown" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#00BCD4" style="background:#00BCD4" aria-label="水色" data-i18n-aria-label="plannerNoteColorLightBlue" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#3F51B5" style="background:#3F51B5" aria-label="藍色" data-i18n-aria-label="plannerNoteColorIndigo" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#8BC34A" style="background:#8BC34A" aria-label="黄緑" data-i18n-aria-label="plannerNoteColorLime" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#607D8B" style="background:#607D8B" aria-label="青灰色" data-i18n-aria-label="plannerNoteColorBlueGray" aria-pressed="false"></button>
+
+                    </div>
+                </div>
 
 
-    <!-- 色設定：横一列 -->
-    <div class="planner-note-color-settings">
+                <!-- 背景色 -->
+                <div class="planner-note-style-group">
 
-        <!-- 文字色 -->
-        <div class="planner-note-style-group">
+                    <div
+                        class="planner-note-style-title"
+                        data-i18n="plannerNoteBackgroundColor"
+                    >
+                        背景色
+                    </div>
 
-            <div class="planner-note-style-title">
-                文字色
+                    <input
+                        type="hidden"
+                        id="plannerNoteBackgroundColor"
+                        value="#FFF8FC"
+                    >
+
+                    <div class="planner-note-color-list">
+
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFF8FC" style="background:#FFF8FC" aria-label="薄いピンク" data-i18n-aria-label="plannerNoteColorLightPink" aria-pressed="true"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="白" data-i18n-aria-label="plannerNoteColorWhite" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFF1D6" style="background:#FFF1D6" aria-label="クリーム" data-i18n-aria-label="plannerNoteColorCream" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFF9B8" style="background:#FFF9B8" aria-label="黄色" data-i18n-aria-label="plannerNoteColorYellow" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E4F5E8" style="background:#E4F5E8" aria-label="薄い緑" data-i18n-aria-label="plannerNoteColorLightGreen" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E4F2FF" style="background:#E4F2FF" aria-label="薄い青" data-i18n-aria-label="plannerNoteColorLightBlueBg" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#F0E5FF" style="background:#F0E5FF" aria-label="薄い紫" data-i18n-aria-label="plannerNoteColorLightPurple" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FCE4EC" style="background:#FCE4EC" aria-label="桜色" data-i18n-aria-label="plannerNoteColorSakura" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E3F2FD" style="background:#E3F2FD" aria-label="空色" data-i18n-aria-label="plannerNoteColorSky" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E8F5E9" style="background:#E8F5E9" aria-label="ミント" data-i18n-aria-label="plannerNoteColorMint" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#F3E5F5" style="background:#F3E5F5" aria-label="ラベンダー" data-i18n-aria-label="plannerNoteColorLavender" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FBE9E7" style="background:#FBE9E7" aria-label="薄いオレンジ" data-i18n-aria-label="plannerNoteColorLightOrange" aria-pressed="false"></button>
+
+                    </div>
+                </div>
+
+
+                <!-- 枠線の色 -->
+                <div class="planner-note-style-group">
+
+                    <div
+                        class="planner-note-style-title"
+                        data-i18n="plannerNoteBorderColor"
+                    >
+                        枠線の色
+                    </div>
+
+                    <input
+                        type="hidden"
+                        id="plannerNoteBorderColor"
+                        value="#E8A6C1"
+                    >
+
+                    <div class="planner-note-color-list">
+
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#E8A6C1" style="background:#E8A6C1" aria-label="ピンク" data-i18n-aria-label="plannerNoteColorPink" aria-pressed="true"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#78BCE8" style="background:#78BCE8" aria-label="青" data-i18n-aria-label="plannerNoteColorBlue" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#B49AE8" style="background:#B49AE8" aria-label="紫" data-i18n-aria-label="plannerNoteColorPurple" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#B8B8B8" style="background:#B8B8B8" aria-label="グレー" data-i18n-aria-label="plannerNoteBorderGray" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#E85B76" style="background:#E85B76" aria-label="濃いピンク" data-i18n-aria-label="plannerNoteBorderDarkPink" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#55A878" style="background:#55A878" aria-label="緑" data-i18n-aria-label="plannerNoteColorGreen" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#333333" style="background:#333333" aria-label="黒" data-i18n-aria-label="plannerNoteColorBlack" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#F4A261" style="background:#F4A261" aria-label="オレンジ" data-i18n-aria-label="plannerNoteColorOrange" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#F2C94C" style="background:#F2C94C" aria-label="黄色" data-i18n-aria-label="plannerNoteColorYellow" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#5B8DEF" style="background:#5B8DEF" aria-label="明るい青" data-i18n-aria-label="plannerNoteBorderBrightBlue" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#8BC9A1" style="background:#8BC9A1" aria-label="ミント" data-i18n-aria-label="plannerNoteColorMint" aria-pressed="false"></button>
+                        <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#A1887F" style="background:#A1887F" aria-label="茶色" data-i18n-aria-label="plannerNoteColorBrown" aria-pressed="false"></button>
+
+                    </div>
+                </div>
+
             </div>
 
-            <input
-                type="hidden"
-                id="plannerNoteColor"
-                value="#333333"
-            >
+            <!-- 枠線の種類 -->
+            <div class="planner-note-style-group">
 
-<div class="planner-note-color-list">
+                <div
+                    class="planner-note-style-title"
+                    data-i18n="plannerNoteBorderStyle"
+                >
+                    枠線の種類
+                </div>
 
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#333333" style="background:#333333" aria-label="黒" aria-pressed="true"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#E91E63" style="background:#E91E63" aria-label="ピンク" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#2196F3" style="background:#2196F3" aria-label="青" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#4CAF50" style="background:#4CAF50" aria-label="緑" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#9C27B0" style="background:#9C27B0" aria-label="紫" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#FF9800" style="background:#FF9800" aria-label="オレンジ" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="白" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#795548" style="background:#795548" aria-label="茶色" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#00BCD4" style="background:#00BCD4" aria-label="水色" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#3F51B5" style="background:#3F51B5" aria-label="藍色" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#8BC34A" style="background:#8BC34A" aria-label="黄緑" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="text" data-color="#607D8B" style="background:#607D8B" aria-label="青灰色" aria-pressed="false"></button>
+                <input
+                    type="hidden"
+                    id="plannerNoteBorderStyle"
+                    value="solid"
+                >
 
-</div>
+                <div class="planner-note-border-list">
 
-        </div>
+                    <button type="button" class="planner-note-border-option" data-border-style="solid" aria-pressed="true" data-i18n="plannerNoteBorderSolid">通常</button>
+                    <button type="button" class="planner-note-border-option" data-border-style="dashed" aria-pressed="false" data-i18n="plannerNoteBorderDashed">破線</button>
+                    <button type="button" class="planner-note-border-option" data-border-style="dotted" aria-pressed="false" data-i18n="plannerNoteBorderDotted">点線</button>
+                    <button type="button" class="planner-note-border-option" data-border-style="thick" aria-pressed="false" data-i18n="plannerNoteBorderThick">太枠</button>
+                    <button type="button" class="planner-note-border-option" data-border-style="double" aria-pressed="false" data-i18n="plannerNoteBorderDouble">二重線</button>
+                    <button type="button" class="planner-note-border-option" data-border-style="wavy" aria-pressed="false" data-i18n="plannerNoteBorderWavy">波型</button>
+                    <button type="button" class="planner-note-border-option" data-border-style="zigzag" aria-pressed="false" data-i18n="plannerNoteBorderZigzag">ギザギザ</button>
+                    <button type="button" class="planner-note-border-option" data-border-style="cloud" aria-pressed="false" data-i18n="plannerNoteBorderCloud">雲型</button>
 
-
-        <!-- 背景色 -->
-        <div class="planner-note-style-group">
-
-            <div class="planner-note-style-title">
-                背景色
+                </div>
             </div>
 
-            <input
-                type="hidden"
-                id="plannerNoteBackgroundColor"
-                value="#FFF8FC"
-            >
 
+            <!-- リアルタイムプレビュー -->
+            <div class="planner-note-style-group">
 
-<div class="planner-note-color-list">
+                <div
+                    class="planner-note-style-title"
+                    data-i18n="plannerNotePreview"
+                >
+                    プレビュー
+                </div>
 
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFF8FC" style="background:#FFF8FC" aria-label="薄いピンク" aria-pressed="true"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="白" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFF1D6" style="background:#FFF1D6" aria-label="クリーム" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FFF9B8" style="background:#FFF9B8" aria-label="黄色" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E4F5E8" style="background:#E4F5E8" aria-label="薄い緑" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E4F2FF" style="background:#E4F2FF" aria-label="薄い青" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#F0E5FF" style="background:#F0E5FF" aria-label="薄い紫" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FCE4EC" style="background:#FCE4EC" aria-label="桜色" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E3F2FD" style="background:#E3F2FD" aria-label="空色" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#E8F5E9" style="background:#E8F5E9" aria-label="ミント" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#F3E5F5" style="background:#F3E5F5" aria-label="ラベンダー" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="background" data-color="#FBE9E7" style="background:#FBE9E7" aria-label="薄いオレンジ" aria-pressed="false"></button>
+                <div
+                    id="plannerNotePreview"
+                    class="planner-note-preview"
+                >
+                    <span
+                        id="plannerNotePreviewText"
+                        class="planner-note-text"
+                        data-i18n="plannerNotePreviewSample"
+                    >メモの見本 ♡</span>
+                </div>
 
-</div>
-
-
-
-
-        </div>
-
-
-        <!-- 枠線の色 -->
-        <div class="planner-note-style-group">
-
-            <div class="planner-note-style-title">
-                枠線の色
             </div>
 
-            <input
-                type="hidden"
-                id="plannerNoteBorderColor"
-                value="#E8A6C1"
-            >
-
-
-<div class="planner-note-color-list">
-
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#E8A6C1" style="background:#E8A6C1" aria-label="ピンク" aria-pressed="true"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#78BCE8" style="background:#78BCE8" aria-label="青" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#B49AE8" style="background:#B49AE8" aria-label="紫" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#B8B8B8" style="background:#B8B8B8" aria-label="グレー" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#E85B76" style="background:#E85B76" aria-label="濃いピンク" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#55A878" style="background:#55A878" aria-label="緑" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#333333" style="background:#333333" aria-label="黒" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#F4A261" style="background:#F4A261" aria-label="オレンジ" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#F2C94C" style="background:#F2C94C" aria-label="黄色" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#5B8DEF" style="background:#5B8DEF" aria-label="明るい青" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#8BC9A1" style="background:#8BC9A1" aria-label="ミント" aria-pressed="false"></button>
-    <button type="button" class="planner-note-color-swatch" data-color-group="border" data-color="#A1887F" style="background:#A1887F" aria-label="茶色" aria-pressed="false"></button>
-
-</div>
-
-
         </div>
 
-    </div>
 
-
-    <!-- 枠線の種類 -->
-    <div class="planner-note-style-group">
-
-        <div class="planner-note-style-title">
-            枠線の種類
-        </div>
-
-        <input
-            type="hidden"
-            id="plannerNoteBorderStyle"
-            value="solid"
-        >
-
-        <div class="planner-note-border-list">
-
-            <button type="button" class="planner-note-border-option" data-border-style="solid" aria-pressed="true">通常</button>
-            <button type="button" class="planner-note-border-option" data-border-style="dashed" aria-pressed="false">破線</button>
-            <button type="button" class="planner-note-border-option" data-border-style="dotted" aria-pressed="false">点線</button>
-            <button type="button" class="planner-note-border-option" data-border-style="thick" aria-pressed="false">太枠</button>
-            <button type="button" class="planner-note-border-option" data-border-style="double" aria-pressed="false">二重線</button>
-            <button type="button" class="planner-note-border-option" data-border-style="wavy" aria-pressed="false">波型</button>
-            <button type="button" class="planner-note-border-option" data-border-style="zigzag" aria-pressed="false">ギザギザ</button>
-            <button type="button" class="planner-note-border-option" data-border-style="cloud" aria-pressed="false">雲型</button>
-
-        </div>
-    </div>
-
-
-    <!-- リアルタイムプレビュー -->
-    <div class="planner-note-style-group">
-
-        <div class="planner-note-style-title">
-            プレビュー
-        </div>
-
+        <!-- 手書きメモ設定 -->
         <div
-            id="plannerNotePreview"
-            class="planner-note-preview"
+            id="plannerNoteDrawingSettings"
+            class="planner-note-drawing-settings"
+            style="display:none;"
         >
-            <span
-                id="plannerNotePreviewText"
-                class="planner-note-text"
-            >メモの見本 ♡</span>
+
+            <!-- 描画ツール -->
+            <div class="planner-drawing-toolbar">
+
+                <!-- ペンの色 -->
+                <label
+                    for="plannerDrawingColor"
+                    class="planner-drawing-color-label"
+                    title="ペンの色"
+                    data-i18n-title="plannerDrawingPenColor"
+                    aria-label="ペンの色"
+                    data-i18n-aria-label="plannerDrawingPenColor"
+                >
+                    <input
+                        type="color"
+                        id="plannerDrawingColor"
+                        value="#222222"
+                        title="ペンの色"
+                        data-i18n-title="plannerDrawingPenColor"
+                    >
+                </label>
+
+
+                <!-- ペンの太さ -->
+                <div
+                    class="planner-drawing-width-options"
+                    role="group"
+                    aria-label="ペンの太さ"
+                    data-i18n-aria-label="plannerDrawingPenWidth"
+                >
+                    <button
+                        type="button"
+                        class="planner-drawing-width-button"
+                        data-width="2"
+                        aria-label="細い"
+                        data-i18n-aria-label="plannerDrawingThin"
+                        title="細い"
+                        data-i18n-title="plannerDrawingThin"
+                    >
+                        <span class="planner-drawing-width-preview thin"></span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="planner-drawing-width-button is-active"
+                        data-width="4"
+                        aria-label="普通"
+                        data-i18n-aria-label="plannerDrawingNormal"
+                        title="普通"
+                        data-i18n-title="plannerDrawingNormal"
+                    >
+                        <span class="planner-drawing-width-preview normal"></span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="planner-drawing-width-button"
+                        data-width="7"
+                        aria-label="太い"
+                        data-i18n-aria-label="plannerDrawingThick"
+                        title="太い"
+                        data-i18n-title="plannerDrawingThick"
+                    >
+                        <span class="planner-drawing-width-preview thick"></span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="planner-drawing-width-button"
+                        data-width="12"
+                        aria-label="極太"
+                        data-i18n-aria-label="plannerDrawingExtraThick"
+                        title="極太"
+                        data-i18n-title="plannerDrawingExtraThick"
+                    >
+                        <span class="planner-drawing-width-preview extra-thick"></span>
+                    </button>
+                </div>
+
+
+                <!-- 操作アイコン -->
+                <div class="planner-drawing-action-buttons">
+
+                    <button
+                        type="button"
+                        id="plannerDrawingPenButton"
+                        aria-label="ペン"
+                        data-i18n-aria-label="plannerDrawingPen"
+                        title="ペン"
+                        data-i18n-title="plannerDrawingPen"
+                        aria-pressed="true"
+                    >
+                        ✏️
+                    </button>
+
+                    <button
+                        type="button"
+                        id="plannerDrawingEraserButton"
+                        aria-label="消しゴム"
+                        data-i18n-aria-label="plannerDrawingEraser"
+                        title="消しゴム"
+                        data-i18n-title="plannerDrawingEraser"
+                        aria-pressed="false"
+                    >
+                        🩹
+                    </button>
+
+                    <button
+                        type="button"
+                        id="plannerDrawingUndoButton"
+                        aria-label="戻す"
+                        data-i18n-aria-label="plannerDrawingUndo"
+                        title="戻す"
+                        data-i18n-title="plannerDrawingUndo"
+                    >
+                        ↩️
+                    </button>
+
+                    <button
+                        type="button"
+                        id="plannerDrawingRedoButton"
+                        aria-label="やり直す"
+                        data-i18n-aria-label="plannerDrawingRedo"
+                        title="やり直す"
+                        data-i18n-title="plannerDrawingRedo"
+                    >
+                        ↪️
+                    </button>
+
+                    <button
+                        type="button"
+                        id="plannerDrawingClearButton"
+                        aria-label="全消去"
+                        data-i18n-aria-label="plannerDrawingClear"
+                        title="全消去"
+                        data-i18n-title="plannerDrawingClear"
+                    >
+                        🗑️
+                    </button>
+
+                </div>
+
+
+                <!-- 描画処理が参照する太さの値 -->
+                <input
+                    type="range"
+                    id="plannerDrawingWidth"
+                    min="1"
+                    max="20"
+                    value="4"
+                    hidden
+                >
+
+                <span
+                    id="plannerDrawingWidthValue"
+                    hidden
+                >4</span>
+
+            </div>
+
+            <!-- 手書きキャンバス -->
+            <div class="planner-drawing-canvas-wrap">
+                <canvas
+                    id="plannerNoteDrawingCanvas"
+                    aria-label="手書きメモの描画エリア"
+                    data-i18n-aria-label="plannerDrawingCanvas"
+                ></canvas>                
+            </div>
+
+            <p
+                class="planner-drawing-help"
+                data-i18n="plannerDrawingHelp"
+            >
+                指やペンで自由に書けます。
+            </p>
+
         </div>
 
-    </div>
 
-</div>
-
-
-
-
-<!-- 手書きメモ設定 -->
-<div
-    id="plannerNoteDrawingSettings"
-    class="planner-note-drawing-settings"
-    style="display:none;"
->
-    <!-- 描画ツール -->
-
-<div class="planner-drawing-toolbar">
-
-    <!-- ペンの色 -->
-    <label
-        for="plannerDrawingColor"
-        class="planner-drawing-color-label"
-        title="ペンの色"
-        aria-label="ペンの色"
-    >
-        <input
-            type="color"
-            id="plannerDrawingColor"
-            value="#222222"
-            title="ペンの色"
-        >
-    </label>
-
-    <!-- ペンの太さ -->
-    <div
-        class="planner-drawing-width-options"
-        role="group"
-        aria-label="ペンの太さ"
-    >
-        <button
-            type="button"
-            class="planner-drawing-width-button"
-            data-width="2"
-            aria-label="細い"
-            title="細い"
-        >
-            <span class="planner-drawing-width-preview thin"></span>
-        </button>
-
-        <button
-            type="button"
-            class="planner-drawing-width-button is-active"
-            data-width="4"
-            aria-label="普通"
-            title="普通"
-        >
-            <span class="planner-drawing-width-preview normal"></span>
-        </button>
-
-        <button
-            type="button"
-            class="planner-drawing-width-button"
-            data-width="7"
-            aria-label="太い"
-            title="太い"
-        >
-            <span class="planner-drawing-width-preview thick"></span>
-        </button>
-
-        <button
-            type="button"
-            class="planner-drawing-width-button"
-            data-width="12"
-            aria-label="極太"
-            title="極太"
-        >
-            <span class="planner-drawing-width-preview extra-thick"></span>
-        </button>
-    </div>
-
-    <!-- 操作アイコン -->
-    <div class="planner-drawing-action-buttons">
-
-        <button
-            type="button"
-            id="plannerDrawingPenButton"
-            aria-label="ペン"
-            title="ペン"
-            aria-pressed="true"
-        >
-            ✏️
-        </button>
-
-        <button
-            type="button"
-            id="plannerDrawingEraserButton"
-            aria-label="消しゴム"
-            title="消しゴム"
-            aria-pressed="false"
-        >
-            🩹
-        </button>
-
-        <button
-            type="button"
-            id="plannerDrawingUndoButton"
-            aria-label="戻す"
-            title="戻す"
-        >
-            ↩️
-        </button>
-
-        <button
-            type="button"
-            id="plannerDrawingRedoButton"
-            aria-label="やり直す"
-            title="やり直す"
-        >
-            ↪️
-        </button>
-
-        <button
-            type="button"
-            id="plannerDrawingClearButton"
-            aria-label="全消去"
-            title="全消去"
-        >
-            🗑️
-        </button>
-
-    </div>
-
-    <!-- 描画処理が参照する太さの値 -->
-    <input
-        type="range"
-        id="plannerDrawingWidth"
-        min="1"
-        max="20"
-        value="4"
-        hidden
-    >
-
-    <span
-        id="plannerDrawingWidthValue"
-        hidden
-    >4</span>
-
-</div>
-
-
-
-    <!-- 手書きキャンバス -->
-    <div class="planner-drawing-canvas-wrap">
-        <canvas
-            id="plannerNoteDrawingCanvas"
-            aria-label="手書きメモの描画エリア"
-        ></canvas>
-    </div>
-
-    <p class="planner-drawing-help">
-        指やペンで自由に書けます。
-    </p>
-</div>
-
-
-
+        <!-- 保存・キャンセル -->
         <div class="planner-note-editor-actions">
 
             <button
                 type="button"
                 id="plannerNoteSaveButton"
+                data-i18n="plannerNoteSave"
             >
                 💾 保存
             </button>
@@ -635,6 +665,7 @@
             <button
                 type="button"
                 id="plannerNoteCancelButton"
+                data-i18n="plannerNoteCancel"
             >
                 キャンセル
             </button>

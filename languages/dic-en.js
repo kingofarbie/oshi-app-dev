@@ -471,6 +471,12 @@ window.OSHI_DICTIONARIES.en = {
     plannerDrawingExitConfirm: "Exit without saving?",
     plannerDrawingNoStrokes: "Please draw something before saving.",
 
+
+    numberInputCancel: "Cancel",
+    numberInputReset: "Reset",
+    numberInputSave: "Save",
+
+
     /* =====================
        Other
     ===================== */
