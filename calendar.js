@@ -2013,6 +2013,8 @@ function copySelectedEvents(){
 
 function openCalendarDatePicker(){
 
+alert("openCalendarDatePicker が実行されました");
+
     const modal =
         document.getElementById(
             "calendarDatePickerModal"
@@ -2105,7 +2107,7 @@ option.textContent =
     window.I18n.getLanguage() + " : " +
     window.I18n.t(`month${month + 1}`);
 
-    
+
         monthSelect.appendChild(option);
 
     }
