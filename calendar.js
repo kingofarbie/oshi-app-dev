@@ -336,9 +336,22 @@ const holidays =
         class="calendar-title"
         onclick="openCalendarDatePicker()"
     >
-            ${window.I18n.t("calendarYearMonth")
-            .replace("{year}", year)
-            .replace("{month}", month + 1)}
+
+
+${window.I18n.t("calendarYearMonth")
+    .replace(
+        "{year}",
+        year
+    )
+    .replace(
+        "{month}",
+        window.I18n.getLanguage() === "en"
+            ? window.I18n.t(`month${month + 1}`)
+            : month + 1
+    )}
+
+
+
     </div>
 
 </div>
@@ -2013,7 +2026,6 @@ function copySelectedEvents(){
 
 function openCalendarDatePicker(){
 
-alert("openCalendarDatePicker が実行されました");
 
     const modal =
         document.getElementById(
@@ -2104,9 +2116,7 @@ alert("openCalendarDatePicker が実行されました");
         option.value = month;
 
 option.textContent =
-    window.I18n.getLanguage() + " : " +
     window.I18n.t(`month${month + 1}`);
-
 
         monthSelect.appendChild(option);
 
