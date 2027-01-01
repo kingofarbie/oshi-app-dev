@@ -606,6 +606,7 @@ window.OSHI_DICTIONARIES.en = {
     calendarSelectAll: "Select All",
     calendarNoShareEvents: "There are no events available to share.",
 
+    eventShareEmpty: "There are no events available to share within the selected period.",
     calendarShareRecipients: "👥 Recipients",
     calendarRecipientsHelp: "Separate multiple recipients with commas (,). Japanese commas will also be automatically converted.",
     calendarRecipientsPlaceholder: "Enter recipients",
@@ -620,6 +621,7 @@ window.OSHI_DICTIONARIES.en = {
     calendarShareSummary: "📋 Sharing Summary",
     calendarSelectEventsPrompt: "Please select events.",
     calendarExportAndShare: "Export and Share",
+
 
     calendarAboutSharing: "ℹ️ About Sharing",
     calendarSharingNote1: "Shared events include the recipients and sharing date and time.",
@@ -665,6 +667,14 @@ window.OSHI_DICTIONARIES.en = {
     calendarImportLimitReached: "You have reached the event limit for the {plan} plan.\n\nCurrent number of events: {currentCount}\nLimit: {limit}",
     calendarImportPartialResult: "The limit was reached, so only {importedCount} of {originalSelectedCount} selected events could be imported.\n\nCurrent number of events: {currentCount}\nLimit: {limit}",
     calendarImportSuccess: "Successfully imported {count} events.",
+
+
+eventShareSelectPrompt: "Please select events.",
+eventDefaultTitle: "Event",
+eventShareSummaryCount: "Sharing {count} event(s).",
+
+
+
 
     /* =====================
        Other

@@ -617,6 +617,7 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
     calendarSelectAll: "すべて選択",
     calendarNoShareEvents: "共有できる予定はありません",
 
+    eventShareEmpty: "指定した期間に共有できる予定がありません",
     calendarShareRecipients: "👥 共有先",
     calendarRecipientsHelp: "複数人に送る場合は「,」で区切って入力してください。「、」で入力しても自動的に「,」へ変換します。",
     calendarRecipientsPlaceholder: "共有先を入力",
@@ -678,6 +679,10 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
     calendarImportPartialResult: "上限に達したので、{originalSelectedCount}件中{importedCount}件しか読み込めませんでした。\n\n現在の予定数：{currentCount}件\n上限：{limit}件",
     calendarImportSuccess: "{count}件の予定を取り込みました。",
     
+
+    eventShareSelectPrompt: "予定を選択してください",
+eventDefaultTitle: "予定",
+eventShareSummaryCount: "{count}件の予定を共有します。",
 
 
 

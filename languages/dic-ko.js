@@ -604,6 +604,7 @@ window.OSHI_DICTIONARIES.ko = {
     calendarSelectAll: "모두 선택",
     calendarNoShareEvents: "공유할 수 있는 일정이 없습니다",
 
+    eventShareEmpty: "선택한 기간에 공유할 수 있는 일정이 없습니다.",
     calendarShareRecipients: "👥 공유 대상",
     calendarRecipientsHelp: "여러 명에게 보낼 경우 쉼표(,)로 구분해 입력해 주세요. 일본어 쉼표를 입력해도 자동으로 변환됩니다.",
     calendarRecipientsPlaceholder: "공유 대상 입력",
@@ -663,6 +664,14 @@ window.OSHI_DICTIONARIES.ko = {
     calendarImportLimitReached: "{plan} 요금제의 일정 상한에 도달했습니다.\n\n현재 일정 수: {currentCount}건\n상한: {limit}건",
     calendarImportPartialResult: "상한에 도달하여 선택한 {originalSelectedCount}건 중 {importedCount}건만 가져왔습니다.\n\n현재 일정 수: {currentCount}건\n상한: {limit}건",
     calendarImportSuccess: "{count}건의 일정을 가져왔습니다.",
+
+
+    eventShareSelectPrompt: "일정을 선택해 주세요.",
+eventDefaultTitle: "일정",
+eventShareSummaryCount: "{count}개의 일정을 공유합니다.",
+
+
+
 
     /* =====================
        기타

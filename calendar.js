@@ -2606,10 +2606,12 @@ function renderEventShareList(){
     if(events.length === 0){
 
         list.innerHTML = `
-            <div class="event-share-empty">
+            <div class="event-share-empty" data-i18n="eventShareEmpty">
                 📭 指定した期間に共有できる予定がありません
             </div>
         `;
+
+        window.I18n.translatePage();
 
         updateEventShareSelectedCount();
 
@@ -3298,7 +3300,7 @@ function updateEventShareSummary(){
     if(eventShareSelectedIds.length === 0){
 
         text.textContent =
-            "予定を選択してください";
+            window.I18n.t("eventShareSelectPrompt");
 
         return;
 
@@ -3320,7 +3322,7 @@ function updateEventShareSummary(){
     if(selectedEvents.length === 0){
 
         text.textContent =
-            "予定を選択してください";
+            window.I18n.t("eventShareSelectPrompt");
 
         return;
 
@@ -3330,12 +3332,15 @@ function updateEventShareSummary(){
     const names =
         selectedEvents
         .map(event =>
-            event.title || "予定"
+            event.title ||
+            window.I18n.t("eventDefaultTitle")
         );
 
 
     text.textContent =
-        `${selectedEvents.length}件の予定を共有します。\n` +
+        window.I18n.t("eventShareSummaryCount")
+            .replace("{count}", selectedEvents.length) +
+        "\n" +
         names.join("、");
 
 }
