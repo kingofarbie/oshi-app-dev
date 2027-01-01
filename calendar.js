@@ -1286,7 +1286,6 @@ function selectCalendarDate(date){
     }
 
 
-    console.log("📅 ===============================");
 
 }
 

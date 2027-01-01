@@ -2417,7 +2417,6 @@ function displayMovieFavorites(){
 
 }
 
-console.log("🎥 renderDayMovies を呼び出します");
 
 /* =====================================================
    1日動画表示
