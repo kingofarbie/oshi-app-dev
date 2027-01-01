@@ -2101,9 +2101,11 @@ function openCalendarDatePicker(){
 
         option.value = month;
 
-        option.textContent =
-            window.I18n.t(`month${month + 1}`);
+option.textContent =
+    window.I18n.getLanguage() + " : " +
+    window.I18n.t(`month${month + 1}`);
 
+    
         monthSelect.appendChild(option);
 
     }
