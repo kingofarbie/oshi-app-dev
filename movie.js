@@ -2425,8 +2425,6 @@ console.log("🎥 renderDayMovies を呼び出します");
 
 async function renderDayMovies(){
 
-    console.log("🎥 ===============================");
-    console.log("🎥 renderDayMovies 実行開始");
 
 
     /* =====================
@@ -2436,12 +2434,6 @@ async function renderDayMovies(){
     const data =
         db.load();
 
-    console.log(
-        "🎥 DB取得:",
-        data
-    );
-
-
     /* =====================
        表示対象日付
     ===================== */
@@ -2449,11 +2441,6 @@ async function renderDayMovies(){
 const selectedDate =
     selectedCalendarDate;
 
-
-    console.log(
-        "🎥 動画表示用日付:",
-        selectedDate
-    );
 
 
     /* =====================
@@ -2463,10 +2450,6 @@ const selectedDate =
     const day =
         data.dayMemories?.[selectedDate];
 
-    console.log(
-        "🎥 動画表示用day:",
-        day
-    );
 
 
     /* =====================
@@ -2478,10 +2461,6 @@ const selectedDate =
             "movieList"
         );
 
-    console.log(
-        "🎥 movieList:",
-        movieArea
-    );
 
 
     if(!movieArea){
@@ -2505,23 +2484,12 @@ const selectedDate =
         day.movies.length === 0
     ){
 
-        console.log(
-            "🎥 この日の動画はありません"
-        );
-
         movieArea.innerHTML =
             "動画はありません";
 
         return;
 
     }
-
-
-    console.log(
-        "🎥 DB上の動画件数:",
-        day.movies.length
-    );
-
 
     /* =====================
        動画コピー
@@ -2539,11 +2507,6 @@ const selectedDate =
         localStorage.getItem(
             "calendarMovieSort"
         ) || "new";
-
-    console.log(
-        "🎥 動画並び順:",
-        sortMode
-    );
 
 
     if(sortMode === "free"){
@@ -2644,13 +2607,6 @@ const selectedDate =
             movieDisplayCount
         );
 
-
-    console.log(
-        "🎥 今回表示する動画件数:",
-        showMovies.length
-    );
-
-
     /* =====================
        CSS列数
     ===================== */
@@ -2702,28 +2658,12 @@ const selectedDate =
 
     for(const movie of showMovies){
 
-        console.log(
-            "🎥 -------------------------------"
-        );
-
-        console.log(
-            "🎥 動画処理開始:",
-            movie
-        );
-
 
         const id =
             Number(
                 movie.mediaId ??
                 movie.id
             );
-
-
-        console.log(
-            "🎥 使用するIndexedDB ID:",
-            id
-        );
-
 
         /* =====================
            選択状態
@@ -2751,13 +2691,6 @@ const selectedDate =
 
 
         try{
-
-            console.log(
-                "🎥 IndexedDBから動画取得開始:",
-                id
-            );
-
-
             /*
              * ここは movie.js 内にある
              * saveMediaFile() / getMediaFile()
@@ -2766,13 +2699,6 @@ const selectedDate =
 
             const storedMovie =
                 await getMediaFile(id);
-
-
-            console.log(
-                "🎥 IndexedDB取得結果:",
-                storedMovie
-            );
-
 
             if(
                 storedMovie &&
@@ -3011,17 +2937,6 @@ const selectedDate =
 
     movieArea.innerHTML =
         html;
-
-
-    console.log(
-        "🎥 動画一覧HTML表示完了:",
-        showMovies.length
-    );
-
-    console.log(
-        "🎥 ==============================="
-    );
-
 }
 
 
