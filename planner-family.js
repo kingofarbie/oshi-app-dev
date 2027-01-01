@@ -80,7 +80,7 @@ function plannerFamilyCanAddMember(family) {
  */
 function plannerFamilyCanOperate() {
     if (!plannerFamilyIsAllowed()) {
-        alert("家族スケジュールはプレミアム以上で利用できます。");
+        alert(I18n.t("plannerFamilyPremiumOnly"));
         return false;
     }
 
@@ -146,12 +146,13 @@ function plannerFamilyAskDate(message, defaultValue) {
     const result = value.trim();
 
     if (!plannerFamilyDateIsValid(result)) {
-        alert("日付は YYYY-MM-DD 形式で正しく入力してください。");
+        alert(I18n.t("plannerFamilyInvalidDate"));
         return undefined;
     }
 
     return result;
 }
+
 
 function plannerFamilyAskTime(message, defaultValue) {
     const value = prompt(message, defaultValue || "09:00");
@@ -161,12 +162,14 @@ function plannerFamilyAskTime(message, defaultValue) {
     const result = value.trim();
 
     if (!plannerFamilyTimeIsValid(result)) {
-        alert("時刻は HH:MM 形式で入力してください。");
+        alert(I18n.t("plannerFamilyInvalidTime"));
         return undefined;
     }
 
     return result;
 }
+
+
 
 function plannerFamilyAskTitle(message, defaultValue, maxLength = 5) {
     const value = prompt(message, defaultValue || "");
@@ -176,12 +179,14 @@ function plannerFamilyAskTitle(message, defaultValue, maxLength = 5) {
     const result = value.trim();
 
     if (!result || [...result].length > maxLength) {
-        alert(`名前は1〜${maxLength}文字で入力してください。`);
+        alert(I18n.t("plannerFamilyInvalidName"));
         return undefined;
     }
 
     return result;
 }
+
+
 
 function plannerFamilyGetSelectedDate() {
     if (
@@ -444,10 +449,7 @@ function plannerFamilyToggleMember(memberId) {
             .filter(item => item.enabled).length;
 
         if (visibleCount >= PLANNER_FAMILY_MAX_VISIBLE_MEMBERS) {
-            alert(
-                "同時に表示できる家族メンバーは4人までです。\n" +
-                "先に誰かの表示をOFFにしてください。"
-            );
+            alert(I18n.t("plannerFamilyMaxVisible"));
             return;
         }
     }
@@ -472,11 +474,8 @@ function plannerFamilyDeleteMember(memberId) {
     if (!member || member.archived) return;
 
     if (!confirm(
-        `${member.name}をアーカイブしますか？\n\n` +
-        "予定・繰り返し設定・例外は削除されません。\n" +
-        "過去の予定は、該当日を開くと引き続き確認できます。\n" +
-        "アーカイブ一覧から復元することもできます。\n\n" +
-        "※アーカイブしても登録枠は空きません。"
+        I18n.t("plannerFamilyArchiveConfirm")
+            .replace("{name}", member.name)
     )) {
         return;
     }
@@ -526,18 +525,14 @@ function plannerFamilyPermanentDeleteMember(memberId) {
     );
 
     const message =
-        `「${member.name}」を完全に削除しますか？\n\n` +
-        `削除されるデータ：\n` +
-        `・家族メンバー情報\n` +
-        `・単発予定：${memberEvents.length}件\n` +
-        `・繰り返し予定：${memberRules.length}件\n` +
-        `・日別例外：${memberExceptions.length}件\n\n` +
-        "この操作は取り消せません。\n" +
-        "削除したデータは復元できません。\n\n" +
-        "アーカイブとは異なり、関連データもすべて削除されます。\n" +
-        "本当に完全削除しますか？";
+        I18n.t("plannerFamilyPermanentDeleteConfirm")
+            .replace("{name}", member.name)
+            .replace("{events}", String(memberEvents.length))
+            .replace("{rules}", String(memberRules.length))
+            .replace("{exceptions}", String(memberExceptions.length));
 
     if (!confirm(message)) return;
+
 
     family.events = family.events.filter(
         event => event.memberId !== memberId
@@ -576,8 +571,10 @@ function plannerFamilyPermanentDeleteMember(memberId) {
     plannerFamilyRenderLanes();
 
     alert(
-        `${member.name}と関連データを完全に削除しました。\n` +
-        "登録枠が1人分空きました。"
+        I18n.t("plannerFamilyPermanentDeleteSuccess")
+            .replace("{name}", member.name) +
+        "\n" +
+        I18n.t("plannerFamilySlotFreed")
     );
 }
 
@@ -590,9 +587,8 @@ function plannerFamilyRestoreMember(memberId) {
     if (!member || !member.archived) return;
 
     if (!confirm(
-        `${member.name}を登録中に戻しますか？\n` +
-        "以前の予定・繰り返し設定・例外も引き続き利用できます。\n\n" +
-        "復元後の表示はOFFになります。必要に応じて表示をONにしてください。"
+        I18n.t("plannerFamilyRestoreConfirm")
+            .replace("{name}", member.name)
     )) {
         return;
     }
@@ -637,7 +633,10 @@ function plannerFamilyOpenMember(memberId) {
     header.style.gap = "8px";
 
     const heading = document.createElement("h2");
-    heading.textContent = `${member.icon || "🧒"} ${member.name}の予定`;
+    heading.textContent =
+        `${member.icon || "🧒"} ` +
+        I18n.t("plannerFamilyMemberScheduleTitle")
+        .replace("{name}", member.name);    
     heading.style.margin = "0";
     heading.style.flex = "1";
     heading.style.minWidth = "0";
@@ -652,23 +651,23 @@ function plannerFamilyOpenMember(memberId) {
         "＋",
         () => plannerFamilyAddEvent(memberId)
     );
-    addEventButton.title = "単発予定を追加";
-    addEventButton.setAttribute("aria-label", "単発予定を追加");
+    addEventButton.title = I18n.t("plannerFamilyAddEvent");
+    addEventButton.setAttribute("aria-label", I18n.t("plannerFamilyAddEvent"));
 
     const addRuleButton = plannerFamilyMakeButton(
         "🔁",
         () => plannerFamilyAddRule(memberId)
     );
-    addRuleButton.title = "繰り返し予定を追加";
-    addRuleButton.setAttribute("aria-label", "繰り返し予定を追加");
+    addRuleButton.title = I18n.t("plannerFamilyAddRule");
+    addRuleButton.setAttribute("aria-label", I18n.t("plannerFamilyAddRule"));
 
     const closeButton = plannerFamilyMakeButton(
         "✕",
         plannerFamilyCloseMember,
         "planner-family-modal-close"
     );
-    closeButton.title = "スケジュール画面に戻る";
-    closeButton.setAttribute("aria-label", "スケジュール画面に戻る");
+    closeButton.title = I18n.t("plannerFamilyBackToSchedule");
+    closeButton.setAttribute("aria-label", I18n.t("plannerFamilyBackToSchedule"));
 
     actions.append(addEventButton, addRuleButton, closeButton);
     header.append(heading, actions);
@@ -679,9 +678,10 @@ function plannerFamilyOpenMember(memberId) {
     screen.appendChild(list);
 
     const bulkDeleteButton = plannerFamilyMakeButton(
-        "🗑️ 期間を指定して一括削除",
+        I18n.t("plannerFamilyBulkDeleteButton"),
         plannerFamilyOpenBulkDelete
-    );
+    );    
+
     bulkDeleteButton.className = "planner-family-bulk-delete-button";
     screen.appendChild(bulkDeleteButton);
 
@@ -695,6 +695,7 @@ function plannerFamilyCloseMember() {
 
     if (screen) screen.style.display = "none";
 }
+
 
 function plannerFamilyRenderEvents(memberId) {
     const screen = document.getElementById("plannerFamilyMemberScreen");
@@ -770,7 +771,7 @@ function plannerFamilyRenderEvents(memberId) {
 
     if (all.length === 0) {
         const empty = document.createElement("p");
-        empty.textContent = "登録された予定はありません。";
+        empty.textContent = I18n.t("plannerFamilyNoEvents");
         list.appendChild(empty);
         return;
     }
@@ -789,14 +790,17 @@ function plannerFamilyRenderEvents(memberId) {
 
         if (event.kind === "単発") {
             time.textContent =
-                `開始 ${event.date} ${event.startTime}　終了 ${event.endDate} ${event.endTime}`;
+                `${I18n.t("plannerFamilyStart")} ${event.date} ${event.startTime}　` +
+                `${I18n.t("plannerFamilyEnd")} ${event.endDate} ${event.endTime}`;
         } else {
             time.textContent =
                 `${event.date}　${event.startTime}〜${event.endTime}`;
         }
 
         const kind = document.createElement("small");
-        kind.textContent = event.kind;
+        kind.textContent = event.kind === "単発"
+            ? I18n.t("plannerFamilySingle")
+            : I18n.t("plannerFamilyRecurring");
 
         details.append(title, time, kind);
 
@@ -816,8 +820,9 @@ function plannerFamilyRenderEvents(memberId) {
             },
             "planner-family-icon-button"
         );
-        edit.title = "編集";
-        edit.setAttribute("aria-label", "編集");
+
+        edit.title = I18n.t("plannerFamilyEdit");
+        edit.setAttribute("aria-label", I18n.t("plannerFamilyEdit"));
 
         const remove = plannerFamilyMakeButton(
             "🗑️",
@@ -832,8 +837,9 @@ function plannerFamilyRenderEvents(memberId) {
             },
             "planner-family-icon-button"
         );
-        remove.title = "削除";
-        remove.setAttribute("aria-label", "削除");
+
+        remove.title = I18n.t("plannerFamilyDelete");
+        remove.setAttribute("aria-label", I18n.t("plannerFamilyDelete"));
 
         actions.append(edit, remove);
         row.append(details, actions);
@@ -843,7 +849,10 @@ function plannerFamilyRenderEvents(memberId) {
     const counts = document.createElement("small");
     counts.className = "planner-family-event-history-note";
     counts.textContent =
-        `表示：単発 ${events.length}/20件・繰り返し ${rules.length}/10種類`;
+        I18n.t("plannerFamilyEventCounts")
+            .replace("{events}", String(events.length))
+            .replace("{rules}", String(rules.length));
+
     list.appendChild(counts);
 }
 
@@ -876,19 +885,39 @@ function plannerFamilyEditEvent(eventId) {
     }
 
     plannerFamilyOpenFormModal({
-        title: "単発予定の編集",
+        title: I18n.t("plannerFamilyEditEventTitle"),
         fields: [
-            { name: "startDate", label: "開始日", type: "date", value: startDateDefault },
-            { name: "startTime", label: "開始時刻", type: "time", value: event.startTime },
-            { name: "endDate", label: "終了日", type: "date", value: endDateDefault },
-            { name: "endTime", label: "終了時刻", type: "time", value: event.endTime },
+            {
+                name: "startDate",
+                label: I18n.t("plannerFamilyStartDate"),
+                type: "date",
+                value: startDateDefault
+            },
+            {
+                name: "startTime",
+                label: I18n.t("plannerFamilyStartTime"),
+                type: "time",
+                value: event.startTime
+            },
+            {
+                name: "endDate",
+                label: I18n.t("plannerFamilyEndDate"),
+                type: "date",
+                value: endDateDefault
+            },
+            {
+                name: "endTime",
+                label: I18n.t("plannerFamilyEndTime"),
+                type: "time",
+                value: event.endTime
+            },
             {
                 name: "title",
-                label: "予定名（1〜5文字）",
+                label: I18n.t("plannerFamilyEventTitleLabel"),
                 type: "text",
                 maxLength: 5,
                 value: event.title || "",
-                placeholder: "例：ピアノ"
+                placeholder: I18n.t("plannerFamilyExamplePiano")
             }
         ],
 
@@ -899,12 +928,12 @@ function plannerFamilyEditEvent(eventId) {
                 !plannerFamilyDateIsValid(values.startDate) ||
                 !plannerFamilyDateIsValid(values.endDate)
             ) {
-                alert("開始日と終了日を正しく入力してください。");
+                alert(I18n.t("plannerFamilyEnterValidStartEndDates"));
                 return false;
             }
 
             if (values.endDate < values.startDate) {
-                alert("終了日は開始日以降にしてください。");
+                alert(I18n.t("plannerFamilyEndDateAfterStart"));
                 return false;
             }
 
@@ -912,7 +941,7 @@ function plannerFamilyEditEvent(eventId) {
                 !plannerFamilyTimeIsValid(values.startTime) ||
                 !plannerFamilyTimeIsValid(values.endTime)
             ) {
-                alert("開始・終了時刻を正しく入力してください。");
+                alert(I18n.t("plannerFamilyEnterValidTimes"));
                 return false;
             }
 
@@ -920,7 +949,7 @@ function plannerFamilyEditEvent(eventId) {
                 values.endDate === values.startDate &&
                 values.endTime <= values.startTime
             ) {
-                alert("終了日時は開始日時より後にしてください。");
+                alert(I18n.t("plannerFamilyEndAfterStart"));
                 return false;
             }
 
@@ -929,7 +958,7 @@ function plannerFamilyEditEvent(eventId) {
                 [...values.title].length < 1 ||
                 [...values.title].length > 5
             ) {
-                alert("予定名は1〜5文字で入力してください。");
+                alert(I18n.t("plannerFamilyEventTitleLengthError"));
                 return false;
             }
 
@@ -944,7 +973,7 @@ function plannerFamilyEditEvent(eventId) {
                     event.id
                 )
             ) {
-                alert("その時間は別の予定が入っています。");
+                alert(I18n.t("plannerFamilyTimeOverlap"));
                 return false;
             }
 
@@ -978,7 +1007,12 @@ function plannerFamilyDeleteEvent(eventId) {
     );
     if (!member || member.archived) return;
 
-    if (!confirm(`「${event.title}」を削除しますか？`)) return;
+    if (!confirm(
+        I18n.t("plannerFamilyDeleteEventConfirm")
+            .replace("{title}", event.title)
+    )) {
+        return;
+    }
 
     family.events = family.events.filter(item => item.id !== eventId);
 
@@ -989,34 +1023,7 @@ function plannerFamilyDeleteEvent(eventId) {
 
 /* =====================================================
    繰り返し予定
-   曜日：0=日、1=月、2=火、3=水、4=木、5=金、6=土
 ===================================================== */
-
-function plannerFamilyAskWeekdays(defaultValue) {
-    const value = prompt(
-        "曜日を数字で入力してください。\n日=0 月=1 火=2 水=3 木=4 金=5 土=6\n複数指定はカンマ区切り（例：1,5）",
-        defaultValue || "1,5"
-    );
-
-    if (value === null) return null;
-
-    const weekdays = [...new Set(
-        value.split(",")
-            .map(item => item.trim())
-            .filter(Boolean)
-            .map(Number)
-    )].sort((a, b) => a - b);
-
-    if (
-        weekdays.length === 0 ||
-        weekdays.some(day => !Number.isInteger(day) || day < 0 || day > 6)
-    ) {
-        alert("曜日は0〜6の数字で入力してください。例：1,5");
-        return undefined;
-    }
-
-    return weekdays;
-}
 
 function plannerFamilyEditRule(ruleId) {
     if (!plannerFamilyCanOperate()) return;
@@ -1035,31 +1042,48 @@ function plannerFamilyEditRule(ruleId) {
     const today = plannerFamilyToday();
 
     plannerFamilyOpenFormModal({
-        title: "繰り返し予定の編集",
+        title: I18n.t("plannerFamilyEditRuleTitle"),
         fields: [
             {
                 name: "title",
-                label: "予定名（1〜5文字）",
+                label: I18n.t("plannerFamilyEventTitleLabel"),
                 type: "text",
                 maxLength: 5,
                 value: rule.title || "",
-                placeholder: "例：ピアノ"
+                placeholder: I18n.t("plannerFamilyExamplePiano")
             },
             {
                 name: "effectiveFrom",
-                label: "変更を適用する日",
+                label: I18n.t("plannerFamilyEffectiveFrom"),
                 type: "date",
                 value: today < rule.startDate ? rule.startDate : today
             },
-            { name: "startTime", label: "開始時刻", type: "time", value: rule.startTime },
-            { name: "endDate", label: "繰り返し終了日", type: "date", value: rule.endDate },
-            { name: "endTime", label: "終了時刻", type: "time", value: rule.endTime },
+            {
+                name: "startTime",
+                label: I18n.t("plannerFamilyStartTime"),
+                type: "time",
+                value: rule.startTime
+            },
+            {
+                name: "endDate",
+                label: I18n.t("plannerFamilyRepeatEndDate"),
+                type: "date",
+                value: rule.endDate
+            },
+            {
+                name: "endTime",
+                label: I18n.t("plannerFamilyEndTime"),
+                type: "time",
+                value: rule.endTime
+            },
             {
                 name: "weekdays",
-                label: "繰り返す曜日",
+                label: I18n.t("plannerFamilyRepeatWeekdays"),
                 type: "checkboxes",
-                value: Array.isArray(rule.weekdays) ? [...rule.weekdays] : [],
-                help: "変更後の曜日を選択してください。"
+                value: Array.isArray(rule.weekdays)
+                    ? [...rule.weekdays]
+                    : [],
+                help: I18n.t("plannerFamilySelectChangedWeekdays")
             }
         ],
 
@@ -1071,12 +1095,12 @@ function plannerFamilyEditRule(ruleId) {
                 !plannerFamilyDateIsValid(values.endDate) ||
                 values.endDate < values.effectiveFrom
             ) {
-                alert("変更適用日と終了日を正しく入力してください。");
+                alert(I18n.t("plannerFamilyInvalidEffectivePeriod"));
                 return false;
             }
 
             if (!Array.isArray(values.weekdays) || !values.weekdays.length) {
-                alert("繰り返す曜日を1つ以上選んでください。");
+                alert(I18n.t("plannerFamilySelectAtLeastOneWeekday"));
                 return false;
             }
 
@@ -1085,7 +1109,7 @@ function plannerFamilyEditRule(ruleId) {
                 [...values.title].length < 1 ||
                 [...values.title].length > 5
             ) {
-                alert("予定名は1〜5文字で入力してください。");
+                alert(I18n.t("plannerFamilyEventTitleLengthError"));
                 return false;
             }
 
@@ -1094,7 +1118,7 @@ function plannerFamilyEditRule(ruleId) {
                 !plannerFamilyTimeIsValid(values.endTime) ||
                 values.endTime <= values.startTime
             ) {
-                alert("終了時刻は開始時刻より後にしてください。");
+                alert(I18n.t("plannerFamilyEndTimeAfterStart"));
                 return false;
             }
 
@@ -1103,8 +1127,12 @@ function plannerFamilyEditRule(ruleId) {
 
             while (date <= values.endDate && !hasOverlap) {
                 if (values.weekdays.includes(plannerFamilyWeekday(date))) {
-                    const newStart = Date.parse(`${date}T${values.startTime}:00Z`);
-                    const newEnd = Date.parse(`${date}T${values.endTime}:00Z`);
+                    const newStart = Date.parse(
+                        `${date}T${values.startTime}:00Z`
+                    );
+                    const newEnd = Date.parse(
+                        `${date}T${values.endTime}:00Z`
+                    );
 
                     hasOverlap = family.events.some(event => {
                         if (event.memberId !== rule.memberId) return false;
@@ -1140,12 +1168,19 @@ function plannerFamilyEditRule(ruleId) {
                         hasOverlap = family.rules.some(otherRule => {
                             if (otherRule.id === rule.id) return false;
                             if (otherRule.memberId !== rule.memberId) return false;
-                            if (date < otherRule.startDate || date > otherRule.endDate) {
+
+                            if (
+                                date < otherRule.startDate ||
+                                date > otherRule.endDate
+                            ) {
                                 return false;
                             }
+
                             if (
                                 !Array.isArray(otherRule.weekdays) ||
-                                !otherRule.weekdays.includes(plannerFamilyWeekday(date))
+                                !otherRule.weekdays.includes(
+                                    plannerFamilyWeekday(date)
+                                )
                             ) {
                                 return false;
                             }
@@ -1173,7 +1208,7 @@ function plannerFamilyEditRule(ruleId) {
             }
 
             if (hasOverlap) {
-                alert("その時間は別の予定が入っています。");
+                alert(I18n.t("plannerFamilyTimeOverlap"));
                 return false;
             }
 
@@ -1213,9 +1248,6 @@ function plannerFamilyEditRule(ruleId) {
     });
 }
 
-
-
-
 function plannerFamilyDeleteRule(ruleId) {
     if (!plannerFamilyCanOperate()) return;
 
@@ -1231,14 +1263,16 @@ function plannerFamilyDeleteRule(ruleId) {
     if (!member || member.archived) return;
 
     const effectiveFrom = plannerFamilyAskDate(
-        "繰り返しを終了する日付を入力してください。\nこの日より前の予定は保持されます。",
+        I18n.t("plannerFamilyEndRepeatPrompt"),
         plannerFamilyToday()
     );
 
     if (effectiveFrom === null || effectiveFrom === undefined) return;
 
     if (!confirm(
-        `「${rule.title}」の繰り返しを ${effectiveFrom} から終了しますか？`
+        I18n.t("plannerFamilyDeleteRuleConfirm")
+            .replace("{title}", rule.title)
+            .replace("{date}", effectiveFrom)
     )) {
         return;
     }
@@ -1253,6 +1287,7 @@ function plannerFamilyDeleteRule(ruleId) {
     plannerFamilyRenderEvents(rule.memberId);
     plannerFamilyRenderLanes();
 }
+
 
 /* =====================================================
    特定日だけの例外
@@ -1443,11 +1478,11 @@ function plannerFamilyShowEventDetail(event) {
 
     screen.appendChild(
         plannerFamilyMakeHeader(
-            "← 閉じる",
+            "← " + I18n.t("plannerFamilyClose"),
             () => {
                 screen.style.display = "none";
             },
-            "家族の予定"
+            I18n.t("plannerFamilyEventDetailTitle")
         )
     );
 
@@ -1460,7 +1495,9 @@ function plannerFamilyShowEventDetail(event) {
     const memberName = document.createElement("p");
     memberName.textContent =
         `${member.icon || "🧒"} ${member.name}` +
-        (isArchived ? "（アーカイブ済み）" : "");
+        (isArchived
+            ? I18n.t("plannerFamilyArchivedLabel")
+            : "");
 
     const date = document.createElement("p");
     const time = document.createElement("p");
@@ -1477,18 +1514,29 @@ function plannerFamilyShowEventDetail(event) {
         }
 
         date.textContent =
-            `開始日：${startDate}\n終了日：${endDate}`;
+            I18n.t("plannerFamilyStartDatePrefix") +
+            startDate +
+            "\n" +
+            I18n.t("plannerFamilyEndDatePrefix") +
+            endDate;
 
         time.textContent =
-            `開始：${event.startTime}\n終了：${event.endTime}`;
+            I18n.t("plannerFamilyStartTimePrefix") +
+            event.startTime +
+            "\n" +
+            I18n.t("plannerFamilyEndTimePrefix") +
+            event.endTime;
     } else {
         date.textContent = event.date;
-        time.textContent = `${event.startTime}〜${event.endTime}`;
+        time.textContent =
+            `${event.startTime}〜${event.endTime}`;
     }
 
     const type = document.createElement("p");
     type.textContent =
-        event.sourceType === "rule" ? "繰り返し予定" : "単発予定";
+        event.sourceType === "rule"
+            ? I18n.t("plannerFamilyRecurring")
+            : I18n.t("plannerFamilySingle");
 
     detail.append(title, memberName, date, time, type);
     screen.appendChild(detail);
@@ -1496,7 +1544,7 @@ function plannerFamilyShowEventDetail(event) {
     if (canEdit && event.sourceType === "event") {
         screen.appendChild(
             plannerFamilyMakeButton(
-                "編集",
+                I18n.t("plannerFamilyEdit"),
                 () => {
                     if (!plannerFamilyCanOperate()) return;
                     screen.style.display = "none";
@@ -1507,7 +1555,7 @@ function plannerFamilyShowEventDetail(event) {
 
         screen.appendChild(
             plannerFamilyMakeButton(
-                "削除",
+                I18n.t("plannerFamilyDelete"),
                 () => {
                     if (!plannerFamilyCanOperate()) return;
                     screen.style.display = "none";
@@ -1518,7 +1566,7 @@ function plannerFamilyShowEventDetail(event) {
     } else if (canEdit) {
         screen.appendChild(
             plannerFamilyMakeButton(
-                "繰り返し設定を変更",
+                I18n.t("plannerFamilyEditRecurringSettings"),
                 () => {
                     if (!plannerFamilyCanOperate()) return;
                     screen.style.display = "none";
@@ -1529,12 +1577,14 @@ function plannerFamilyShowEventDetail(event) {
 
         screen.appendChild(
             plannerFamilyMakeButton(
-                "この日だけ取り消す",
+                I18n.t("plannerFamilySkipThisOccurrence"),
                 () => {
                     if (!plannerFamilyCanOperate()) return;
 
                     if (!confirm(
-                        `${event.date} の「${event.title}」だけを取り消しますか？`
+                        I18n.t("plannerFamilySkipOccurrenceConfirm")
+                            .replace("{date}", event.date)
+                            .replace("{title}", event.title)
                     )) {
                         return;
                     }
@@ -1547,7 +1597,7 @@ function plannerFamilyShowEventDetail(event) {
 
         screen.appendChild(
             plannerFamilyMakeButton(
-                "この日以降の繰り返しを終了",
+                I18n.t("plannerFamilyEndRecurringFromHere"),
                 () => {
                     if (!plannerFamilyCanOperate()) return;
                     screen.style.display = "none";
@@ -1558,12 +1608,13 @@ function plannerFamilyShowEventDetail(event) {
     } else if (isArchived) {
         const note = document.createElement("p");
         note.textContent =
-            "このメンバーはアーカイブ済みのため、過去の予定を閲覧できます。";
+            I18n.t("plannerFamilyArchivedViewNote");
         screen.appendChild(note);
     }
 
     screen.style.display = "block";
 }
+
 
 /* =====================================================
    入力モーダル
@@ -1572,7 +1623,7 @@ function plannerFamilyShowEventDetail(event) {
 function plannerFamilyOpenFormModal({
     title,
     fields,
-    submitLabel = "保存",
+    submitLabel = I18n.t("plannerFamilySave"),
     onSubmit
 }) {
     document.getElementById("plannerFamilyFormModal")?.remove();
@@ -1591,7 +1642,10 @@ function plannerFamilyOpenFormModal({
     close.type = "button";
     close.className = "planner-family-modal-close";
     close.textContent = "✕";
-    close.setAttribute("aria-label", "閉じる");
+    close.setAttribute(
+        "aria-label",
+        I18n.t("plannerFamilyClose")
+    );
     close.addEventListener("click", () => overlay.remove());
 
     const top = document.createElement("div");
@@ -1611,7 +1665,15 @@ function plannerFamilyOpenFormModal({
             input = document.createElement("div");
             input.className = "planner-family-weekdays";
 
-            const weekdayNames = ["日", "月", "火", "水", "木", "金", "土"];
+            const weekdayNames = [
+                I18n.t("plannerFamilyWeekdaySun"),
+                I18n.t("plannerFamilyWeekdayMon"),
+                I18n.t("plannerFamilyWeekdayTue"),
+                I18n.t("plannerFamilyWeekdayWed"),
+                I18n.t("plannerFamilyWeekdayThu"),
+                I18n.t("plannerFamilyWeekdayFri"),
+                I18n.t("plannerFamilyWeekdaySat")
+            ];
 
             weekdayNames.forEach((day, index) => {
                 const item = document.createElement("label");
@@ -1664,7 +1726,7 @@ function plannerFamilyOpenFormModal({
 
     const cancel = document.createElement("button");
     cancel.type = "button";
-    cancel.textContent = "キャンセル";
+    cancel.textContent = I18n.t("plannerFamilyCancel");
     cancel.addEventListener("click", () => overlay.remove());
 
     const submit = document.createElement("button");
@@ -1754,20 +1816,27 @@ function plannerFamilyRenderMembers() {
     const count = document.createElement("p");
     count.className = "planner-family-member-count";
     count.textContent =
-        `登録中：${activeCount}人 ／ 登録総数：${totalCount}/${PLANNER_FAMILY_MAX_MEMBERS}人`;
+        I18n.t("plannerFamilyActiveMemberCount")
+            .replace("{active}", activeCount) +
+        " ／ " +
+        I18n.t("plannerFamilyTotalMemberCount")
+            .replace("{total}", totalCount)
+            .replace("{max}", PLANNER_FAMILY_MAX_MEMBERS);
+
     list.appendChild(count);
 
     if (overLimit) {
         const warning = document.createElement("p");
         warning.className = "planner-family-over-limit-warning";
         warning.textContent =
-            "登録総数が8人を超えています。既存の予定はそのまま利用できますが、新しい家族メンバーは追加できません。登録枠を空けるには、アーカイブではなく完全削除が必要です。";
+            I18n.t("plannerFamilyOverLimitWarning");
         list.appendChild(warning);
     }
 
     if (!activeMembers.length) {
         const empty = document.createElement("p");
-        empty.textContent = "登録中の家族メンバーはいません。";
+        empty.textContent =
+            I18n.t("plannerFamilyNoActiveMembers");
         list.appendChild(empty);
     }
 
@@ -1796,31 +1865,45 @@ function plannerFamilyRenderMembers() {
             () => plannerFamilyDeleteMember(member.id),
             "planner-family-icon-button"
         );
-        archive.title = "アーカイブ";
-        archive.setAttribute("aria-label", "アーカイブ");
+        archive.title = I18n.t("plannerFamilyArchive");
+        archive.setAttribute(
+            "aria-label",
+            I18n.t("plannerFamilyArchive")
+        );
 
         const permanentDelete = plannerFamilyMakeButton(
             "❌",
             () => plannerFamilyPermanentDeleteMember(member.id),
             "planner-family-icon-button"
         );
-        permanentDelete.title = "完全削除";
-        permanentDelete.setAttribute("aria-label", "完全削除");
+        permanentDelete.title =
+            I18n.t("plannerFamilyPermanentDelete");
+        permanentDelete.setAttribute(
+            "aria-label",
+            I18n.t("plannerFamilyPermanentDelete")
+        );
 
         const edit = plannerFamilyMakeButton(
             "✏️",
             () => plannerFamilyEditMember(member.id),
             "planner-family-icon-button"
         );
-        edit.title = "編集";
-        edit.setAttribute("aria-label", "編集");
+        edit.title = I18n.t("plannerFamilyEdit");
+        edit.setAttribute(
+            "aria-label",
+            I18n.t("plannerFamilyEdit")
+        );
 
         const toggle = plannerFamilyMakeButton(
             member.enabled ? "🔵" : "⚪",
             () => plannerFamilyToggleMember(member.id),
             "planner-family-icon-button"
         );
-        toggle.title = member.enabled ? "表示をOFF" : "表示をON";
+
+        toggle.title = member.enabled
+            ? I18n.t("plannerFamilyTurnDisplayOff")
+            : I18n.t("plannerFamilyTurnDisplayOn");
+
         toggle.setAttribute("aria-label", toggle.title);
         toggle.setAttribute("aria-pressed", String(!!member.enabled));
 
@@ -1830,13 +1913,17 @@ function plannerFamilyRenderMembers() {
     });
 
     const archiveHeading = document.createElement("h3");
-    archiveHeading.textContent = `アーカイブ（${archivedMembers.length}人）`;
+    archiveHeading.textContent =
+        I18n.t("plannerFamilyArchiveHeading")
+            .replace("{count}", archivedMembers.length);
+
     archiveHeading.className = "planner-family-archive-heading";
     list.appendChild(archiveHeading);
 
     if (!archivedMembers.length) {
         const empty = document.createElement("p");
-        empty.textContent = "アーカイブしたメンバーはいません。";
+        empty.textContent =
+            I18n.t("plannerFamilyNoArchivedMembers");
         list.appendChild(empty);
     }
 
@@ -1857,7 +1944,8 @@ function plannerFamilyRenderMembers() {
 
         const archiveDate = document.createElement("small");
         archiveDate.textContent =
-            `アーカイブ日：${plannerFamilyGetArchiveDate(member)}`;
+            I18n.t("plannerFamilyArchiveDate") +
+            plannerFamilyGetArchiveDate(member);
 
         identity.append(icon, name, archiveDate);
 
@@ -1865,20 +1953,32 @@ function plannerFamilyRenderMembers() {
         actions.className = "planner-family-member-actions";
 
         const restore = plannerFamilyMakeButton(
-            "↩️ 復元",
+            I18n.t("plannerFamilyRestore"),
             () => plannerFamilyRestoreMember(member.id),
             "planner-family-icon-button"
         );
-        restore.title = "登録中に戻す";
-        restore.setAttribute("aria-label", "登録中に戻す");
+
+        restore.title =
+            I18n.t("plannerFamilyRestoreToActive");
+
+        restore.setAttribute(
+            "aria-label",
+            I18n.t("plannerFamilyRestoreToActive")
+        );
 
         const permanentDelete = plannerFamilyMakeButton(
             "❌",
             () => plannerFamilyPermanentDeleteMember(member.id),
             "planner-family-icon-button"
         );
-        permanentDelete.title = "完全削除";
-        permanentDelete.setAttribute("aria-label", "完全削除");
+
+        permanentDelete.title =
+            I18n.t("plannerFamilyPermanentDelete");
+
+        permanentDelete.setAttribute(
+            "aria-label",
+            I18n.t("plannerFamilyPermanentDelete")
+        );
 
         actions.append(restore, permanentDelete);
         row.append(identity, actions);
@@ -1891,15 +1991,17 @@ function plannerFamilyRenderMembers() {
 
     if (addButton) {
         addButton.disabled = !plannerFamilyCanAddMember(family);
+
         addButton.title = addButton.disabled
-            ? "アーカイブ済みを含めて8人までです。完全削除すると登録できます。"
-            : "家族を追加";
+            ? I18n.t("plannerFamilyAddMemberLimitReached")
+            : I18n.t("plannerFamilyAddMember");
     }
 }
 
+
 function openPlannerFamily() {
     if (!plannerFamilyIsAllowed()) {
-        alert("家族スケジュールはプレミアム以上で利用できます。");
+        alert(I18n.t("plannerFamilyPremiumOnly"));
         return;
     }
 
@@ -1919,7 +2021,8 @@ function openPlannerFamily() {
     header.style.boxSizing = "border-box";
 
     const heading = document.createElement("h2");
-    heading.textContent = "家族の管理";
+    heading.textContent =
+        I18n.t("plannerFamilyManageTitle");
     heading.style.margin = "0";
 
     const closeButton = plannerFamilyMakeButton(
@@ -1927,29 +2030,39 @@ function openPlannerFamily() {
         closePlannerFamily,
         "planner-family-modal-close"
     );
-    closeButton.setAttribute("aria-label", "スケジュール画面に戻る");
-    closeButton.title = "スケジュール画面に戻る";
+
+    closeButton.setAttribute(
+        "aria-label",
+        I18n.t("plannerFamilyBackToSchedule")
+    );
+
+    closeButton.title =
+        I18n.t("plannerFamilyBackToSchedule");
 
     header.append(heading, closeButton);
 
     const description = document.createElement("p");
     description.textContent =
-        "家族の名前・アイコンと表示設定を管理できます。アーカイブしたメンバーの予定は削除されません。登録枠を空ける場合は完全削除してください。";
+        I18n.t("plannerFamilyManageDescription");
 
     const list = document.createElement("div");
     list.id = "plannerFamilyMemberList";
 
     const addButton = plannerFamilyMakeButton(
-        "＋ 家族を追加",
+        I18n.t("plannerFamilyAddMember"),
         plannerFamilyAddMember
     );
-    addButton.classList.add("planner-family-add-button");
+
+    addButton.classList.add(
+        "planner-family-add-button"
+    );
 
     screen.append(header, description, list, addButton);
     screen.style.display = "block";
 
     plannerFamilyRenderMembers();
 }
+
 
 function plannerFamilyAddMember() {
     if (!plannerFamilyIsAllowed()) return;
@@ -1959,40 +2072,42 @@ function plannerFamilyAddMember() {
 
     if (!plannerFamilyCanAddMember(family)) {
         alert(
-            "家族メンバーはアーカイブ済みを含めて8人までです。\n\n" +
-            "アーカイブしても登録枠は空きません。\n" +
-            "登録枠を空けるには、不要なメンバーを完全削除してください。"
+            I18n.t("plannerFamilyAddMemberLimitReached")
         );
         return;
     }
 
     plannerFamilyOpenFormModal({
-        title: "家族を追加",
+        title: I18n.t("plannerFamilyAddMemberTitle"),
         fields: [
             {
                 name: "name",
-                label: "名前（1〜3文字）",
+                label: I18n.t("plannerFamilyNameLengthLabel"),
                 type: "text",
                 maxLength: 3,
                 value: "",
-                placeholder: "例：太郎"
+                placeholder: I18n.t("plannerFamilyExampleName")
             },
             {
                 name: "icon",
-                label: "アイコン",
+                label: I18n.t("plannerFamilyIconLabel"),
                 type: "text",
                 value: "🧒",
-                placeholder: "例：👧"
+                placeholder: I18n.t("plannerFamilyExampleGirl")
             }
         ],
         onSubmit(values) {
             if (!values.name || [...values.name].length > 3) {
-                alert("名前は1〜3文字で入力してください。");
+                alert(
+                    I18n.t("plannerFamilyNameLengthError")
+                );
                 return false;
             }
 
             if (!values.icon) {
-                alert("アイコンを入力してください。");
+                alert(
+                    I18n.t("plannerFamilyIconRequired")
+                );
                 return false;
             }
 
@@ -2001,8 +2116,7 @@ function plannerFamilyAddMember() {
 
             if (!plannerFamilyCanAddMember(latestFamily)) {
                 alert(
-                    "家族メンバーはアーカイブ済みを含めて8人までです。\n" +
-                    "登録枠を空けるには、不要なメンバーを完全削除してください。"
+                    I18n.t("plannerFamilyAddMemberLimitReached")
                 );
                 return false;
             }
@@ -2023,35 +2137,40 @@ function plannerFamilyAddMember() {
     });
 }
 
+
 function plannerFamilyEditMember(memberId) {
     const member = plannerFamilyGetMember(memberId);
     if (!member || member.archived) return;
 
     plannerFamilyOpenFormModal({
-        title: "家族情報を編集",
+        title: I18n.t("plannerFamilyEditMemberTitle"),
         fields: [
             {
                 name: "name",
-                label: "名前（1〜3文字）",
+                label: I18n.t("plannerFamilyNameLengthLabel"),
                 type: "text",
                 maxLength: 3,
                 value: member.name
             },
             {
                 name: "icon",
-                label: "アイコン",
+                label: I18n.t("plannerFamilyIconLabel"),
                 type: "text",
                 value: member.icon || "🧒"
             }
         ],
         onSubmit(values) {
             if (!values.name || [...values.name].length > 3) {
-                alert("名前は1〜3文字で入力してください。");
+                alert(
+                    I18n.t("plannerFamilyNameLengthError")
+                );
                 return false;
             }
 
             if (!values.icon) {
-                alert("アイコンを入力してください。");
+                alert(
+                    I18n.t("plannerFamilyIconRequired")
+                );
                 return false;
             }
 
@@ -2073,6 +2192,7 @@ function plannerFamilyEditMember(memberId) {
     });
 }
 
+
 /* =====================================================
    単発予定の追加
 ===================================================== */
@@ -2086,19 +2206,24 @@ function plannerFamilyAddEvent(memberId) {
     const selectedDate = plannerFamilyGetSelectedDate();
 
     plannerFamilyOpenFormModal({
-        title: `${member.icon || "🧒"} ${member.name}：予定追加`,
+
+        title:
+            `${member.icon || "🧒"} ` +
+            I18n.t("plannerFamilyAddEventTitle")
+                .replace("{name}", member.name),
+
         fields: [
-            { name: "startDate", label: "開始日", type: "date", value: selectedDate },
-            { name: "startTime", label: "開始時刻", type: "time", value: "17:00" },
-            { name: "endDate", label: "終了日", type: "date", value: selectedDate },
-            { name: "endTime", label: "終了時刻", type: "time", value: "18:30" },
+            { name: "startDate", label: I18n.t("plannerFamilyStartDate"), type: "date", value: selectedDate },
+            { name: "startTime", label: I18n.t("plannerFamilyStartTime"), type: "time", value: "17:00" },
+            { name: "endDate", label: I18n.t("plannerFamilyEndDate"), type: "date", value: selectedDate },
+            { name: "endTime", label: I18n.t("plannerFamilyEndTime"), type: "time", value: "18:30" },
             {
                 name: "title",
-                label: "予定名（1〜5文字）",
+                label: I18n.t("plannerFamilyEventTitleLabel"),
                 type: "text",
                 maxLength: 5,
                 value: "",
-                placeholder: "例：ピアノ"
+                placeholder: I18n.t("plannerFamilyExamplePiano")
             }
         ],
 
@@ -2109,12 +2234,12 @@ function plannerFamilyAddEvent(memberId) {
                 !plannerFamilyDateIsValid(values.startDate) ||
                 !plannerFamilyDateIsValid(values.endDate)
             ) {
-                alert("開始日と終了日を正しく入力してください。");
+                alert(I18n.t("plannerFamilyEnterValidStartEndDates"));
                 return false;
             }
 
             if (values.endDate < values.startDate) {
-                alert("終了日は開始日以降にしてください。");
+                alert(I18n.t("plannerFamilyEndDateAfterStart"));
                 return false;
             }
 
@@ -2123,7 +2248,7 @@ function plannerFamilyAddEvent(memberId) {
                 [...values.title].length < 1 ||
                 [...values.title].length > 5
             ) {
-                alert("予定名は1〜5文字で入力してください。");
+                alert(I18n.t("plannerFamilyEventTitleLengthError"));
                 return false;
             }
 
@@ -2131,7 +2256,7 @@ function plannerFamilyAddEvent(memberId) {
                 !plannerFamilyTimeIsValid(values.startTime) ||
                 !plannerFamilyTimeIsValid(values.endTime)
             ) {
-                alert("開始・終了時刻を正しく入力してください。");
+                alert(I18n.t("plannerFamilyEnterValidTimes"));
                 return false;
             }
 
@@ -2139,7 +2264,7 @@ function plannerFamilyAddEvent(memberId) {
                 values.endDate === values.startDate &&
                 values.endTime <= values.startTime
             ) {
-                alert("終了日時は開始日時より後にしてください。");
+                alert(I18n.t("plannerFamilyEndAfterStart"));
                 return false;
             }
 
@@ -2156,7 +2281,7 @@ function plannerFamilyAddEvent(memberId) {
                     values.endTime
                 )
             ) {
-                alert("その時間は別の予定が入っています。");
+                alert(I18n.t("plannerFamilyTimeOverlap"));
                 return false;
             }
 
@@ -2190,31 +2315,35 @@ function plannerFamilyAddRule(memberId) {
     const selectedDate = plannerFamilyGetSelectedDate();
 
     plannerFamilyOpenFormModal({
-        title: `${member.icon || "🧒"} ${member.name}：繰り返し予定`,
+        title:
+            `${member.icon || "🧒"} ` +
+            I18n.t("plannerFamilyAddRuleTitle")
+                .replace("{name}", member.name),
+            
         fields: [
             {
                 name: "title",
-                label: "予定名（1〜5文字）",
+                label: I18n.t("plannerFamilyEventTitleLabel"),
                 type: "text",
                 maxLength: 5,
                 value: "",
-                placeholder: "例：ピアノ"
+                placeholder: I18n.t("plannerFamilyExamplePiano")
             },
-            { name: "startDate", label: "開始日", type: "date", value: selectedDate },
-            { name: "startTime", label: "開始時刻", type: "time", value: "17:00" },
+            { name: "startDate", label: I18n.t("plannerFamilyStartDate"), type: "date", value: selectedDate },
+            { name: "startTime", label: I18n.t("plannerFamilyStartTime"), type: "time", value: "17:00" },
             {
                 name: "endDate",
-                label: "終了日",
+                label: I18n.t("plannerFamilyEndDate"),
                 type: "date",
                 value: `${selectedDate.slice(0, 4)}-12-31`
             },
-            { name: "endTime", label: "終了時刻", type: "time", value: "18:30" },
+            { name: "endTime", label: I18n.t("plannerFamilyEndTime"), type: "time", value: "18:30" },
             {
                 name: "weekdays",
-                label: "繰り返す曜日",
+                label: I18n.t("plannerFamilyRepeatWeekdays"),
                 type: "checkboxes",
                 value: [1, 5],
-                help: "複数の曜日を選択できます。"
+                help: I18n.t("plannerFamilySelectMultipleWeekdays")
             }
         ],
 
@@ -2226,12 +2355,12 @@ function plannerFamilyAddRule(memberId) {
                 !plannerFamilyDateIsValid(values.endDate) ||
                 values.endDate < values.startDate
             ) {
-                alert("開始日と終了日を正しく入力してください。");
+                alert(I18n.t("plannerFamilyEnterValidStartEndDates"));
                 return false;
             }
 
             if (!Array.isArray(values.weekdays) || !values.weekdays.length) {
-                alert("繰り返す曜日を1つ以上選んでください。");
+                alert(I18n.t("plannerFamilySelectAtLeastOneWeekday"));
                 return false;
             }
 
@@ -2240,7 +2369,7 @@ function plannerFamilyAddRule(memberId) {
                 [...values.title].length < 1 ||
                 [...values.title].length > 5
             ) {
-                alert("予定名は1〜5文字で入力してください。");
+                alert(I18n.t("plannerFamilyEventTitleLengthError"));
                 return false;
             }
 
@@ -2249,7 +2378,7 @@ function plannerFamilyAddRule(memberId) {
                 !plannerFamilyTimeIsValid(values.endTime) ||
                 values.endTime <= values.startTime
             ) {
-                alert("開始・終了時刻は正しく入力してください。");
+                alert(I18n.t("plannerFamilyEnterValidTimes"));
                 return false;
             }
 
@@ -2354,7 +2483,7 @@ function plannerFamilyAddRule(memberId) {
             });
 
             if (hasEventOverlap || hasRuleOverlap) {
-                alert("その時間は別の予定が入っています。");
+                alert(I18n.t("plannerFamilyTimeOverlap"));
                 return false;
             }
 
@@ -2376,6 +2505,8 @@ function plannerFamilyAddRule(memberId) {
         }
     });
 }
+
+
 
 /* =====================================================
    レーン表示
@@ -2478,7 +2609,7 @@ function plannerFamilyRenderLanes() {
         nameButton.append(icon, name);
 
         if (member.archived) {
-            nameButton.title = "アーカイブ済み・過去の予定";
+            nameButton.title = I18n.t("plannerFamilyArchivedPastEvents");
             nameButton.disabled = true;
         } else {
             nameButton.addEventListener("click", () => {
@@ -2553,9 +2684,17 @@ function plannerFamilyDrawEvent(lane, event) {
     item.tabIndex = 0;
     item.setAttribute(
         "aria-label",
-        `${event.title}、${event.date}、${event.startTime}〜${event.endTime}`
+        I18n.t("plannerFamilyEventAriaLabel")
+            .replace("{title}", event.title)
+            .replace("{date}", event.date)
+            .replace("{start}", event.startTime)
+            .replace("{end}", event.endTime)
     );
-    item.title = `${event.title} ${event.startTime}〜${event.endTime}`;
+
+    item.title = I18n.t("plannerFamilyEventTooltip")
+        .replace("{title}", event.title)
+        .replace("{start}", event.startTime)
+        .replace("{end}", event.endTime);
 
     const openDetail = eventObject => {
         eventObject.preventDefault();
@@ -2589,7 +2728,7 @@ function plannerFamilyOpenBulkDelete() {
     const activeMembers = plannerFamilyGetActiveMembers(family);
 
     if (!activeMembers.length) {
-        alert("登録中の家族メンバーがいません。");
+        alert(I18n.t("plannerFamilyNoActiveMembers"));
         return;
     }
 
@@ -2603,22 +2742,22 @@ function plannerFamilyOpenBulkDelete() {
     form.className = "planner-family-form-modal";
 
     const heading = document.createElement("h2");
-    heading.textContent = "予定の一括削除";
+    heading.textContent = I18n.t("plannerFamilyBulkDeleteTitle");
 
     const warning = document.createElement("p");
     warning.textContent =
-        "指定期間と重なる予定が対象です。削除前に対象件数を確認できます。";
+        I18n.t("plannerFamilyBulkDeleteWarning");
 
     const memberLabel = document.createElement("label");
     memberLabel.className = "planner-family-form-field";
-    memberLabel.textContent = "削除する家族";
+    memberLabel.textContent = I18n.t("plannerFamilyDeleteFamilyLabel");
 
     const memberSelect = document.createElement("select");
     memberSelect.name = "memberId";
 
     const allOption = document.createElement("option");
     allOption.value = "all";
-    allOption.textContent = "登録中の家族全員";
+    allOption.textContent = I18n.t("plannerFamilyAllActiveMembers");
     memberSelect.appendChild(allOption);
 
     activeMembers.forEach(member => {
@@ -2630,15 +2769,15 @@ function plannerFamilyOpenBulkDelete() {
 
     const typeLabel = document.createElement("label");
     typeLabel.className = "planner-family-form-field";
-    typeLabel.textContent = "予定の種類";
+    typeLabel.textContent = I18n.t("plannerFamilyEventTypeLabel");
 
     const typeSelect = document.createElement("select");
     typeSelect.name = "kind";
 
     [
-        ["all", "単発・繰り返し両方"],
-        ["event", "単発予定のみ"],
-        ["rule", "繰り返し予定のみ"]
+        ["all", I18n.t("plannerFamilyBothEventTypes")],
+        ["event", I18n.t("plannerFamilySingleEventsOnly")],
+        ["rule", I18n.t("plannerFamilyRecurringEventsOnly")]
     ].forEach(([value, text]) => {
         const option = document.createElement("option");
         option.value = value;
@@ -2662,8 +2801,16 @@ function plannerFamilyOpenBulkDelete() {
     }
 
     const today = plannerFamilyToday();
-    const startField = makeDateField("開始日", "startDate", today);
-    const endField = makeDateField("終了日", "endDate", today);
+    const startField = makeDateField(
+        I18n.t("plannerFamilyStartDate"),
+        "startDate",
+        today
+    );
+    const endField = makeDateField(
+        I18n.t("plannerFamilyEndDate"),
+        "endDate",
+        today
+    );
 
     const count = document.createElement("p");
     count.setAttribute("aria-live", "polite");
@@ -2673,12 +2820,13 @@ function plannerFamilyOpenBulkDelete() {
 
     const cancel = document.createElement("button");
     cancel.type = "button";
-    cancel.textContent = "キャンセル";
+    cancel.textContent = I18n.t("plannerFamilyCancel");
     cancel.addEventListener("click", () => overlay.remove());
 
     const submit = document.createElement("button");
     submit.type = "submit";
-    submit.textContent = "対象を確認して削除";
+    submit.textContent =
+        I18n.t("plannerFamilyBulkDeleteConfirmButton");
     submit.className = "planner-family-modal-submit";
 
     actions.append(cancel, submit);
@@ -2807,15 +2955,17 @@ function plannerFamilyOpenBulkDelete() {
         const targets = getTargets();
 
         if (!targets) {
-            count.textContent = "期間を正しく選択してください。";
+            count.textContent =
+                I18n.t("plannerFamilyInvalidDateRange");
             submit.disabled = true;
             return;
         }
 
         submit.disabled = false;
         count.textContent =
-            `対象：単発 ${targets.events.length}件` +
-            `／繰り返し ${targets.occurrences}回`;
+            I18n.t("plannerFamilyBulkDeleteCount")
+                .replace("{events}", targets.events.length)
+                .replace("{occurrences}", targets.occurrences);
     }
 
     [
@@ -2835,12 +2985,12 @@ function plannerFamilyOpenBulkDelete() {
         const targets = getTargets();
 
         if (!targets) {
-            alert("開始日と終了日を正しく選択してください。");
+            alert(I18n.t("plannerFamilyInvalidDateRangeAlert"));
             return;
         }
 
         if (!targets.events.length && !targets.occurrences) {
-            alert("指定条件に該当する予定はありません。");
+            alert(I18n.t("plannerFamilyNoMatchingEvents"));
             return;
         }
 
@@ -2853,13 +3003,17 @@ function plannerFamilyOpenBulkDelete() {
             .join("、");
 
         const message =
-            `削除対象を確認してください。\n\n` +
-            `家族：${memberNames || "対象なし"}\n` +
-            `期間：${targets.startDate} ～ ${targets.endDate}\n` +
-            `単発予定：${targets.events.length}件\n` +
-            `繰り返し予定の発生分：${targets.occurrences}回\n\n` +
-            `繰り返し設定そのものは残し、期間内の発生分だけを取り消します。\n` +
-            `この内容で実行しますか？`;
+            I18n.t("plannerFamilyBulkDeleteReview") + "\n\n" +
+            I18n.t("plannerFamilyDeleteFamilyLabel") + "：" +
+            (memberNames || I18n.t("plannerFamilyTargetNone")) + "\n" +
+            I18n.t("plannerFamilyPeriodLabel") +
+            targets.startDate + " ～ " + targets.endDate + "\n" +
+            I18n.t("plannerFamilySingleEventCount")
+                .replace("{count}", targets.events.length) + "\n" +
+            I18n.t("plannerFamilyRecurringOccurrenceCount")
+                .replace("{count}", targets.occurrences) + "\n\n" +
+            I18n.t("plannerFamilyBulkDeleteRecurringNote") + "\n" +
+            I18n.t("plannerFamilyBulkDeleteAskExecute");
 
         if (!confirm(message)) return;
 
@@ -2955,9 +3109,11 @@ function plannerFamilyOpenBulkDelete() {
         plannerFamilyRenderLanes();
 
         alert(
-            `一括削除処理が完了しました。\n` +
-            `単発予定：${eventIds.size}件を削除\n` +
-            `繰り返し予定：${addedExceptions}回分を取り消し`
+            I18n.t("plannerFamilyBulkDeleteComplete") + "\n" +
+            I18n.t("plannerFamilyBulkDeleteSingleResult")
+                .replace("{count}", eventIds.size) + "\n" +
+            I18n.t("plannerFamilyBulkDeleteRecurringResult")
+                .replace("{count}", addedExceptions)
         );
     });
 
