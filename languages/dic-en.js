@@ -557,7 +557,7 @@ window.OSHI_DICTIONARIES.en = {
        Calendar
     ===================== */
 
-    calendarTitle: "Calendar",
+    calendarTitle: "📅Calendar",
     calendarChildren: "Children's Calendar",
     calendarHealth: "Health Management",
     calendarSports: "Sports Calendar",

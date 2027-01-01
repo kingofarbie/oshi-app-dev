@@ -555,7 +555,7 @@ window.OSHI_DICTIONARIES.ko = {
        캘린더
     ===================== */
 
-    calendarTitle: "캘린더",
+    calendarTitle: "📅캘린더",
     calendarChildren: "어린이 캘린더",
     calendarHealth: "건강 관리",
     calendarSports: "스포츠 캘린더",

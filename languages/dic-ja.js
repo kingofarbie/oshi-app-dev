@@ -568,7 +568,7 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
        カレンダー
     ===================== */
 
-    calendarTitle: "カレンダー",
+    calendarTitle: "📅カレンダー",
     calendarChildren: "こどもカレンダー",
     calendarHealth: "健康管理",
     calendarSports: "スポーツカレンダー",
