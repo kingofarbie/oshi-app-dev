@@ -517,3 +517,21 @@ box-sizing:border-box;
     overflow:visible;
     text-overflow:clip;
 }
+
+
+/* =========================
+   共有ファイル選択ボタン
+   実行ボタンと同じテーマカラー
+========================= */
+
+#eventImportFileLabel{
+    background:var(--accent);
+    color:#ffffff;
+
+    border:1px solid transparent;
+    border-radius:10px;
+
+    padding:12px;
+
+    font-weight:bold;
+}
