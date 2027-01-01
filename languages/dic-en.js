@@ -569,6 +569,7 @@ window.OSHI_DICTIONARIES.en = {
     calendarYear: "Year",
     calendarMonth: "Month",
     calendarGoToMonth: "Go to This Month",
+    calendarYearMonth: "{month} {year}",
 
         month1: "January",
     month2: "February",

@@ -580,6 +580,7 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
     calendarYear: "年",
     calendarMonth: "月",
     calendarGoToMonth: "この月へ移動",
+    calendarYearMonth: "{year}年 {month}",
 
         month1: "1月",
     month2: "2月",

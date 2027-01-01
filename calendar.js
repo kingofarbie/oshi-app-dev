@@ -336,7 +336,9 @@ const holidays =
         class="calendar-title"
         onclick="openCalendarDatePicker()"
     >
-        ${year}年 ${month + 1}月
+            ${window.I18n.t("calendarYearMonth")
+            .replace("{year}", year)
+            .replace("{month}", month + 1)}
     </div>
 
 </div>
