@@ -8355,7 +8355,7 @@ function openPlannerPhotoAddMenu() {
     const date = window.currentPlannerPhotoDate;
 
     if (!date) {
-        alert("写真を追加する日付を確認できません。");
+        alert(I18n.t("plannerPhotoDateMissing"));
         return;
     }
 
@@ -8390,35 +8390,35 @@ function openPlannerPhotoAddMenu() {
 
     const title = document.createElement("h3");
 
-    title.textContent = "📷 写真を追加";
+    title.textContent = I18n.t("plannerPhotoAddTitle");
 
     title.style.margin = "0 0 5px";
 
-function makeButton(label, action) {
+    function makeButton(label, action) {
 
-    const button = document.createElement("button");
+        const button = document.createElement("button");
 
-    button.type = "button";
-    button.textContent = label;
+        button.type = "button";
+        button.textContent = label;
 
-    Object.assign(button.style, {
-        display: "block",
-        width: "100%",
-        padding: "13px",
-        border: "1px solid #b85b83",
-        borderRadius: "9px",
-        background: "#c85d8b",
-        color: "#ffffff",
-        fontSize: "15px",
-        fontWeight: "bold",
-        cursor: "pointer",
-        opacity: "1"
-    });
+        Object.assign(button.style, {
+            display: "block",
+            width: "100%",
+            padding: "13px",
+            border: "1px solid #b85b83",
+            borderRadius: "9px",
+            background: "#c85d8b",
+            color: "#ffffff",
+            fontSize: "15px",
+            fontWeight: "bold",
+            cursor: "pointer",
+            opacity: "1"
+        });
 
-    button.addEventListener("click", action);
+        button.addEventListener("click", action);
 
-    return button;
-}    
+        return button;
+    }
 
     function closeMenu() {
         overlay.remove();
@@ -8471,7 +8471,7 @@ function makeButton(label, action) {
 
             console.error("写真の保存に失敗しました。", error);
 
-            alert("写真を保存できませんでした。");
+            alert(I18n.t("plannerPhotoSaveFailed"));
         }
     }
 
@@ -8505,19 +8505,19 @@ function makeButton(label, action) {
     panel.appendChild(title);
 
     panel.appendChild(
-        makeButton("📁 写真を選ぶ", () => {
+        makeButton(I18n.t("plannerPhotoSelect"), () => {
             openPicker(false);
         })
     );
 
     panel.appendChild(
-        makeButton("📷 カメラで撮る", () => {
+        makeButton(I18n.t("plannerPhotoCamera"), () => {
             openPicker(true);
         })
     );
 
     panel.appendChild(
-        makeButton("キャンセル", closeMenu)
+        makeButton(I18n.t("cancel"), closeMenu)
     );
 
     overlay.appendChild(panel);

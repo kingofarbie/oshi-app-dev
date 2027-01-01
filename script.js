@@ -883,7 +883,7 @@ function plannerDirectDrawingStart() {
         layout?.querySelector(".planner-board");
 
     if (!timeline || !layout || !board) {
-        alert("時間軸を表示できませんでした。");
+        alert(I18n.t("plannerDrawingTimelineMissing"));
         return;
     }
 
@@ -906,7 +906,7 @@ document.documentElement.style.overflow = "hidden";
         localStorage.getItem("oshi_last_planner_date");
 
     if (!date) {
-        alert("手書きする日付を確認できませんでした。");
+        alert(I18n.t("plannerDrawingDateMissing"));
         return;
     }
 
@@ -1045,59 +1045,63 @@ document.documentElement.style.overflow = "hidden";
     toolbar.innerHTML = `
         <button type="button"
                 data-draw-tool="pen"
-                title="ペン"
-                aria-label="ペン">✏️</button>
+                title="${I18n.t("plannerDrawingPen")}"
+                aria-label="${I18n.t("plannerDrawingPen")}">✏️</button>
 
         <button type="button"
                 data-draw-tool="eraser"
-                title="消しゴム"
-                aria-label="消しゴム">🩹</button>
+                title="${I18n.t("plannerDrawingEraser")}"
+                aria-label="${I18n.t("plannerDrawingEraser")}">🩹</button>
 
-        <label title="色"
-               aria-label="色"
+        <label title="${I18n.t("plannerDrawingColor")}"
+               aria-label="${I18n.t("plannerDrawingColor")}"
                style="position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px">
             🎨
             <input type="color"
                    class="planner-direct-drawing-color"
                    value="#222222"
-                   aria-label="ペンの色"
+                   aria-label="${I18n.t("plannerDrawingPenColor")}"
                    style="position:absolute;inset:0;width:100%;height:100%;opacity:0.01;cursor:pointer">
         </label>
 
         <select class="planner-direct-drawing-width"
-                title="線の太さ"
-                aria-label="線の太さ"
+                title="${I18n.t("plannerDrawingLineWidth")}"
+                aria-label="${I18n.t("plannerDrawingLineWidth")}"
                 style="width:34px;height:30px;padding:0;font-size:12px">
-            <option value="2">細</option>
-            <option value="4" selected>中</option>
-            <option value="7">太</option>
-            <option value="12">極</option>
+            <option value="2">${I18n.t("plannerDrawingThin")}</option>
+            <option value="4" selected>${I18n.t("plannerDrawingMedium")}</option>
+            <option value="7">${I18n.t("plannerDrawingThick")}</option>
+            <option value="12">${I18n.t("plannerDrawingExtraThick")}</option>
         </select>
 
         <button type="button"
                 data-draw-action="history-toggle"
-                title="戻す・やり直す"
-                aria-label="戻す・やり直す">↔️</button>
+                title="${I18n.t("plannerDrawingUndo")}・${I18n.t("plannerDrawingRedo")}"
+                aria-label="${I18n.t("plannerDrawingUndo")}・${I18n.t("plannerDrawingRedo")}">↔️</button>
 
         <button type="button"
                 data-draw-action="clear"
-                title="全消去"
-                aria-label="全消去">🗑</button>
+                title="${I18n.t("plannerDrawingClearAll")}"
+                aria-label="${I18n.t("plannerDrawingClearAll")}">🗑</button>
 
         <button type="button"
                 data-draw-action="save"
-                title="保存"
-                aria-label="保存">💾</button>
+                title="${I18n.t("save")}"
+                aria-label="${I18n.t("save")}">💾</button>
 
         <button type="button"
                 data-draw-action="cancel"
-                title="キャンセル"
-                aria-label="キャンセル"
+                title="${I18n.t("cancel")}"
+                aria-label="${I18n.t("cancel")}"
                 style="position:relative;width:34px;height:34px;border:none;background:#f5f5f5;border-radius:5px">
             <span style="position:absolute;left:7px;top:16px;width:20px;height:3px;background:#111;transform:rotate(45deg);border-radius:2px"></span>
             <span style="position:absolute;left:7px;top:16px;width:20px;height:3px;background:#111;transform:rotate(-45deg);border-radius:2px"></span>
         </button>
     `;
+
+
+
+    
 
     toolbar.querySelectorAll("button").forEach(button => {
         Object.assign(button.style, {
@@ -1147,14 +1151,16 @@ document.documentElement.style.overflow = "hidden";
     historyMenu.innerHTML = `
         <button type="button"
                 data-draw-action="undo"
-                title="戻す"
-                aria-label="戻す">↩️</button>
+                title="${I18n.t("plannerDrawingUndo")}"
+                aria-label="${I18n.t("plannerDrawingUndo")}">↩️</button>
 
         <button type="button"
                 data-draw-action="redo"
-                title="やり直す"
-                aria-label="やり直す">↪️</button>
+                title="${I18n.t("plannerDrawingRedo")}"
+                aria-label="${I18n.t("plannerDrawingRedo")}">↪️</button>
     `;
+
+
 
     historyMenu.querySelectorAll("button").forEach(button => {
         Object.assign(button.style, {
@@ -1565,7 +1571,7 @@ document.documentElement.style.overflow = "hidden";
         /* 全消去 */
         if (action === "clear") {
 
-            if (!confirm("描いた線をすべて消しますか？")) {
+            if (!confirm(I18n.t("plannerDrawingClearConfirm"))) {
                 return;
             }
 
@@ -1581,7 +1587,7 @@ document.documentElement.style.overflow = "hidden";
         /* キャンセル */
         if (action === "cancel") {
 
-            if (confirm("保存せずに終了しますか？")) {
+            if (confirm(I18n.t("plannerDrawingExitConfirm"))) {
                 plannerDirectDrawingStop();
             }
 
@@ -1597,7 +1603,7 @@ document.documentElement.style.overflow = "hidden";
             }
 
             if (session.strokes.length === 0) {
-                alert("線を描いてから保存してください。");
+                alert(I18n.t("plannerDrawingNoStrokes"));
                 return;
             }
 
@@ -1753,9 +1759,6 @@ document.documentElement.style.overflow = "hidden";
     redraw();
 }
 
-
-
-
 /* 直接描画モードの終了 */
 function plannerDirectDrawingStop() {
 
@@ -1845,7 +1848,7 @@ async function plannerStickerFilesSelected(event) {
     } catch (error) {
 
         console.error("スタンプ登録エラー:", error);
-        alert("スタンプを登録できませんでした。");
+        alert(I18n.t("plannerStickerSaveFailed"));
 
     } finally {
 
@@ -2003,9 +2006,10 @@ async function renderPlannerStickerList() {
 
         item.setAttribute("role", "button");
         item.setAttribute("tabindex", "0");
+
         item.setAttribute(
             "aria-label",
-            sticker.name || "マイスタンプ"
+            sticker.name || I18n.t("plannerStickerTitle")
         );
 
         const image =
@@ -4089,7 +4093,7 @@ function openDayMemory() {
     const modal = document.getElementById("plannerShareModal");
 
     if (!modal) {
-        alert("共有設定画面が見つかりません。");
+        alert(I18n.t("plannerShareModalMissing"));
         return;
     }
 
@@ -4129,26 +4133,18 @@ function plannerShareChooseFamily(includeFamily) {
 
     // 家族予定を含めたいのに、家族レーンが非表示
     if (includeFamily && !familyVisible) {
-        alert(
-            "家族の予定を画像に含めるには、先に1日手帳で家族レーンを表示してから、もう一度「共有」を押してください。"
-        );
+        alert(I18n.t("plannerShareFamilyLaneRequired"));
         return;
     }
 
     // 家族予定を除外したいのに、家族レーンが表示中
     if (!includeFamily && familyVisible) {
-        alert(
-            "個人の予定だけを画像にするには、先に1日手帳で家族レーンを非表示にしてから、もう一度「共有」を押してください。"
-        );
+        alert(I18n.t("plannerSharePersonalLaneRequired"));
         return;
     }
 
-plannerCreateScheduleImage(includeFamily);
-
-
+    plannerCreateScheduleImage(includeFamily);
 }
-
-
 
 
 /* =========================================

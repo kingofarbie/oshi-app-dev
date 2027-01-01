@@ -422,6 +422,71 @@ plannerFamilyArchivedPastEvents: "アーカイブ済み・過去の予定",
 plannerFamilyEventAriaLabel: "{title}、{date}、{start}〜{end}",
 plannerFamilyEventTooltip: "{title} {start}〜{end}",
 
+    /* =====================
+       1日手帳：追加・共有・メモ
+    ===================== */
+
+    plannerAddMenuTitle: "＋ 追加する内容",
+    plannerAddEvent: "📅 予定",
+    plannerAddMemo: "📝 メモ",
+    plannerAddHandwriting: "✍️ 手書きメモ",
+    plannerAddSticker: "🎨 スタンプ",
+    plannerAddPhoto: "📷 写真",
+
+    plannerStickerTitle: "🎨 マイスタンプ",
+    plannerStickerEmpty: "登録したスタンプはありません",
+    plannerStickerRegisterImage: "＋ 画像を登録",
+    plannerStickerSaveFailed: "スタンプを登録できませんでした。",
+
+    plannerShareImageTitle: "📤 予定画像を作成",
+    plannerShareIncludeFamily: "画像に家族の予定を含めますか？",
+    plannerShareWithFamily: "👨‍👩‍👧 家族の予定を含める",
+    plannerSharePersonalOnly: "🗓️ 個人の予定だけ",
+
+    plannerPhotoAddTitle: "📷 写真を追加",
+    plannerPhotoSelect: "📁 写真を選ぶ",
+    plannerPhotoCamera: "📷 カメラで撮る",
+    plannerPhotoDateMissing: "写真を追加する日付を確認できません。",
+    plannerPhotoSaveFailed: "写真を保存できませんでした。",
+
+    plannerNoteTextTitle: "📝 自由メモ",
+    plannerNoteDrawingTitle: "✍️ 手書きメモ",
+    plannerNoteSelectEdit: "メモを選択。もう一度タップすると編集",
+    plannerNoteResize: "メモのサイズを変更",
+    plannerNoteRotate: "メモを回転",
+    plannerNoteDeleteConfirm: "このメモを削除しますか？",
+    plannerNoteNotFound: "編集するメモが見つかりませんでした。",
+    plannerNoteRotateSaveFailed: "メモの回転を保存できませんでした。",
+    plannerNoteResizeSaveFailed: "メモのサイズを保存できませんでした。",
+    plannerNoteSaveFailed: "メモを保存できませんでした。",
+
+
+        /* =====================
+       1日手帳：共有・手書きツール
+    ===================== */
+
+    plannerShareModalMissing: "共有設定画面が見つかりません。",
+    plannerShareFamilyLaneRequired: "家族の予定を画像に含めるには、先に1日手帳で家族レーンを表示してから、もう一度「共有」を押してください。",
+    plannerSharePersonalLaneRequired: "個人の予定だけを画像にするには、先に1日手帳で家族レーンを非表示にしてから、もう一度「共有」を押してください。",
+
+    plannerDrawingTimelineMissing: "時間軸を表示できませんでした。",
+    plannerDrawingDateMissing: "手書きする日付を確認できませんでした。",
+
+    plannerDrawingPen: "ペン",
+    plannerDrawingEraser: "消しゴム",
+    plannerDrawingColor: "色",
+    plannerDrawingPenColor: "ペンの色",
+    plannerDrawingLineWidth: "線の太さ",
+    plannerDrawingThin: "細",
+    plannerDrawingMedium: "中",
+    plannerDrawingThick: "太",
+    plannerDrawingExtraThick: "極",
+    plannerDrawingUndo: "戻す",
+    plannerDrawingRedo: "やり直す",
+    plannerDrawingClearAll: "全消去",
+    plannerDrawingClearConfirm: "描いた線をすべて消しますか？",
+    plannerDrawingExitConfirm: "保存せずに終了しますか？",
+    plannerDrawingNoStrokes: "線を描いてから保存してください。",
 
 
 

@@ -206,45 +206,32 @@
 
 <!-- ＋追加メニュー -->
 <div id="plannerAddMenu" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h3 data-i18n="plannerAddMenuTitle">＋ 追加する内容</h3>
 
-    <div class="modal-content">
+    <button onclick="closePlannerAddMenu(); openEventForm();"
+      data-i18n="plannerAddEvent">📅 予定</button>
 
-        <h3>＋ 追加する内容</h3>
+    <button onclick="openPlannerMemo()"
+      data-i18n="plannerAddMemo">📝 メモ</button>
 
-        <button onclick="closePlannerAddMenu(); openEventForm();">
-            📅 予定
-        </button>
+    <button onclick="openPlannerHandwriting()"
+      data-i18n="plannerAddHandwriting">✍️ 手書きメモ</button>
 
-        <button onclick="openPlannerMemo()">
-            📝 メモ
-        </button>
+    <button onclick="openPlannerSticker()"
+      data-i18n="plannerAddSticker">🎨 スタンプ</button>
 
-        <button onclick="openPlannerHandwriting()">
-            ✍️ 手書きメモ
-        </button>
+    <button type="button" id="plannerPhotoAddButton"
+      onclick="closePlannerAddMenu(); openPlannerPhotoAddMenu();"
+      data-i18n="plannerAddPhoto"
+      style="display:block !important; visibility:visible !important; opacity:1 !important;">
+      📷 写真
+    </button>
 
-        <button onclick="openPlannerSticker()">
-            🎨 スタンプ
-        </button>
-
-<button
-    type="button"
-    id="plannerPhotoAddButton"
-    onclick="closePlannerAddMenu(); openPlannerPhotoAddMenu();"
-    style="display:block !important; visibility:visible !important; opacity:1 !important;">
-    📷 写真
-</button>
-        
-
-        <button onclick="closePlannerAddMenu()">
-            キャンセル
-        </button>
-
-    </div>
-
+    <button onclick="closePlannerAddMenu()"
+      data-i18n="cancel">キャンセル</button>
+  </div>
 </div>
-
-
 
 
 
@@ -259,31 +246,30 @@
      🎨 マイスタンプ
 ===================== -->
 
+<!-- 🎨 マイスタンプ -->
 <div id="plannerStickerMenu" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h2 data-i18n="plannerStickerTitle">🎨 マイスタンプ</h2>
 
-    <div class="modal-content">
-
-        <h2>🎨 マイスタンプ</h2>
-
-        <div id="plannerStickerList">
-            登録したスタンプはありません
-        </div>
-
-        <button
-            type="button"
-            onclick="document.getElementById('plannerStickerPicker').click()">
-            ＋ 画像を登録
-        </button>
-
-        <button
-            type="button"
-            onclick="closePlannerStickerMenu()">
-            閉じる
-        </button>
-
+    <div id="plannerStickerList" data-i18n="plannerStickerEmpty">
+      登録したスタンプはありません
     </div>
 
+    <button type="button"
+      onclick="document.getElementById('plannerStickerPicker').click()"
+      data-i18n="plannerStickerRegisterImage">
+      ＋ 画像を登録
+    </button>
+
+    <button type="button"
+      onclick="closePlannerStickerMenu()"
+      data-i18n="close">
+      閉じる
+    </button>
+  </div>
 </div>
+
+
 
 <!-- スタンプ画像選択 -->
 <input
@@ -299,28 +285,34 @@
 
 <!-- 予定画像の共有設定 -->
 <div id="plannerShareModal" class="modal" style="display:none">
-    <div class="modal-content">
-        <h2>📤 予定画像を作成</h2>
+  <div class="modal-content">
 
-        <p>画像に家族の予定を含めますか？</p>
+    <h2 data-i18n="plannerShareImageTitle">📤 予定画像を作成</h2>
 
-        <button type="button"
-            onclick="plannerShareChooseFamily(true)">
-            👨‍👩‍👧 家族の予定を含める
-        </button>
+    <p data-i18n="plannerShareIncludeFamily">
+      画像に家族の予定を含めますか？
+    </p>
 
-        <button type="button"
-            onclick="plannerShareChooseFamily(false)">
-            🗓️ 個人の予定だけ
-        </button>
+    <button type="button"
+      onclick="plannerShareChooseFamily(true)"
+      data-i18n="plannerShareWithFamily">
+      👨‍👩‍👧 家族の予定を含める
+    </button>
 
-        <button type="button"
-            onclick="plannerShareCloseModal()">
-            キャンセル
-        </button>
-    </div>
+    <button type="button"
+      onclick="plannerShareChooseFamily(false)"
+      data-i18n="plannerSharePersonalOnly">
+      🗓️ 個人の予定だけ
+    </button>
+
+    <button type="button"
+      onclick="plannerShareCloseModal()"
+      data-i18n="cancel">
+      キャンセル
+    </button>
+
+  </div>
 </div>
-
 
 
 <!-- =====================
