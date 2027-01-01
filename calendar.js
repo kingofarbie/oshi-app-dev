@@ -4139,7 +4139,7 @@ function openEventImportScreen(){
     if(!plan){
 
         alert(
-            "プラン情報を確認できません。"
+            t("calendarImportPlanUnavailable")
         );
 
         return;
@@ -4235,11 +4235,8 @@ function openEventImportScreen(){
 
         if(isFree){
 
-            notice.innerHTML = `
-                🔒 <strong>予定の取り込みは有料プラン限定です。</strong>
-                <br>
-                プレミアム以上のプランで利用できます。
-            `;
+            notice.innerHTML =
+                t("calendarImportPremiumNotice");
 
             notice.style.display =
                 "block";
@@ -4247,7 +4244,7 @@ function openEventImportScreen(){
         }else{
 
             notice.innerHTML = `
-                📥 <strong>${plan.name}</strong>で予定を取り込めます。
+                📥 <strong>${plan.name}</strong>${t("calendarImportPlanAvailable")}
             `;
 
             notice.style.display =
@@ -4436,8 +4433,7 @@ function handleEventImportFile(event){
 
 
                 alert(
-                    "共有ファイルを読み込めませんでした。\n\n" +
-                    "推し活手帳から作成した共有ファイルか確認してください。"
+                    t("calendarImportFileReadError")
                 );
 
             }
@@ -4449,7 +4445,7 @@ function handleEventImportFile(event){
         function(){
 
             alert(
-                "ファイルを読み込めませんでした。"
+                t("calendarImportReadError")
             );
 
         };
@@ -4461,6 +4457,8 @@ function handleEventImportFile(event){
     );
 
 }
+
+
 /* =====================================================
    🔒 共有データ確認
 ===================================================== */

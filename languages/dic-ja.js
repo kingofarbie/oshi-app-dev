@@ -571,6 +571,122 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
     numberInputSave: "保存",
 
 
+        /* =====================
+       カレンダー
+    ===================== */
+
+    calendarChildren: "こどもカレンダー",
+    calendarHealth: "健康管理",
+    calendarSports: "スポーツカレンダー",
+    calendarShare: "共有",
+    calendarImport: "取込",
+    calendarToday: "今日",
+
+    calendarSelectYearMonth: "📅 年月を選択",
+    calendarYear: "年",
+    calendarMonth: "月",
+    calendarGoToMonth: "この月へ移動",
+
+    calendarAddEvent: "予定追加",
+    calendarEditEvent: "予定編集",
+    calendarCopyEvent: "予定コピー",
+    calendarDeleteEvent: "予定削除",
+    calendarClose: "閉じる",
+
+    calendarSelectEventsToDelete: "削除する予定を選択",
+    calendarDelete: "削除",
+    calendarCancel: "キャンセル",
+    calendarSelectEvent: "予定を選択",
+    calendarSelectEventsToCopy: "コピーする予定を選択",
+    calendarCopy: "コピー",
+
+    /* =====================
+       カレンダー：予定共有
+    ===================== */
+
+    calendarShareTitle: "📤 予定を共有",
+    calendarSharePeriod: "🗓 共有する期間",
+    calendarNext1Month: "今後1か月",
+    calendarNext3Months: "今後3か月",
+    calendarNext6Months: "今後6か月",
+    calendarNext1Year: "今後1年間",
+    calendarCustomPeriod: "期間を指定",
+    calendarAllEvents: "すべての予定",
+    calendarStartDate: "開始日",
+    calendarEndDate: "終了日",
+    calendarSharePeriodHelp1: "過去の予定は基本的に表示せず、",
+    calendarSharePeriodHelp2: "これからの予定を中心に共有できます。",
+
+    calendarShareCategory: "📂 共有するカテゴリ",
+    calendarAllCategories: "すべてのカテゴリ",
+    calendarShareEvents: "📅 共有する予定",
+    calendarSelectAll: "すべて選択",
+    calendarNoShareEvents: "共有できる予定はありません",
+
+    calendarShareRecipients: "👥 共有先",
+    calendarRecipientsHelp: "複数人に送る場合は「,」で区切って入力してください。「、」で入力しても自動的に「,」へ変換します。",
+    calendarRecipientsPlaceholder: "共有先を入力",
+
+    calendarSender: "👤 発信者",
+    calendarSenderPlaceholder: "発信者名を入力",
+    calendarSenderHelp: "共有履歴に記録されます。",
+
+    calendarShareDateTime: "🕒 共有日時",
+    calendarAutoInput: "自動入力",
+
+    calendarShareSummary: "📋 共有内容",
+    calendarSelectEventsPrompt: "予定を選択してください",
+    calendarExportAndShare: "エクスポートして共有",
+
+    calendarAboutSharing: "ℹ️ 共有について",
+    calendarSharingNote1: "共有した予定には、共有先と共有日時が記録されます。",
+    calendarSharingNote2: "受け取った人が予定を取り込むと、発信者と受信日時も記録されます。",
+    calendarSharingNote3: "「今後3か月」などの期間を指定すると、その期間内の予定だけを共有できます。",
+
+    /* =====================
+       カレンダー：予定取込
+    ===================== */
+
+    calendarImportTitle: "📥 予定を取り込む",
+    calendarShareFile: "📂 共有ファイル",
+    calendarSelectJsonFile: "JSONファイルを選択",
+    calendarImportFileHelp1: "「推し活手帳」から共有された",
+    calendarImportFileHelp2: "を選択してください。",
+
+    calendarShareInfo: "📋 共有情報",
+    calendarEventsToImport: "📅 取り込む予定",
+    calendarImportSelectedEvents: "選択した予定を取り込む",
+
+    calendarAboutImport: "ℹ️ 予定の取り込みについて",
+    calendarImportNote1: "すでに登録されている予定は自動的に重複チェックされます。",
+    calendarImportNote2: "契約プランの予定上限を超える場合は、上限まで取り込まれます。",
+    calendarImportNote3: "取り込めなかった予定は、プラン変更後などに同じ共有ファイルから再度取り込むことができます。",
+
+
+    /* =====================
+       カレンダー：JavaScript用
+    ===================== */
+
+    calendarImportPlanUnavailable: "プラン情報を確認できません。",
+    calendarImportPremiumNotice: "🔒 <strong>予定の取り込みは有料プラン限定です。</strong><br>プレミアム以上のプランで利用できます。",
+    calendarImportPlanAvailable: "{plan}で予定を取り込めます。",
+    calendarImportFileReadError: "共有ファイルを読み込めませんでした。\n\n推し活手帳から作成した共有ファイルか確認してください。",
+    calendarImportReadError: "ファイルを読み込めませんでした。",
+    calendarImportUnknown: "不明",
+    calendarImportDefaultEvent: "予定",
+    calendarImportDuplicateWarning: "⚠️ すでに登録されています",
+    calendarImportCount: "{count}件の予定を取り込みます",
+    calendarImportNothingToImport: "取り込む予定がありません。",
+    calendarImportPremiumRequired: "🔒 予定の取り込みはプレミアム以上で利用できます。",
+    calendarImportSelectRequired: "取り込む予定を選択してください。",
+    calendarImportAlreadyRegistered: "選択した予定はすでに登録されています。",
+    calendarImportLimitReached: "{plan}の予定上限に達しています。\n\n現在の予定数：{currentCount}件\n上限：{limit}件",
+    calendarImportPartialResult: "上限に達したので、{originalSelectedCount}件中{importedCount}件しか読み込めませんでした。\n\n現在の予定数：{currentCount}件\n上限：{limit}件",
+    calendarImportSuccess: "{count}件の予定を取り込みました。",
+    
+
+
+
 
     /* =====================
        その他

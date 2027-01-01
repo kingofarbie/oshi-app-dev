@@ -3,9 +3,11 @@
 ===================== -->
 
 
-<div class="calendar-title-row"><h2>
+<div class="calendar-title-row">
+<h2 data-i18n="calendarTitle">
     📅 カレンダー
 </h2>
+
 
 <div class="calendar-special-buttons">
 
@@ -17,8 +19,8 @@
     type="button"
     class="calendar-children-button"
     onclick="openChildrenCalendar()"
-    title="こどもカレンダー"
-    aria-label="こどもカレンダー"
+    data-i18n-title="calendarChildren"
+    data-i18n-aria-label="calendarChildren"
 >
     🧒
 </button>
@@ -32,8 +34,8 @@
     type="button"
     class="calendar-health-button"
     onclick="openHealthCalendar()"
-    title="健康カレンダー"
-    aria-label="健康カレンダー"
+    data-i18n-title="calendarHealth"
+    data-i18n-aria-label="calendarHealth"
 >
     💊
 </button>
@@ -47,8 +49,8 @@
     type="button"
     class="calendar-sports-button"
     onclick="openSportsCalendar()"
-    title="スポーツカレンダー"
-    aria-label="スポーツカレンダー"
+    data-i18n-title="calendarSports"
+    data-i18n-aria-label="calendarSports"
 >
     ⚾
 </button>
@@ -66,16 +68,15 @@
         class="calendar-share-btn"
         onclick="openEventShareScreen()"
     >
-        📤 共有
+        📤 <span data-i18n="calendarShare">共有</span>
     </button>
-
 
     <button
         type="button"
         class="calendar-share-import-btn"
         onclick="openEventImportScreen()"
     >
-        📥 取込
+        📥 <span data-i18n="calendarImport">取込</span>
     </button>
 
     <button
@@ -83,7 +84,7 @@
         class="calendar-today-btn"
         onclick="goToToday()"
     >
-        📅 今日
+        📅 <span data-i18n="calendarToday">今日</span>
     </button>
 
 </div>
@@ -123,24 +124,24 @@
 
     <div class="modal-content">
 
-        <h2>
+        <h2 data-i18n="calendarSelectYearMonth">
             📅 年月を選択
         </h2>
 
-
         <div class="calendar-date-picker">
 
-            <label>
-                年
-            </label>
+        <label data-i18n="calendarYear">
+            年
+        </label>
+
 
             <select id="calendarYearSelect">
             </select>
 
 
-            <label>
-                月
-            </label>
+        <label data-i18n="calendarMonth">
+            月
+        </label>
 
             <select id="calendarMonthSelect">
 
@@ -165,14 +166,13 @@
         <button
             onclick="applyCalendarDatePicker()"
         >
-            📅 この月へ移動
+            📅 <span data-i18n="calendarGoToMonth">この月へ移動</span>
         </button>
 
-
         <button
-            onclick="closeCalendarDatePicker()"
+            onclick="applyCalendarDatePicker()"
         >
-            ❌ キャンセル
+            📅 <span data-i18n="calendarGoToMonth">この月へ移動</span>
         </button>
 
     </div>
@@ -204,38 +204,24 @@
         </div>
 
 
-        <button
-            onclick="addEventFromMenu()"
-        >
-            ➕ 予定追加
+        <button onclick="addEventFromMenu()">
+            ➕ <span data-i18n="calendarAddEvent">予定追加</span>
         </button>
 
-
-        <button
-            onclick="editEventFromMenu()"
-        >
-            ✏️ 予定編集
+        <button onclick="editEventFromMenu()">
+            ✏️ <span data-i18n="calendarEditEvent">予定編集</span>
         </button>
 
-
-        <button
-            onclick="copyEventFromMenu()"
-        >
-            📋 予定コピー
+        <button onclick="copyEventFromMenu()">
+            📋 <span data-i18n="calendarCopyEvent">予定コピー</span>
         </button>
 
-
-        <button
-            onclick="deleteEventFromMenu()"
-        >
-            🗑 予定削除
+        <button onclick="deleteEventFromMenu()">
+            🗑 <span data-i18n="calendarDeleteEvent">予定削除</span>
         </button>
 
-
-        <button
-            onclick="closeDayMenu()"
-        >
-            ❌ 閉じる
+        <button onclick="closeDayMenu()">
+            ❌ <span data-i18n="calendarClose">閉じる</span>
         </button>
 
     </div>
@@ -254,26 +240,20 @@
 
     <div class="modal-content">
 
-        <h3>
+        <h3 data-i18n="calendarSelectEventsToDelete">
             削除する予定を選択
         </h3>
-
 
         <div id="deleteEventList">
         </div>
 
 
-        <button
-            onclick="deleteSelectedEvents()"
-        >
-            🗑 削除
+        <button onclick="deleteSelectedEvents()">
+            🗑 <span data-i18n="calendarDelete">削除</span>
         </button>
 
-
-        <button
-            onclick="closeDeleteSelectModal()"
-        >
-            ❌ キャンセル
+        <button onclick="closeDeleteSelectModal()">
+            ❌ <span data-i18n="calendarCancel">キャンセル</span>
         </button>
 
     </div>
@@ -292,19 +272,16 @@
 
     <div class="modal-content">
 
-        <h3>
+        <h3 data-i18n="calendarSelectEvent">
             予定を選択
         </h3>
-
 
         <div id="eventSelectList">
         </div>
 
 
-        <button
-            onclick="closeEventSelectModal()"
-        >
-            ❌ 閉じる
+        <button onclick="closeEventSelectModal()">
+            ❌ <span data-i18n="calendarClose">閉じる</span>
         </button>
 
     </div>
@@ -323,26 +300,20 @@
 
     <div class="modal-content">
 
-        <h3>
+        <h3 data-i18n="calendarSelectEventsToCopy">
             コピーする予定を選択
         </h3>
-
 
         <div id="copyEventList">
         </div>
 
 
-        <button
-            onclick="copySelectedEvents()"
-        >
-            📋 コピー
+        <button onclick="copySelectedEvents()">
+            📋 <span data-i18n="calendarCopy">コピー</span>
         </button>
 
-
-        <button
-            onclick="closeCopySelectModal()"
-        >
-            ❌ キャンセル
+        <button onclick="closeCopySelectModal()">
+            ❌ <span data-i18n="calendarCancel">キャンセル</span>
         </button>
 
     </div>
@@ -366,7 +337,7 @@
 
 <div class="event-share-header">
 
-    <h2>
+    <h2 data-i18n="calendarShareTitle">
         📤 予定を共有
     </h2>
 
@@ -374,8 +345,8 @@
         type="button"
         class="event-share-close-btn"
         onclick="closeEventShareScreen()"
-        aria-label="閉じる"
-        title="閉じる"
+        data-i18n-aria-label="calendarClose"
+        data-i18n-title="calendarClose"
     >
         ✕
     </button>
@@ -388,10 +359,9 @@
 
     <div class="event-share-section">
 
-        <div class="event-share-section-title">
+        <div class="event-share-section-title" data-i18n="calendarSharePeriod">
             🗓 共有する期間
         </div>
-
 
         <select
             id="eventSharePeriod"
@@ -399,27 +369,27 @@
             onchange="changeEventSharePeriod()"
         >
 
-            <option value="1month">
+            <option value="1month" data-i18n="calendarNext1Month">
                 今後1か月
             </option>
 
-            <option value="3month" selected>
+            <option value="3month" selected data-i18n="calendarNext3Months">
                 今後3か月
             </option>
 
-            <option value="6month">
+            <option value="6month" data-i18n="calendarNext6Months">
                 今後6か月
             </option>
 
-            <option value="1year">
+            <option value="1year" data-i18n="calendarNext1Year">
                 今後1年間
             </option>
 
-            <option value="custom">
+            <option value="custom" data-i18n="calendarCustomPeriod">
                 期間を指定
             </option>
 
-            <option value="all">
+            <option value="all" data-i18n="calendarAllEvents">
                 すべての予定
             </option>
 
@@ -437,10 +407,9 @@
 
             <div class="event-form-row">
 
-                <label for="eventShareStartDate">
+                <label for="eventShareStartDate" data-i18n="calendarStartDate">
                     開始日
                 </label>
-
                 <input
                     type="date"
                     id="eventShareStartDate"
@@ -452,10 +421,9 @@
 
             <div class="event-form-row">
 
-                <label for="eventShareEndDate">
+                <label for="eventShareEndDate" data-i18n="calendarEndDate">
                     終了日
                 </label>
-
                 <input
                     type="date"
                     id="eventShareEndDate"
@@ -469,8 +437,12 @@
 
         <div class="event-share-help">
 
-            過去の予定は基本的に表示せず、
-            これからの予定を中心に共有できます。
+            <span data-i18n="calendarSharePeriodHelp1">
+                過去の予定は基本的に表示せず、
+            </span>
+            <span data-i18n="calendarSharePeriodHelp2">
+                これからの予定を中心に共有できます。
+            </span>
 
         </div>
 
@@ -484,10 +456,9 @@
 
     <div class="event-share-section">
 
-        <div class="event-share-section-title">
+        <div class="event-share-section-title" data-i18n="calendarShareCategory">
             📂 共有するカテゴリ
         </div>
-
 
         <select
             id="eventShareCategory"
@@ -495,7 +466,7 @@
             onchange="changeEventShareCategory()"
         >
 
-            <option value="all">
+            <option value="all" data-i18n="calendarAllCategories">
                 すべてのカテゴリ
             </option>
 
@@ -513,10 +484,9 @@
 
         <div class="event-share-section-header">
 
-            <div class="event-share-section-title">
+            <div class="event-share-section-title" data-i18n="calendarShareEvents">
                 📅 共有する予定
             </div>
-
             <div
                 id="eventShareSelectedCount"
                 class="event-share-selected-count"
@@ -539,7 +509,7 @@
                 onchange="toggleEventShareSelectAll()"
             >
 
-            <span>
+            <span data-i18n="calendarSelectAll">
                 すべて選択
             </span>
 
@@ -555,7 +525,7 @@
             class="event-share-event-list"
         >
 
-            <div class="event-share-empty">
+            <div class="event-share-empty" data-i18n="calendarNoShareEvents">
                 共有できる予定はありません
             </div>
 
@@ -571,16 +541,13 @@
 
     <div class="event-share-section">
 
-        <div class="event-share-section-title">
+        <div class="event-share-section-title" data-i18n="calendarShareRecipients">
             👥 共有先
         </div>
 
 
-        <div class="event-share-help">
-
-            複数人に送る場合は「,」で区切って入力してください。<br>
-            「、」で入力しても自動的に「,」へ変換します。
-
+        <div class="event-share-help" data-i18n="calendarRecipientsHelp">
+            複数人に送る場合は「,」で区切って入力してください。「、」で入力しても自動的に「,」へ変換します。
         </div>
 
 
@@ -588,7 +555,7 @@
             type="text"
             id="eventShareRecipients"
             class="event-share-recipient-input"
-            placeholder="例：山田太郎,佐藤花子,鈴木一郎"
+            data-i18n-placeholder="calendarRecipientsPlaceholder"
             autocomplete="off"
             oninput="normalizeEventShareRecipients()"
         >
@@ -603,24 +570,21 @@
 
     <div class="event-share-section">
 
-        <div class="event-share-section-title">
+        <div class="event-share-section-title" data-i18n="calendarSender">
             👤 発信者
         </div>
-
 
         <input
             type="text"
             id="eventShareSender"
             class="event-share-sender-input"
-            placeholder="自分の名前"
+            data-i18n-placeholder="calendarSenderPlaceholder"
             autocomplete="off"
         >
 
 
-        <div class="event-share-help">
-
+        <div class="event-share-help" data-i18n="calendarSenderHelp">
             共有履歴に記録されます。
-
         </div>
 
     </div>
@@ -634,14 +598,14 @@
 
     <div class="event-share-section">
 
-        <div class="event-share-section-title">
-            🕒 共有日時
+        <div class="event-share-section-title" data-i18n="calendarShareDateTime">
+        🕒 共有日時
         </div>
-
 
         <div
             id="eventShareDateTime"
             class="event-share-datetime"
+            data-i18n="calendarAutoInput"
         >
             自動入力
         </div>
@@ -659,15 +623,12 @@
         class="event-share-summary"
     >
 
-        <div class="event-share-summary-title">
+        <div class="event-share-summary-title" data-i18n="calendarShareSummary">
             📋 共有内容
         </div>
 
-
-        <div class="event-share-summary-text">
-
+        <div class="event-share-summary-text" data-i18n="calendarSelectEventsPrompt">
             予定を選択してください
-
         </div>
 
     </div>
@@ -687,7 +648,7 @@
             onclick="exportSelectedEventsForShare()"
             disabled
         >
-            📤 エクスポートして共有
+            📤 <span data-i18n="calendarExportAndShare">エクスポートして共有</span>
         </button>
 
     </div>
@@ -700,26 +661,20 @@
 
     <div class="event-share-note">
 
-        <div>
+        <div data-i18n="calendarAboutSharing">
             ℹ️ 共有について
         </div>
 
-
-        <p>
-            共有した予定には、
-            共有先と共有日時が記録されます。
+        <p data-i18n="calendarSharingNote1">
+            共有した予定には、共有先と共有日時が記録されます。
         </p>
 
-
-        <p>
-            受け取った人が予定を取り込むと、
-            発信者と受信日時も記録されます。
+        <p data-i18n="calendarSharingNote2">
+            受け取った人が予定を取り込むと、発信者と受信日時も記録されます。
         </p>
 
-
-        <p>
-            「今後3か月」などの期間を指定すると、
-            その期間内の予定だけを共有できます。
+        <p data-i18n="calendarSharingNote3">
+            「今後3か月」などの期間を指定すると、その期間内の予定だけを共有できます。
         </p>
 
     </div>
@@ -743,7 +698,7 @@
 
 <div class="event-share-header">
 
-    <h2>
+    <h2 data-i18n="calendarImportTitle">
         📥 予定を取り込む
     </h2>
 
@@ -751,8 +706,8 @@
         type="button"
         class="event-share-close-btn"
         onclick="closeEventImportScreen()"
-        aria-label="閉じる"
-        title="閉じる"
+        data-i18n-aria-label="calendarClose"
+        data-i18n-title="calendarClose"
     >
         ✕
     </button>
@@ -777,7 +732,7 @@
 
     <div class="event-share-section">
 
-        <div class="event-share-section-title">
+        <div class="event-share-section-title" data-i18n="calendarShareFile">
             📂 共有ファイル
         </div>
 
@@ -788,7 +743,7 @@
             style="display:block; text-align:center; cursor:pointer;"
         >
 
-            📂 JSONファイルを選択
+        📂 <span data-i18n="calendarSelectJsonFile">JSONファイルを選択</span>
 
             <input
                 type="file"
@@ -802,11 +757,13 @@
 
 
         <div class="event-share-help">
-
-            「推し活手帳」から共有された
+            <span data-i18n="calendarImportFileHelp1">
+                「推し活手帳」から共有された
+            </span>
             <strong>oshi-app-events.json</strong>
-            を選択してください。
-
+            <span data-i18n="calendarImportFileHelp2">
+                を選択してください。
+            </span>
         </div>
 
     </div>
@@ -822,35 +779,26 @@
         style="display:none;"
     >
 
-        <div class="event-share-section-title">
+        <div class="event-share-section-title" data-i18n="calendarShareInfo">
             📋 共有情報
         </div>
 
-
         <div class="event-share-help">
 
-            <div>
-                👤 発信者：
-                <span id="eventImportSender">
-                    -
-                </span>
-            </div>
+        <div>
+            👤 <span data-i18n="calendarSender">発信者</span>：
+            <span id="eventImportSender">-</span>
+        </div>
 
+        <div>
+            👥 <span data-i18n="calendarShareRecipients">共有先</span>：
+            <span id="eventImportRecipients">-</span>
+        </div>
 
-            <div>
-                👥 共有先：
-                <span id="eventImportRecipients">
-                    -
-                </span>
-            </div>
-
-
-            <div>
-                🕒 共有日時：
-                <span id="eventImportSharedAt">
-                    -
-                </span>
-            </div>
+        <div>
+            🕒 <span data-i18n="calendarShareDateTime">共有日時</span>：
+            <span id="eventImportSharedAt">-</span>
+        </div>
 
         </div>
 
@@ -865,10 +813,9 @@
 
         <div class="event-share-section-header">
 
-            <div class="event-share-section-title">
+            <div class="event-share-section-title" data-i18n="calendarEventsToImport">
                 📅 取り込む予定
             </div>
-
 
             <div
                 id="eventImportCount"
@@ -901,7 +848,7 @@
             onclick="importSelectedEvents()"
             disabled
         >
-            📥 選択した予定を取り込む
+            📥 <span data-i18n="calendarImportSelectedEvents">選択した予定を取り込む</span>
         </button>
 
     </div>
@@ -913,27 +860,20 @@
 
     <div class="event-share-note">
 
-        <div>
+        <div data-i18n="calendarAboutImport">
             ℹ️ 予定の取り込みについて
         </div>
 
-
-        <p>
-            すでに登録されている予定は
-            自動的に重複チェックされます。
+        <p data-i18n="calendarImportNote1">
+            すでに登録されている予定は自動的に重複チェックされます。
         </p>
 
-
-        <p>
-            契約プランの予定上限を超える場合は、
-            上限まで取り込まれます。
+        <p data-i18n="calendarImportNote2">
+            契約プランの予定上限を超える場合は、上限まで取り込まれます。
         </p>
 
-
-        <p>
-            取り込めなかった予定は、
-            プラン変更後などに同じ共有ファイルから
-            再度取り込むことができます。
+        <p data-i18n="calendarImportNote3">
+            取り込めなかった予定は、プラン変更後などに同じ共有ファイルから再度取り込むことができます。
         </p>
 
     </div>
