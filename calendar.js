@@ -4139,7 +4139,7 @@ function openEventImportScreen(){
     if(!plan){
 
         alert(
-            t("calendarImportPlanUnavailable")
+            window.I18n.t("calendarImportPlanUnavailable")
         );
 
         return;
@@ -4236,7 +4236,7 @@ function openEventImportScreen(){
         if(isFree){
 
             notice.innerHTML =
-                t("calendarImportPremiumNotice");
+                window.I18n.t("calendarImportPremiumNotice");
 
             notice.style.display =
                 "block";
@@ -4244,7 +4244,8 @@ function openEventImportScreen(){
         }else{
 
             notice.innerHTML = `
-                📥 <strong>${plan.name}</strong>${t("calendarImportPlanAvailable")}
+                📥 <strong>${plan.name}</strong>
+                ${window.I18n.t("calendarImportPlanAvailable")}
             `;
 
             notice.style.display =
