@@ -14,7 +14,7 @@ window.OSHI_DICTIONARIES.en = {
     ===================== */
 
     appTitle: "Oshi Activity Diary",
-    home: "HOME",
+    home: "Home",
     planner: "Daily Planner",
     calendar: "Calendar",
     oshi: "Favorites",
@@ -29,7 +29,7 @@ window.OSHI_DICTIONARIES.en = {
     settings: "Settings",
 
     /* =====================
-       Storage
+       Storage Status
     ===================== */
 
     storageTitle: "Storage Status",
@@ -92,7 +92,7 @@ window.OSHI_DICTIONARIES.en = {
     storageDataEvents: "Events and Schedules",
     storageDataOshis: "Favorite Information",
     storageDataOshiDetails: "Favorite Details",
-    storageDataMoney: "Household and Favorite Activity Finances",
+    storageDataMoney: "Household and Fan Activity Finances",
     storageDataSettings: "App Settings",
     storageDataFamilySchedule: "Family Schedule",
     storageDataCategories: "Event Categories",
@@ -222,13 +222,13 @@ window.OSHI_DICTIONARIES.en = {
 
     favoritePhotosTitle: "⭐ Favorite Photos",
     favoritePhotosDescription: "Your favorite photos",
-    favoritePhotoAdd: "Add photo",
-    favoritePhotoDelete: "Delete photo",
-    favoritePhotoShare: "Share photo",
-    favoritePhotoSort: "Reorder photos",
+    favoritePhotoAdd: "Add Photo",
+    favoritePhotoDelete: "Delete Photo",
+    favoritePhotoShare: "Share Photo",
+    favoritePhotoSort: "Reorder Photos",
 
     /* =====================
-       1日手帳
+       Daily Planner
     ===================== */
 
     plannerTodayMemory: "📝 Today's Memories",
@@ -243,24 +243,24 @@ window.OSHI_DICTIONARIES.en = {
     plannerAdd: "＋ Add",
     plannerToday: "📅 Today",
 
-    plannerContinueFromPrevious: "🔁 Continues from previous day",
-    plannerContinueToNext: "🔁 Continues to next day",
-    plannerCrossesMidnight: "📅 Overnight event",
+    plannerContinueFromPrevious: "🔁 Continues from Previous Day",
+    plannerContinueToNext: "🔁 Continues to the Following Day",
+    plannerCrossesMidnight: "📅 Overnight Event",
     plannerEdit: "✏️ Edit",
     plannerDelete: "🗑️ Delete",
     plannerCancel: "✖️ Cancel",
     plannerNow: "● Now",
 
     /* =====================
-       予定の共有情報
+       Planner Sharing Information
     ===================== */
 
     plannerShareSent: "📤 Shared",
-    plannerShareRecipients: "👥 Shared with:",
-    plannerShareDate: "🕒 Shared at:",
-    plannerShareReceived: "📥 Shared event imported",
+    plannerShareRecipients: "👥 Shared With:",
+    plannerShareDate: "🕒 Shared At:",
+    plannerShareReceived: "📥 Shared Schedule Imported",
     plannerShareSender: "👤 Sender:",
-    plannerShareReceivedDate: "🕒 Received at:",
+    plannerShareReceivedDate: "🕒 Received At:",
     plannerShareUnknown: "Unknown",
 
     plannerDrawingPlaceholder: "Add a handwritten note here",
@@ -278,29 +278,28 @@ window.OSHI_DICTIONARIES.en = {
     plannerFamilyEndRepeatPrompt: "Enter the date to end the recurring schedule.\nEvents before this date will be kept.",
     plannerFamilyMaxVisible: "You can display up to 4 family members at the same time.\nPlease turn off another member first.",
     plannerFamilyArchiveConfirm: "Archive {name}?\n\nEvents, recurring schedules, and exceptions will not be deleted.\nPast events can still be viewed by opening the relevant date.\nYou can also restore this member from the archive list.\n\nArchiving does not free a registration slot.",
-
     plannerFamilyRestoreConfirm: "Restore {name} to the active list?\nPrevious events, recurring schedules, and exceptions will remain available.\n\nDisplay will be OFF after restoration. Turn it ON if needed.",
     plannerFamilyPermanentDeleteConfirm: "Permanently delete {name}?\n\nData to be deleted:\n・Family member information\n・One-time events: {events}\n・Recurring schedules: {rules}\n・Date-specific exceptions: {exceptions}\n\nThis action cannot be undone.\nDeleted data cannot be restored.\n\nUnlike archiving, all related data will also be deleted.\nAre you sure you want to permanently delete this member?",
     plannerFamilyMemberScheduleTitle: "Schedule for {name}",
-    plannerFamilyAddEvent: "Add one-time event",
-    plannerFamilyAddRule: "Add recurring schedule",
-    plannerFamilyBackToSchedule: "Back to schedule",
+    plannerFamilyAddEvent: "Add One-Time Event",
+    plannerFamilyAddRule: "Add Recurring Schedule",
+    plannerFamilyBackToSchedule: "Back to Schedule",
 
     plannerFamilyNoEvents: "No schedules have been registered.",
     plannerFamilyStart: "Start",
     plannerFamilyEnd: "End",
-    plannerFamilySingle: "One-time",
+    plannerFamilySingle: "One-Time",
     plannerFamilyRecurring: "Recurring",
     plannerFamilyEdit: "Edit",
     plannerFamilyDelete: "Delete",
     plannerFamilyEventCounts: "Showing: {events}/20 one-time events · {rules}/10 recurring schedules",
 
-    plannerFamilyEditEventTitle: "Edit one-time event",
-    plannerFamilyStartDate: "Start date",
-    plannerFamilyStartTime: "Start time",
-    plannerFamilyEndDate: "End date",
-    plannerFamilyEndTime: "End time",
-    plannerFamilyEventTitleLabel: "Event name (1–5 characters)",
+    plannerFamilyEditEventTitle: "Edit One-Time Event",
+    plannerFamilyStartDate: "Start Date",
+    plannerFamilyStartTime: "Start Time",
+    plannerFamilyEndDate: "End Date",
+    plannerFamilyEndTime: "End Time",
+    plannerFamilyEventTitleLabel: "Event Name (1–5 characters)",
     plannerFamilyExamplePiano: "e.g. Piano",
     plannerFamilyEnterValidStartEndDates: "Please enter valid start and end dates.",
     plannerFamilyEndDateAfterStart: "The end date must be on or after the start date.",
@@ -310,10 +309,10 @@ window.OSHI_DICTIONARIES.en = {
     plannerFamilyTimeOverlap: "Another event is already scheduled during that time.",
     plannerFamilyDeleteEventConfirm: "Delete \"{title}\"?",
 
-    plannerFamilyEditRuleTitle: "Edit recurring schedule",
-    plannerFamilyEffectiveFrom: "Apply changes from",
-    plannerFamilyRepeatEndDate: "Repeat until",
-    plannerFamilyRepeatWeekdays: "Repeat on",
+    plannerFamilyEditRuleTitle: "Edit Recurring Schedule",
+    plannerFamilyEffectiveFrom: "Apply Changes From",
+    plannerFamilyRepeatEndDate: "Repeat Until",
+    plannerFamilyRepeatWeekdays: "Repeat On",
     plannerFamilySelectChangedWeekdays: "Select the weekdays for the updated schedule.",
     plannerFamilyInvalidEffectivePeriod: "Please enter a valid change start date and end date.",
     plannerFamilySelectAtLeastOneWeekday: "Select at least one weekday.",
@@ -330,8 +329,8 @@ window.OSHI_DICTIONARIES.en = {
     plannerFamilyClose: "Close",
     plannerFamilyEventDetailTitle: "Family Event",
     plannerFamilyArchivedLabel: " (Archived)",
-    plannerFamilyStartDatePrefix: "Start date: ",
-    plannerFamilyEndDatePrefix: "End date: ",
+    plannerFamilyStartDatePrefix: "Start Date: ",
+    plannerFamilyEndDatePrefix: "End Date: ",
     plannerFamilyStartTimePrefix: "Start: ",
     plannerFamilyEndTimePrefix: "End: ",
     plannerFamilyEditRecurringSettings: "Edit Recurrence Settings",
@@ -354,11 +353,11 @@ window.OSHI_DICTIONARIES.en = {
     plannerFamilyNoActiveMembers: "There are no active family members.",
     plannerFamilyArchive: "Archive",
     plannerFamilyPermanentDelete: "Permanently Delete",
-    plannerFamilyTurnDisplayOff: "Turn Display Off",
-    plannerFamilyTurnDisplayOn: "Turn Display On",
+    plannerFamilyTurnDisplayOff: "Turn Display OFF",
+    plannerFamilyTurnDisplayOn: "Turn Display ON",
     plannerFamilyArchiveHeading: "Archived ({count})",
     plannerFamilyNoArchivedMembers: "There are no archived members.",
-    plannerFamilyArchiveDate: "Archived on: ",
+    plannerFamilyArchiveDate: "Archived On: ",
     plannerFamilyRestore: "↩️ Restore",
     plannerFamilyRestoreToActive: "Restore to Active",
     plannerFamilyAddMemberLimitReached: "Up to 8 members, including archived members. Permanently delete a member to free a slot.",
@@ -384,33 +383,33 @@ window.OSHI_DICTIONARIES.en = {
     plannerFamilyDeleteFamilyLabel: "Family Members to Delete",
     plannerFamilyAllActiveMembers: "All Active Family Members",
     plannerFamilyEventTypeLabel: "Event Type",
-    plannerFamilyBothEventTypes: "Single and Recurring Events",
-    plannerFamilySingleEventsOnly: "Single Events Only",
+    plannerFamilyBothEventTypes: "One-Time and Recurring Events",
+    plannerFamilySingleEventsOnly: "One-Time Events Only",
     plannerFamilyRecurringEventsOnly: "Recurring Events Only",
     plannerFamilyBulkDeleteConfirmButton: "Review and Delete",
     plannerFamilyInvalidDateRange: "Please select a valid date range.",
-    plannerFamilyBulkDeleteCount: "Targets: {events} single events / {occurrences} recurring occurrences",
+    plannerFamilyBulkDeleteCount: "Targets: {events} one-time events / {occurrences} recurring occurrences",
     plannerFamilyInvalidDateRangeAlert: "Please select valid start and end dates.",
     plannerFamilyNoMatchingEvents: "No events match the selected conditions.",
     plannerFamilyBulkDeleteReview: "Please review the events to be deleted.",
     plannerFamilyTargetNone: "None",
     plannerFamilyPeriodLabel: "Period: ",
-    plannerFamilySingleEventCount: "Single events: {count}",
-    plannerFamilyRecurringOccurrenceCount: "Recurring occurrences: {count}",
-    plannerFamilyBulkDeleteRecurringNote: "The recurring rules will remain. Only occurrences within the selected period will be skipped.",
+    plannerFamilySingleEventCount: "One-Time Events: {count}",
+    plannerFamilyRecurringOccurrenceCount: "Recurring Occurrences: {count}",
+    plannerFamilyBulkDeleteRecurringNote: "The recurring rules themselves will remain. Only occurrences within the selected period will be skipped.",
     plannerFamilyBulkDeleteAskExecute: "Do you want to proceed?",
     plannerFamilyBulkDeleteComplete: "Bulk deletion completed.",
-    plannerFamilyBulkDeleteSingleResult: "Single events deleted: {count}",
+    plannerFamilyBulkDeleteSingleResult: "One-time events deleted: {count}",
     plannerFamilyBulkDeleteRecurringResult: "Recurring occurrences skipped: {count}",
     plannerFamilyArchivedPastEvents: "Archived and Past Events",
     plannerFamilyEventAriaLabel: "{title}, {date}, {start} to {end}",
     plannerFamilyEventTooltip: "{title} {start} to {end}",
 
     /* =====================
-       1日手帳：追加・共有・メモ
+       Daily Planner: Add / Share / Notes
     ===================== */
 
-    plannerAddMenuTitle: "＋ Add",
+    plannerAddMenuTitle: "＋ Add Item",
     plannerAddEvent: "📅 Event",
     plannerAddMemo: "📝 Note",
     plannerAddHandwriting: "✍️ Handwritten Note",
@@ -445,7 +444,7 @@ window.OSHI_DICTIONARIES.en = {
     plannerNoteSaveFailed: "Unable to save the note.",
 
     /* =====================
-       1日手帳：共有・手書きツール
+       Daily Planner: Sharing / Drawing Tools
     ===================== */
 
     plannerShareModalMissing: "The sharing settings window could not be found.",
@@ -455,32 +454,222 @@ window.OSHI_DICTIONARIES.en = {
     plannerDrawingTimelineMissing: "Unable to display the timeline.",
     plannerDrawingDateMissing: "Unable to determine the date for handwriting.",
 
-    plannerDrawingPen: "Pen",
-    plannerDrawingEraser: "Eraser",
     plannerDrawingColor: "Color",
-    plannerDrawingPenColor: "Pen Color",
     plannerDrawingLineWidth: "Line Width",
-    plannerDrawingThin: "Thin",
     plannerDrawingMedium: "Medium",
-    plannerDrawingThick: "Thick",
-    plannerDrawingExtraThick: "Extra Thick",
-    plannerDrawingUndo: "Undo",
-    plannerDrawingRedo: "Redo",
+
     plannerDrawingClearAll: "Clear All",
     plannerDrawingClearConfirm: "Clear all drawn lines?",
     plannerDrawingExitConfirm: "Exit without saving?",
     plannerDrawingNoStrokes: "Please draw something before saving.",
 
+    /* =====================
+       Common Modals
+    ===================== */
 
+    numberInputTitle: "Enter a Number",
+    commonConfirmCancel: "Cancel",
+    commonConfirmOk: "Confirm",
+
+    recurringDeleteTitle: "🔁 Delete Recurring Event",
+    recurringDeleteOne: "Delete This Day Only",
+    recurringDeleteAll: "Delete All Recurring Events",
+    recurringDeleteCancel: "Cancel",
+
+    plannerNoteTitle: "📝 Free Note",
+    plannerNoteContent: "Note Content",
+    plannerNoteFont: "Font",
+    plannerNoteFontSans: "Sans Serif",
+    plannerNoteFontSerif: "Serif",
+    plannerNoteFontSystem: "System Default",
+    plannerNoteFontRounded: "Rounded Gothic",
+    plannerNoteFontMono: "Monospace",
+    plannerNoteFontCursive: "Handwritten Style",
+    plannerNoteFontFantasy: "Decorative Font",
+
+    plannerNoteTextColor: "Text Color",
+    plannerNoteBackgroundColor: "Background Color",
+    plannerNoteBorderColor: "Border Color",
+
+    plannerNoteColorBlack: "Black",
+    plannerNoteColorPink: "Pink",
+    plannerNoteColorBlue: "Blue",
+    plannerNoteColorGreen: "Green",
+    plannerNoteColorPurple: "Purple",
+    plannerNoteColorOrange: "Orange",
+    plannerNoteColorWhite: "White",
+    plannerNoteColorBrown: "Brown",
+    plannerNoteColorLightBlue: "Light Blue",
+    plannerNoteColorIndigo: "Indigo",
+    plannerNoteColorLime: "Lime Green",
+    plannerNoteColorBlueGray: "Blue Gray",
+
+    plannerNoteColorLightPink: "Light Pink",
+    plannerNoteColorCream: "Cream",
+    plannerNoteColorYellow: "Yellow",
+    plannerNoteColorLightGreen: "Light Green",
+    plannerNoteColorLightBlueBg: "Light Blue",
+    plannerNoteColorLightPurple: "Light Purple",
+    plannerNoteColorSakura: "Cherry Blossom Pink",
+    plannerNoteColorSky: "Sky Blue",
+    plannerNoteColorMint: "Mint",
+    plannerNoteColorLavender: "Lavender",
+    plannerNoteColorLightOrange: "Light Orange",
+
+    plannerNoteBorderGray: "Gray",
+    plannerNoteBorderDarkPink: "Dark Pink",
+    plannerNoteBorderBrightBlue: "Bright Blue",
+
+    plannerNoteBorderStyle: "Border Style",
+    plannerNoteBorderSolid: "Solid",
+    plannerNoteBorderDashed: "Dashed",
+    plannerNoteBorderDotted: "Dotted",
+    plannerNoteBorderThick: "Thick Border",
+    plannerNoteBorderDouble: "Double Line",
+    plannerNoteBorderWavy: "Wavy",
+    plannerNoteBorderZigzag: "Zigzag",
+    plannerNoteBorderCloud: "Cloud",
+
+    plannerNotePreview: "Preview",
+    plannerNotePreviewSample: "Note Preview ♡",
+
+    plannerDrawingPenColor: "Pen Color",
+    plannerDrawingPenWidth: "Pen Width",
+    plannerDrawingThin: "Thin",
+    plannerDrawingNormal: "Normal",
+    plannerDrawingThick: "Thick",
+    plannerDrawingExtraThick: "Extra Thick",
+    plannerDrawingPen: "Pen",
+    plannerDrawingEraser: "Eraser",
+    plannerDrawingUndo: "Undo",
+    plannerDrawingRedo: "Redo",
+    plannerDrawingClear: "Clear All",
+    plannerDrawingCanvas: "Handwritten Note Drawing Area",
+    plannerDrawingHelp: "Draw freely using your finger or a stylus.",
+
+    plannerNoteSave: "💾 Save",
+    plannerNoteCancel: "Cancel",
     numberInputCancel: "Cancel",
     numberInputReset: "Reset",
     numberInputSave: "Save",
 
+    /* =====================
+       Calendar
+    ===================== */
+
+    calendarTitle: "Calendar",
+    calendarChildren: "Children's Calendar",
+    calendarHealth: "Health Management",
+    calendarSports: "Sports Calendar",
+    calendarShare: "Share",
+    calendarImport: "Import",
+    calendarToday: "Today",
+
+    calendarSelectYearMonth: "📅 Select Year and Month",
+    calendarYear: "Year",
+    calendarMonth: "Month",
+    calendarGoToMonth: "Go to This Month",
+
+    calendarAddEvent: "Add Event",
+    calendarEditEvent: "Edit Event",
+    calendarCopyEvent: "Copy Event",
+    calendarDeleteEvent: "Delete Event",
+    calendarClose: "Close",
+
+    calendarSelectEventsToDelete: "Select Events to Delete",
+    calendarDelete: "Delete",
+    calendarCancel: "Cancel",
+    calendarSelectEvent: "Select an Event",
+    calendarSelectEventsToCopy: "Select Events to Copy",
+    calendarCopy: "Copy",
+
+    /* =====================
+       Calendar: Event Sharing
+    ===================== */
+
+    calendarShareTitle: "📤 Share Events",
+    calendarSharePeriod: "🗓 Sharing Period",
+    calendarNext1Month: "Next Month",
+    calendarNext3Months: "Next 3 Months",
+    calendarNext6Months: "Next 6 Months",
+    calendarNext1Year: "Next Year",
+    calendarCustomPeriod: "Select a Date Range",
+    calendarAllEvents: "All Events",
+    calendarStartDate: "Start Date",
+    calendarEndDate: "End Date",
+    calendarSharePeriodHelp1: "Past events are generally not displayed,",
+    calendarSharePeriodHelp2: "so you can mainly share upcoming events.",
+
+    calendarShareCategory: "📂 Categories to Share",
+    calendarAllCategories: "All Categories",
+    calendarShareEvents: "📅 Events to Share",
+    calendarSelectAll: "Select All",
+    calendarNoShareEvents: "There are no events available to share.",
+
+    calendarShareRecipients: "👥 Recipients",
+    calendarRecipientsHelp: "Separate multiple recipients with commas (,). Japanese commas will also be automatically converted.",
+    calendarRecipientsPlaceholder: "Enter recipients",
+
+    calendarSender: "👤 Sender",
+    calendarSenderPlaceholder: "Enter sender name",
+    calendarSenderHelp: "This information will be recorded in the sharing history.",
+
+    calendarShareDateTime: "🕒 Sharing Date and Time",
+    calendarAutoInput: "Auto Fill",
+
+    calendarShareSummary: "📋 Sharing Summary",
+    calendarSelectEventsPrompt: "Please select events.",
+    calendarExportAndShare: "Export and Share",
+
+    calendarAboutSharing: "ℹ️ About Sharing",
+    calendarSharingNote1: "Shared events include the recipients and sharing date and time.",
+    calendarSharingNote2: "When the recipient imports the events, the sender and reception date and time are also recorded.",
+    calendarSharingNote3: "You can share only events within a selected period, such as the next 3 months.",
+
+    /* =====================
+       Calendar: Event Import
+    ===================== */
+
+    calendarImportTitle: "📥 Import Events",
+    calendarShareFile: "📂 Shared File",
+    calendarSelectJsonFile: "Select JSON File",
+    calendarImportFileHelp1: "Select the file shared from",
+    calendarImportFileHelp2: "Oshi Activity Diary.",
+
+    calendarShareInfo: "📋 Sharing Information",
+    calendarEventsToImport: "📅 Events to Import",
+    calendarImportSelectedEvents: "Import Selected Events",
+
+    calendarAboutImport: "ℹ️ About Importing Events",
+    calendarImportNote1: "Events that are already registered will be checked for duplicates automatically.",
+    calendarImportNote2: "If the number of events exceeds your plan's limit, events will be imported up to that limit.",
+    calendarImportNote3: "Events that could not be imported can be imported again from the same shared file after changing your plan.",
+
+    /* =====================
+       Calendar: JavaScript Messages
+    ===================== */
+
+    calendarImportPlanUnavailable: "Unable to verify your plan information.",
+    calendarImportPremiumNotice: "🔒 <strong>Event importing is available only on paid plans.</strong><br>Available with Premium or higher.",
+    calendarImportPlanAvailable: "You can import events with this plan.",
+    calendarImportFileReadError: "Unable to read the shared file.\n\nPlease make sure it is a sharing file created by Oshi Activity Diary.",
+    calendarImportReadError: "Unable to read the file.",
+    calendarImportUnknown: "Unknown",
+    calendarImportDefaultEvent: "Event",
+    calendarImportDuplicateWarning: "⚠️ Already Registered",
+    calendarImportCount: "Import {count} events",
+    calendarImportNothingToImport: "There are no events to import.",
+    calendarImportPremiumRequired: "🔒 Event importing is available with Premium or higher.",
+    calendarImportSelectRequired: "Please select the events to import.",
+    calendarImportAlreadyRegistered: "All selected events are already registered.",
+    calendarImportLimitReached: "You have reached the event limit for the {plan} plan.\n\nCurrent number of events: {currentCount}\nLimit: {limit}",
+    calendarImportPartialResult: "The limit was reached, so only {importedCount} of {originalSelectedCount} selected events could be imported.\n\nCurrent number of events: {currentCount}\nLimit: {limit}",
+    calendarImportSuccess: "Successfully imported {count} events.",
 
     /* =====================
        Other
     ===================== */
 
-    externalBrowserFailed: "Could not open the external browser.\n\nPlease select 'Open in Browser' from the LINE menu."
+    externalBrowserFailed: "Could not open the external browser.\n\nPlease select 'Open in Browser' from the LINE menu.",
 
 };

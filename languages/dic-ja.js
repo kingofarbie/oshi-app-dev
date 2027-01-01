@@ -460,17 +460,13 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
     plannerDrawingTimelineMissing: "時間軸を表示できませんでした。",
     plannerDrawingDateMissing: "手書きする日付を確認できませんでした。",
 
-    plannerDrawingPen: "ペン",
-    plannerDrawingEraser: "消しゴム",
+
     plannerDrawingColor: "色",
-    plannerDrawingPenColor: "ペンの色",
     plannerDrawingLineWidth: "線の太さ",
-    plannerDrawingThin: "細",
     plannerDrawingMedium: "中",
-    plannerDrawingThick: "太",
-    plannerDrawingExtraThick: "極",
-    plannerDrawingUndo: "戻す",
-    plannerDrawingRedo: "やり直す",
+
+
+
     plannerDrawingClearAll: "全消去",
     plannerDrawingClearConfirm: "描いた線をすべて消しますか？",
     plannerDrawingExitConfirm: "保存せずに終了しますか？",
@@ -492,7 +488,6 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
 
     plannerNoteTitle: "📝 自由メモ",
     plannerNoteContent: "メモ内容",
-    plannerNotePlaceholder: "ここにメモを追加",
     plannerNoteFont: "フォント",
     plannerNoteFontSans: "ゴシック体",
     plannerNoteFontSerif: "明朝体",
@@ -564,8 +559,6 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
 
     plannerNoteSave: "💾 保存",
     plannerNoteCancel: "キャンセル",
-
-
     numberInputCancel: "キャンセル",
     numberInputReset: "リセット",
     numberInputSave: "保存",
@@ -575,6 +568,7 @@ plannerFamilyEventTooltip: "{title} {start}〜{end}",
        カレンダー
     ===================== */
 
+    calendarTitle: "カレンダー",
     calendarChildren: "こどもカレンダー",
     calendarHealth: "健康管理",
     calendarSports: "スポーツカレンダー",
