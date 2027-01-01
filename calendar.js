@@ -2088,6 +2088,30 @@ function openCalendarDatePicker(){
         currentYear;
 
 
+    /* =====================
+       月の選択肢を現在の言語で作成
+    ===================== */
+
+    monthSelect.innerHTML = "";
+
+    for (let month = 0; month < 12; month++) {
+
+        const option =
+            document.createElement("option");
+
+        option.value = month;
+
+        option.textContent =
+            window.I18n.t(`month${month + 1}`);
+
+        monthSelect.appendChild(option);
+
+    }
+
+
+
+
+
     monthSelect.value =
         currentCalendarDate.getMonth();
 
