@@ -970,12 +970,6 @@ function changeMonth(value){
 
 function selectCalendarDate(date){
 
-    console.log("📅 ===============================");
-    console.log("📅 selectCalendarDate 実行:", date);
-    console.log("📅 date:", date);
-    console.log("📅 copyMode:", copyMode);
-
-
     /* =====================
        コピー貼り付け
     ===================== */
@@ -1089,16 +1083,6 @@ function selectCalendarDate(date){
             date;
 
 
-        console.log(
-            "📅 コピー先 selectedCalendarDate:",
-            selectedCalendarDate
-        );
-
-        console.log(
-            "📅 コピー先 window.selectedCalendarDate:",
-            window.selectedCalendarDate
-        );
-
 
         db.save(data);
 
@@ -1139,30 +1123,12 @@ function selectCalendarDate(date){
     /* =====================
        通常の日付選択
     ===================== */
-
-    console.log(
-        "📅 通常の日付選択:"
-    );
-
-
     selectedCalendarDate =
         date;
 
 
     window.selectedCalendarDate =
         date;
-
-
-    console.log(
-        "📅 selectedCalendarDate 設定:",
-        selectedCalendarDate
-    );
-
-    console.log(
-        "📅 selectedCalendarDate:",
-        window.selectedCalendarDate
-    );
-
 
     /* =====================
        予定追加フォームを閉じる
@@ -1257,20 +1223,12 @@ function selectCalendarDate(date){
        renderDayMovies が存在する場合だけ実行
     ===================== */
 
-    console.log(
-        "🎥 renderDayMovies 存在確認:",
-        typeof renderDayMovies
-    );
 
 
     if(
         typeof renderDayMovies === "function"
     ){
-
-        console.log(
-            "🎥 renderDayMovies 呼び出し"
-        );
-
+        
         renderDayMovies();
 
     }else{
