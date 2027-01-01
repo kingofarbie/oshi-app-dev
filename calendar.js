@@ -27,7 +27,7 @@ container.innerHTML =
 
 renderCalendar();
 
-
+window.I18n.translatePage();
 
         
 
