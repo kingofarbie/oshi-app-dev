@@ -3071,29 +3071,6 @@ const built = buildMainDataCandidate(
 );
 
 
-
-console.log("【写真配置・候補生成直後】", {
-    comparisonPhotos:
-        comparisonWithChoices.items?.plannerPhotos,
-
-    comparisonAddCount:
-        comparisonWithChoices.items?.plannerPhotos?.add?.length,
-
-    currentPhotos:
-        currentData.plannerPhotos,
-
-    candidatePhotos:
-        built.candidate?.plannerPhotos,
-
-    candidatePhotoCount:
-        built.candidate?.plannerPhotos?.length,
-
-    errors:
-        built.errors
-});
-
-
-
     /* -----------------------------------------------
        比較段階で検出された不正データを引き継ぐ
     ----------------------------------------------- */
@@ -3264,16 +3241,6 @@ console.log("【写真配置・候補生成直後】", {
         );
 
     }
-
-
-console.log(
-    "【アプリ設定の競合確認】",
-    preview.localStorage.conflict.map(item => ({
-        key: item.key,
-        backup: item.backup,
-        current: item.current
-    }))
-);
 
 
     /* =================================================

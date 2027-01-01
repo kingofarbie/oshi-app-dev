@@ -1163,33 +1163,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
     });
 
-    console.log("家族予定・ルール参照調査", {
-        backupRules: backupLists.rules.map(item => ({
-            id: item.id,
-            memberId: item.memberId
-        })),
-
-        currentRules: currentLists.rules.map(item => ({
-            id: item.id,
-            memberId: item.memberId
-        })),
-
-        rulesAdd: result.rules.add.map(item => ({
-            id: item.id,
-            memberId: item.memberId
-        })),
-
-        rulesConflict: result.rules.conflict.map(item => ({
-            id: item.id,
-            memberId: item.memberId
-        })),
-
-        exceptionsAdd: result.exceptions.add.map(item => ({
-            id: item.id,
-            memberId: item.memberId,
-            ruleId: item.ruleId
-        }))
-    });
 
     /* -------------------------------------------------
        繰り返し予定の例外の参照確認
@@ -1211,16 +1184,6 @@ function compareFamilySchedule(backupFamily, currentFamily){
 
             if(!hasRule){
 
-                console.log("家族予定・参照できないルール", {
-                    exceptionId: item.id,
-                    memberId: item.memberId,
-                    ruleId: item.ruleId,
-                    availableRuleIds: Array.from(ruleIds),
-                    backupRuleIds: backupLists.rules.map(rule => rule.id),
-                    currentRuleIds: currentLists.rules.map(rule => rule.id),
-                    addedRuleIds: result.rules.add.map(rule => rule.id),
-                    conflictedRuleIds: result.rules.conflict.map(rule => rule.id)
-                });
 
             }
 
@@ -3798,22 +3761,6 @@ if(isSame(item.value, currentValue)){
 
 }
         });
-
-
-
-console.log("【localStorage比較結果】", {
-    add: result.add.map(item => ({
-        key: item.key,
-        value: item.value
-    })),
-    conflict: result.conflict.map(item => ({
-        key: item.key,
-        backup: item.backup,
-        current: item.current
-    })),
-    invalid: result.invalid
-});
-
 
 
 

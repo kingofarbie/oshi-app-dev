@@ -1505,31 +1505,6 @@ const plan =
     );
 
 
-    console.log(
-    "【写真復元・実行直前診断】",
-    {
-        selectedMedia:
-            preview.selectedMedia,
-
-        mediaAdd:
-            plan.mediaAdd,
-
-        mediaAddCount:
-            plan.mediaAdd?.length,
-
-        plannerPhotos:
-            plan.mainDataCandidate?.plannerPhotos,
-
-        plannerPhotosCount:
-            plan.mainDataCandidate?.plannerPhotos?.length
-    }
-);
-
-
-
-
-
-
 
     if(
         !plan ||
@@ -1541,48 +1516,6 @@ const plan =
             "取り込み計画の形式が正しくありません。"
         );
     }
-
-
-
-/* =================================================
-   1日手帳の写真配置・実ファイル診断
-================================================= */
-
-console.log(
-    "【写真復元診断】取り込み計画",
-    {
-        plannerPhotos:
-            plan.mainDataCandidate.plannerPhotos,
-
-        plannerPhotosCount:
-            Array.isArray(
-                plan.mainDataCandidate.plannerPhotos
-            )
-                ? plan.mainDataCandidate.plannerPhotos.length
-                : "配列ではありません",
-
-        plannerPhotoIds:
-            Array.isArray(
-                plan.mainDataCandidate.plannerPhotos
-            )
-                ? plan.mainDataCandidate.plannerPhotos.map(
-                    item => item?.id
-                )
-                : [],
-
-        mediaAddCount:
-            plan.mediaAdd.length,
-
-        mediaAddIds:
-            plan.mediaAdd.map(
-                item => item?.id
-            )
-    }
-);
-
-
-
-
 
 
 if(plan.errors && plan.errors.length){

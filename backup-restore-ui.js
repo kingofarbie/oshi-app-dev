@@ -2624,11 +2624,6 @@ function renderRestoreSelectionList(
 
             inspectedBackupData = inspected.backupData;
 
-            console.log(
-                "バックアップZIP検査成功:",
-                inspected.report
-            );
-
 
             /* =====================
                PC側データの読み取り
@@ -2662,30 +2657,6 @@ function renderRestoreSelectionList(
             window.lastCurrentMainDataRaw =
                 currentMainData;
 
-            console.log(
-                "📦 ZIP全体の構造:",
-                inspectedBackupData
-            );
-
-            console.log(
-                "📱 ZIP側メインデータの実体:",
-                window.lastBackupMainDataRaw
-            );
-
-            console.log(
-                "📱 ZIP側メインデータのキー:",
-                Object.keys(
-                    window.lastBackupMainDataRaw || {}
-                )
-            );
-
-            console.log(
-                "💻 PC側メインデータのキー:",
-                Object.keys(
-                    window.lastCurrentMainDataRaw || {}
-                )
-            );
-
 
             /* =====================
                従来の詳細比較
@@ -2700,21 +2671,6 @@ function renderRestoreSelectionList(
             showInspectionResult(
                 inspected.report,
                 comparison
-            );
-
-
-            /* =====================
-               推し記録の確認
-            ===================== */
-
-            console.log(
-                "📱 スマホ側oshiRecords実データ:",
-                inspectedBackupData.mainData?.oshiRecords
-            );
-
-            console.log(
-                "💻 PC側oshiRecords実データ:",
-                currentMainData.oshiRecords
             );
 
 
@@ -2742,32 +2698,6 @@ function renderRestoreSelectionList(
                 );
 
             window.lastBackupImportPreview = importPreview;
-
-            console.log(
-                "🔐 安全な取り込み予定（読み取り専用）:",
-                importPreview
-            );
-
-            console.log(
-                "🔐 取り込み予定の件数:",
-                importPreview.summary
-            );
-
-            console.log(
-                "📝 推し記録の詳細比較結果:",
-                comparison.oshiRecords
-            );
-
-            console.log(
-                "🔐 新方式の推し記録比較結果:",
-                importPreview.mainData.oshiRecords
-            );
-
-            console.log(
-                "PC・スマホデータ比較結果:",
-                comparison
-            );
-
 
             /* =====================
                取り込み項目選択画面
@@ -3362,12 +3292,6 @@ function createSelectedBackupData(selectedIds){
 }
 
 
-
-
-
-    /* =====================================================
-       取り込み結果表示
-    ===================================================== */
 
 
     /* =====================================================
@@ -4050,23 +3974,6 @@ window.startRestoreBackup = async function(){
 
     const selectedIds = getSelectedRestoreIds();
 
-
-    console.log("【復元選択ID診断】", {
-    selectedIds,
-    plannerPhotosSelected:
-        selectedIds.includes("main:plannerPhotos"),
-    mediaSelected:
-        selectedIds.includes("media"),
-    backupPlannerPhotos:
-        inspectedBackupData?.mainData?.plannerPhotos?.length,
-    backupMedia:
-        inspectedBackupData?.media?.length
-});
-
-
-
-
-
     if(selectedIds.length === 0){
 
         showMessage(
@@ -4153,16 +4060,6 @@ window.startRestoreBackup = async function(){
         const selectedBackupData =
             createSelectedBackupData(selectedIds);
 
-        console.log(
-            "📦 選択された取り込み項目:",
-            selectedIds
-        );
-
-        console.log(
-            "📦 選択後の取り込みデータ:",
-            selectedBackupData
-        );
-
         /* =====================
            選択後のデータで再比較
         ===================== */
@@ -4181,29 +4078,6 @@ window.startRestoreBackup = async function(){
 
         window.lastBackupImportSelectionPreview =
             selectedPreview;
-
-
-            console.log("【写真復元・比較結果の確認】", {
-    plannerPhotosComparison:
-        selectedPreview.mainData?.items?.plannerPhotos,
-
-    plannerPhotosAdd:
-        selectedPreview.mainData?.items?.plannerPhotos?.add?.length,
-
-    mediaAddCount:
-        selectedPreview.media?.add?.length,
-
-    mediaAddIds:
-        selectedPreview.media?.add?.map(item => item.id),
-
-    plannerPhotosBackup:
-        selectedPreview.mainData?.items?.plannerPhotos?.add
-});
-
-        console.log(
-            "🔐 選択項目だけの取り込み予定:",
-            selectedPreview
-        );
 
         /* =====================
            実行直前の確認
@@ -4363,11 +4237,6 @@ window.startRestoreBackup = async function(){
            成功
         ===================== */
 
-        console.log(
-            "✅ 取り込み完了:",
-            importResult
-        );
-
         importCompleted = true;
 
         showImportSuccess(importResult);
@@ -4516,10 +4385,6 @@ window.startRestoreBackup = async function(){
         }
 
         showMessage("");
-
-        console.log(
-            "バックアップ復元UI初期化成功"
-        );
 
         return true;
 
