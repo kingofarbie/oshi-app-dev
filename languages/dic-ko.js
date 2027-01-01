@@ -567,7 +567,7 @@ window.OSHI_DICTIONARIES.ko = {
     calendarYear: "년",
     calendarMonth: "월",
     calendarGoToMonth: "이 달로 이동",
-    calendarYearMonth: "{year}년 {month}",
+    calendarYearMonth: "{year}년 {month}월",
 
     month1: "1월",
     month2: "2월",

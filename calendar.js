@@ -2037,6 +2037,8 @@ function openCalendarDatePicker(){
         return;
     }
 
+    window.I18n.translatePage();
+
 
     /* =====================
        年の選択肢を作成
@@ -2064,9 +2066,15 @@ function openCalendarDatePicker(){
 
         option.value = year;
 
-        option.textContent =
-            `${year}年`;
+        const yearLabel =
+            window.I18n.t("calendarYear");
 
+        option.textContent =
+            window.I18n.t("calendarYear") === "Year"
+                ? `${year}`
+                : `${year}${yearLabel}`;
+        
+        
         yearSelect.appendChild(option);
 
     }
