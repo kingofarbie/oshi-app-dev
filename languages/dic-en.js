@@ -1269,9 +1269,33 @@ window.OSHI_DICTIONARIES.en = {
     settingsAppVersionCheckFailed: "⚠️ Version check failed.",
 
     /* =====================
+      ★★★★★ここからは1/3以降の単体追加分★★★★★
+    ===================== */
+    /* =====================
+       ホームメニュー・アプリ共有
+    ===================== */
+
+    appShareMenu: "Share",
+    aboutAppMenu: "About the App",
+    appShareTitle: "Share the App",
+    appShareDescription: "You can share this web app with your friends.",
+    appShareButton: "Share",
+    appShareCopyUrl: "Copy URL",
+
+
+
+    /* =====================
        Other
     ===================== */
 
     externalBrowserFailed: "Unable to open the external browser.\n\nPlease select 'Open in Browser' from the LINE menu.",
+
+
+
+
+
+
+
+
 
 };
