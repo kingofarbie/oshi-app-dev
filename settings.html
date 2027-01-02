@@ -1,44 +1,41 @@
+
 <!-- =====================
      設定
 ===================== -->
 
 
-<!--現在プラン表示--> 
+<!-- 現在プラン表示 -->
 <div class="card">
 
-<p id="current-plan">
-</p>
+    <p id="current-plan">
+    </p>
 
 </div>
 
 
-<!--設定タイトル--> 
-<h2 class="settings-title">
-設定
+<!-- 設定タイトル -->
+<h2 class="settings-title" data-i18n="settingsTitle">
+    設定
 </h2>
 
 
-
-<!--プラン-->
+<!-- プラン -->
 <div class="card setting-item">
 
+    <button onclick="toggleSetting('planMenu')">
 
-<button onclick="toggleSetting('planMenu')">
+        <span id="planIcon">＋</span>
+        <span data-i18n="settingsPlan">プラン</span>
 
-<span id="planIcon">＋</span>
-プラン
+    </button>
 
-</button>
+    <div id="planMenu" class="setting-content" style="display:none;">
 
+        <div id="planList"></div>
 
-<div id="planMenu" class="setting-content" style="display:none;">
-
-<div id="planList"></div>
-
-</div>
+    </div>
 
 </div>
-
 
 
 <!-- =====================
@@ -49,84 +46,79 @@
 
     <button
         type="button"
-        onclick="resetOshiAppData()">
+        onclick="resetOshiAppData()"
+        data-i18n="settingsDataReset">
 
         🗑️ 全データリセット
 
     </button>
 
-    <p>
+    <p data-i18n="settingsDataResetDescription">
         推し活手帳の保存データを初期状態に戻します。
     </p>
 
-    <p>
+    <p data-i18n="settingsDataResetNote">
         ※現在は第1段階のリセットです。
     </p>
 
 </div>
 
 
-
-
-<!--背景テーマ-->
+<!-- 背景テーマ -->
 <div class="card setting-item">
 
+    <button onclick="toggleSetting('themeMenu')">
 
-<button onclick="toggleSetting('themeMenu')">
+        <span id="themeIcon">＋</span>
+        <span data-i18n="settingsBackgroundTheme">背景テーマ</span>
 
-<span id="themeIcon">＋</span>
-背景テーマ
+    </button>
 
-</button>
+    <div id="currentTheme">
+        <span data-i18n="settingsCurrentTheme">現在：</span>
+    </div>
 
-<div id="currentTheme">
-    現在：
+    <div id="themeMenu" class="setting-content" style="display:none;">
+
+        <button onclick="setTheme('basic')" data-i18n="settingsThemeBasic">
+            ⚪ Basic
+        </button>
+
+        <button onclick="setTheme('neon-pink')" data-i18n="settingsThemePink">
+            🩷 Pink
+        </button>
+
+        <button onclick="setTheme('neon-blue')" data-i18n="settingsThemeBlue">
+            💙 Blue
+        </button>
+
+        <button onclick="setTheme('neon-purple')" data-i18n="settingsThemePurple">
+            💜 Purple
+        </button>
+
+        <button onclick="setTheme('neon-green')" data-i18n="settingsThemeGreen">
+            💚 Green
+        </button>
+
+        <button onclick="setTheme('neon-orange')" data-i18n="settingsThemeOrange">
+            🧡 Orange
+        </button>
+
+        <button onclick="setTheme('love')" data-i18n="settingsThemeLove">
+            💕 恋愛
+        </button>
+
+        <button onclick="setTheme('space')" data-i18n="settingsThemeSpace">
+            🌌 宇宙
+        </button>
+
+        <button onclick="setTheme('dreamy-star')" data-i18n="settingsThemeDreamyStar">
+            🌌 ゆめかわ星空
+        </button>
+
+    </div>
+
 </div>
-
-<div id="themeMenu" class="setting-content" style="display:none;">
-
-<button onclick="setTheme('basic')">
-⚪ Basic
-</button>
-
-<button onclick="setTheme('neon-pink')">
-🩷 Pink
-</button>
-
-<button onclick="setTheme('neon-blue')">
-💙 Blue
-</button>
-
-<button onclick="setTheme('neon-purple')">
-💜 Purple
-</button>
-
-<button onclick="setTheme('neon-green')">
-💚 Green
-</button>
-
-<button onclick="setTheme('neon-orange')">
-🧡 Orange
-</button>
-
-<button onclick="setTheme('love')">
-💕 恋愛
-</button>
-
-<button onclick="setTheme('space')">
-🌌 宇宙
-</button>
-
-<button onclick="setTheme('dreamy-star')">
-🌌 ゆめかわ星空
-</button>
-
-</div>
-
-</div>
-
-
-
 
 
 <!-- =====================
@@ -140,7 +132,9 @@
         onclick="toggleSetting('pageBackgroundContent')">
 
         <span id="pageBackgroundContentIcon">＋</span>
-        🎨 ページ別背景デザイン
+        <span data-i18n="settingsPageBackground">
+            🎨 ページ別背景デザイン
+        </span>
 
     </button>
 
@@ -149,106 +143,259 @@
         class="setting-content"
         style="display:none;">
 
-        <p>
+        <p data-i18n="settingsPageBackgroundDescription">
             ページごとに好きな背景を選べます。
             一括設定すると、5ページすべてに同じ背景が適用されます。
         </p>
 
+
         <!-- ホーム -->
         <div class="page-background-item">
-            <label for="bg-home">🏠 ホーム</label>
+
+            <label for="bg-home" data-i18n="settingsPageHome">
+                🏠 ホーム
+            </label>
+
             <select
                 id="bg-home"
                 onchange="changePageBackground('home', this.value)">
-                <option value="none">現在のテーマ背景</option>
-                <option value="pastel">🌸 ゆめかわパステル</option>
-                <option value="starry">🌌 星空ファンタジー</option>
-                <option value="botanical">🌿 ボタニカル</option>
-                <option value="peach">🍑 ピーチロマンス</option>
-                <option value="aurora">🌈 オーロラ</option>
+
+                <option value="none" data-i18n="settingsBackgroundCurrentTheme">
+                    現在のテーマ背景
+                </option>
+
+                <option value="pastel" data-i18n="settingsBackgroundPastel">
+                    🌸 ゆめかわパステル
+                </option>
+
+                <option value="starry" data-i18n="settingsBackgroundStarry">
+                    🌌 星空ファンタジー
+                </option>
+
+                <option value="botanical" data-i18n="settingsBackgroundBotanical">
+                    🌿 ボタニカル
+                </option>
+
+                <option value="peach" data-i18n="settingsBackgroundPeach">
+                    🍑 ピーチロマンス
+                </option>
+
+                <option value="aurora" data-i18n="settingsBackgroundAurora">
+                    🌈 オーロラ
+                </option>
+
             </select>
+
         </div>
+
 
         <!-- 1日手帳 -->
         <div class="page-background-item">
-            <label for="bg-planner">📖 1日手帳</label>
+
+            <label for="bg-planner" data-i18n="settingsPagePlanner">
+                📖 1日手帳
+            </label>
+
             <select
                 id="bg-planner"
                 onchange="changePageBackground('plannerPage', this.value)">
-                <option value="none">現在のテーマ背景</option>
-                <option value="pastel">🌸 ゆめかわパステル</option>
-                <option value="starry">🌌 星空ファンタジー</option>
-                <option value="botanical">🌿 ボタニカル</option>
-                <option value="peach">🍑 ピーチロマンス</option>
-                <option value="aurora">🌈 オーロラ</option>
+
+                <option value="none" data-i18n="settingsBackgroundCurrentTheme">
+                    現在のテーマ背景
+                </option>
+
+                <option value="pastel" data-i18n="settingsBackgroundPastel">
+                    🌸 ゆめかわパステル
+                </option>
+
+                <option value="starry" data-i18n="settingsBackgroundStarry">
+                    🌌 星空ファンタジー
+                </option>
+
+                <option value="botanical" data-i18n="settingsBackgroundBotanical">
+                    🌿 ボタニカル
+                </option>
+
+                <option value="peach" data-i18n="settingsBackgroundPeach">
+                    🍑 ピーチロマンス
+                </option>
+
+                <option value="aurora" data-i18n="settingsBackgroundAurora">
+                    🌈 オーロラ
+                </option>
+
             </select>
+
         </div>
+
 
         <!-- カレンダー -->
         <div class="page-background-item">
-            <label for="bg-calendar">🗓️ カレンダー</label>
+
+            <label for="bg-calendar" data-i18n="settingsPageCalendar">
+                🗓️ カレンダー
+            </label>
+
             <select
                 id="bg-calendar"
                 onchange="changePageBackground('calendarPage', this.value)">
-                <option value="none">現在のテーマ背景</option>
-                <option value="pastel">🌸 ゆめかわパステル</option>
-                <option value="starry">🌌 星空ファンタジー</option>
-                <option value="botanical">🌿 ボタニカル</option>
-                <option value="peach">🍑 ピーチロマンス</option>
-                <option value="aurora">🌈 オーロラ</option>
+
+                <option value="none" data-i18n="settingsBackgroundCurrentTheme">
+                    現在のテーマ背景
+                </option>
+
+                <option value="pastel" data-i18n="settingsBackgroundPastel">
+                    🌸 ゆめかわパステル
+                </option>
+
+                <option value="starry" data-i18n="settingsBackgroundStarry">
+                    🌌 星空ファンタジー
+                </option>
+
+                <option value="botanical" data-i18n="settingsBackgroundBotanical">
+                    🌿 ボタニカル
+                </option>
+
+                <option value="peach" data-i18n="settingsBackgroundPeach">
+                    🍑 ピーチロマンス
+                </option>
+
+                <option value="aurora" data-i18n="settingsBackgroundAurora">
+                    🌈 オーロラ
+                </option>
+
             </select>
+
         </div>
+
 
         <!-- 推し -->
         <div class="page-background-item">
-            <label for="bg-oshi">💖 推し</label>
+
+            <label for="bg-oshi" data-i18n="settingsPageOshi">
+                💖 推し
+            </label>
+
             <select
                 id="bg-oshi"
                 onchange="changePageBackground('oshiPage', this.value)">
-                <option value="none">現在のテーマ背景</option>
-                <option value="pastel">🌸 ゆめかわパステル</option>
-                <option value="starry">🌌 星空ファンタジー</option>
-                <option value="botanical">🌿 ボタニカル</option>
-                <option value="peach">🍑 ピーチロマンス</option>
-                <option value="aurora">🌈 オーロラ</option>
+
+                <option value="none" data-i18n="settingsBackgroundCurrentTheme">
+                    現在のテーマ背景
+                </option>
+
+                <option value="pastel" data-i18n="settingsBackgroundPastel">
+                    🌸 ゆめかわパステル
+                </option>
+
+                <option value="starry" data-i18n="settingsBackgroundStarry">
+                    🌌 星空ファンタジー
+                </option>
+
+                <option value="botanical" data-i18n="settingsBackgroundBotanical">
+                    🌿 ボタニカル
+                </option>
+
+                <option value="peach" data-i18n="settingsBackgroundPeach">
+                    🍑 ピーチロマンス
+                </option>
+
+                <option value="aurora" data-i18n="settingsBackgroundAurora">
+                    🌈 オーロラ
+                </option>
+
             </select>
+
         </div>
+
 
         <!-- お金 -->
         <div class="page-background-item">
-            <label for="bg-money">💰 お金</label>
+
+            <label for="bg-money" data-i18n="settingsPageMoney">
+                💰 お金
+            </label>
+
             <select
                 id="bg-money"
                 onchange="changePageBackground('moneyPage', this.value)">
-                <option value="none">現在のテーマ背景</option>
-                <option value="pastel">🌸 ゆめかわパステル</option>
-                <option value="starry">🌌 星空ファンタジー</option>
-                <option value="botanical">🌿 ボタニカル</option>
-                <option value="peach">🍑 ピーチロマンス</option>
-                <option value="aurora">🌈 オーロラ</option>
+
+                <option value="none" data-i18n="settingsBackgroundCurrentTheme">
+                    現在のテーマ背景
+                </option>
+
+                <option value="pastel" data-i18n="settingsBackgroundPastel">
+                    🌸 ゆめかわパステル
+                </option>
+
+                <option value="starry" data-i18n="settingsBackgroundStarry">
+                    🌌 星空ファンタジー
+                </option>
+
+                <option value="botanical" data-i18n="settingsBackgroundBotanical">
+                    🌿 ボタニカル
+                </option>
+
+                <option value="peach" data-i18n="settingsBackgroundPeach">
+                    🍑 ピーチロマンス
+                </option>
+
+                <option value="aurora" data-i18n="settingsBackgroundAurora">
+                    🌈 オーロラ
+                </option>
+
             </select>
+
         </div>
+
 
         <hr>
 
-        <!-- 一括設定 -->
-        <h4>✨ 5ページまとめて一括設定</h4>
 
-        <label for="bg-all">全ページに適用する背景</label>
+        <!-- 一括設定 -->
+        <h4 data-i18n="settingsBackgroundBulkTitle">
+            ✨ 5ページまとめて一括設定
+        </h4>
+
+        <label for="bg-all" data-i18n="settingsBackgroundAllPages">
+            全ページに適用する背景
+        </label>
 
         <select id="bg-all">
-            <option value="none">現在のテーマ背景</option>
-            <option value="pastel">🌸 ゆめかわパステル</option>
-            <option value="starry">🌌 星空ファンタジー</option>
-            <option value="botanical">🌿 ボタニカル</option>
-            <option value="peach">🍑 ピーチロマンス</option>
-            <option value="aurora">🌈 オーロラ</option>
+
+            <option value="none" data-i18n="settingsBackgroundCurrentTheme">
+                現在のテーマ背景
+            </option>
+
+            <option value="pastel" data-i18n="settingsBackgroundPastel">
+                🌸 ゆめかわパステル
+            </option>
+
+            <option value="starry" data-i18n="settingsBackgroundStarry">
+                🌌 星空ファンタジー
+            </option>
+
+            <option value="botanical" data-i18n="settingsBackgroundBotanical">
+                🌿 ボタニカル
+            </option>
+
+            <option value="peach" data-i18n="settingsBackgroundPeach">
+                🍑 ピーチロマンス
+            </option>
+
+            <option value="aurora" data-i18n="settingsBackgroundAurora">
+                🌈 オーロラ
+            </option>
+
         </select>
 
         <button
             type="button"
-            onclick="applyAllPageBackgrounds()">
+            onclick="applyAllPageBackgrounds()"
+            data-i18n="settingsBackgroundApplyAll">
+
             5ページに一括適用
+
         </button>
 
         <p
@@ -259,7 +406,6 @@
     </div>
 
 </div>
-
 
 
 <!-- =====================
@@ -273,7 +419,9 @@
         onclick="toggleSetting('appTitleMenu')">
 
         <span id="appTitleIcon">＋</span>
-        📖 アプリタイトル
+        <span data-i18n="settingsAppTitle">
+            📖 アプリタイトル
+        </span>
 
     </button>
 
@@ -282,7 +430,7 @@
         class="setting-content"
         style="display:none;">
 
-        <p>
+        <p data-i18n="settingsAppTitleDescription">
             アプリに表示するタイトルを自由に設定できます。
         </p>
 
@@ -290,20 +438,21 @@
             type="text"
             id="appTitleInput"
             maxlength="30"
+            data-i18n-placeholder="settingsAppTitlePlaceholder"
             placeholder="例：推し活日記">
 
         <button
             type="button"
-            onclick="saveAppTitle()">
+            onclick="saveAppTitle()"
+            data-i18n="settingsAppTitleSave">
+
             💾 タイトルを保存
+
         </button>
 
     </div>
 
 </div>
-
-
-
 
 
 <!-- =====================
@@ -315,7 +464,9 @@
     <button onclick="toggleSetting('holidayMenu')">
 
         <span id="holidayIcon">＋</span>
-        📅 祝日設定
+        <span data-i18n="settingsHoliday">
+            📅 祝日設定
+        </span>
 
     </button>
 
@@ -324,19 +475,29 @@
         class="setting-content"
         style="display:none;">
 
-        <p>
+        <p data-i18n="settingsHolidayDescription">
             祝日を表示する国・地域を設定します
         </p>
 
-        <label for="holidayCountry">
+        <label
+            for="holidayCountry"
+            data-i18n="settingsHolidayCountry">
+
             国・地域
+
         </label>
 
-<select id="holidayCountry">
-    <option value="">
-        国・地域を読み込み中...
-    </option>
-</select>
+        <select id="holidayCountry">
+
+            <option
+                value=""
+                data-i18n="settingsHolidayLoading">
+
+                国・地域を読み込み中...
+
+            </option>
+
+        </select>
 
     </div>
 
@@ -354,7 +515,9 @@
         onclick="toggleSetting('anniversaryMenu')">
 
         <span id="anniversaryIcon">＋</span>
-        🎂 記念日・誕生日
+        <span data-i18n="settingsAnniversary">
+            🎂 記念日・誕生日
+        </span>
 
     </button>
 
@@ -363,13 +526,14 @@
         class="setting-content"
         style="display:none;">
 
-        <p>
+        <p data-i18n="settingsAnniversaryDescription">
             誕生日や記念日を登録できます。
         </p>
 
         <button
             type="button"
-            onclick="openAnniversaryPage()">
+            onclick="openAnniversaryPage()"
+            data-i18n="settingsAnniversaryManage">
 
             🎂 記念日・誕生日を管理
 
@@ -379,118 +543,120 @@
 
 </div>
 
-<!--通知設定--> 
+
+<!-- =====================
+     通知設定
+===================== -->
+
 <div class="card setting-item">
 
+    <button onclick="toggleSetting('notificationMenu')">
 
-<button onclick="toggleSetting('notificationMenu')">
+        <span id="notificationIcon">＋</span>
+        <span data-i18n="settingsNotification">
+            通知設定
+        </span>
 
-<span id="notificationIcon">＋</span>
-通知設定
-
-</button>
-
-
-
-
-<div id="notificationMenu"
-class="setting-content"
-style="display:none;">
+    </button>
 
 
-<p>
-📅 前日通知
-</p>
-
-<button
-onclick="toggleNotification('before')"
-id="beforeNotificationBtn">
-
-OFF
-
-</button>
-
-<input
-type="time"
-id="beforeNotificationTime"
-value="20:00">
+    <div
+        id="notificationMenu"
+        class="setting-content"
+        style="display:none;">
 
 
+        <p data-i18n="settingsNotificationBefore">
+            📅 前日通知
+        </p>
 
-<hr>
+        <button
+            onclick="toggleNotification('before')"
+            id="beforeNotificationBtn"
+            data-i18n="settingsNotificationOff">
 
+            OFF
 
+        </button>
 
-<p>
-🔔 当日通知
-</p>
-
-<button
-onclick="toggleNotification('today')"
-id="todayNotificationBtn">
-
-OFF
-
-</button>
-
-<input
-type="time"
-id="todayNotificationTime"
-value="09:00">
+        <input
+            type="time"
+            id="beforeNotificationTime"
+            value="20:00">
 
 
-
-<hr>
-
+        <hr>
 
 
-<p>
-⏰ 開始前通知
-</p>
+        <p data-i18n="settingsNotificationToday">
+            🔔 当日通知
+        </p>
 
-<button
-onclick="toggleNotification('start')"
-id="startNotificationBtn">
+        <button
+            onclick="toggleNotification('today')"
+            id="todayNotificationBtn"
+            data-i18n="settingsNotificationOff">
 
-OFF
+            OFF
 
-</button>
+        </button>
+
+        <input
+            type="time"
+            id="todayNotificationTime"
+            value="09:00">
 
 
-<select
-id="startNotificationMinutes">
+        <hr>
 
-<option value="5">
-5分前
-</option>
 
-<option value="10">
-10分前
-</option>
+        <p data-i18n="settingsNotificationStart">
+            ⏰ 開始前通知
+        </p>
 
-<option value="15">
-15分前
-</option>
+        <button
+            onclick="toggleNotification('start')"
+            id="startNotificationBtn"
+            data-i18n="settingsNotificationOff">
 
-<option value="30">
-30分前
-</option>
+            OFF
 
-<option value="60">
-1時間前
-</option>
+        </button>
 
-</select>
 
-</div>
+        <select id="startNotificationMinutes">
+
+            <option value="5" data-i18n="settingsNotification5Minutes">
+                5分前
+            </option>
+
+            <option value="10" data-i18n="settingsNotification10Minutes">
+                10分前
+            </option>
+
+            <option value="15" data-i18n="settingsNotification15Minutes">
+                15分前
+            </option>
+
+            <option value="30" data-i18n="settingsNotification30Minutes">
+                30分前
+            </option>
+
+            <option value="60" data-i18n="settingsNotification1Hour">
+                1時間前
+            </option>
+
+        </select>
+
+    </div>
 
 </div>
-
 
 
 <!-- =====================
      ⭐ お気に入り写真設定
 ===================== -->
+
 <div class="card setting-item">
 
     <button
@@ -498,7 +664,9 @@ id="startNotificationMinutes">
         onclick="toggleSetting('favoritePhotoMenu')">
 
         <span id="favoritePhotoIcon">＋</span>
-        ⭐ お気に入り写真
+        <span data-i18n="settingsFavoritePhoto">
+            ⭐ お気に入り写真
+        </span>
 
     </button>
 
@@ -508,7 +676,7 @@ id="startNotificationMinutes">
         class="setting-content"
         style="display:none;">
 
-        <p>
+        <p data-i18n="settingsFavoritePhotoDescription">
             ホームに表示するお気に入り写真を設定します。
         </p>
 
@@ -516,23 +684,30 @@ id="startNotificationMinutes">
         <!-- 表示枚数 -->
         <div class="favorite-setting-row">
 
-            <label for="favoritePhotoCount">
+            <label
+                for="favoritePhotoCount"
+                data-i18n="settingsFavoritePhotoCount">
+
                 🖼 表示枚数
+
             </label>
 
             <select id="favoritePhotoCount">
 
-                <option value="1">1枚</option>
-                <option value="2">2枚</option>
-                <option value="3">3枚</option>
-                <option value="4">4枚</option>
-                <option value="5">5枚</option>
-                <option value="6">6枚</option>
-                <option value="7">7枚</option>
-                <option value="8">8枚</option>
-                <option value="9">9枚</option>
-                <option value="10">10枚</option>
-                <option value="all">すべて</option>
+                <option value="1" data-i18n="settingsFavoritePhotoCount1">1枚</option>
+                <option value="2" data-i18n="settingsFavoritePhotoCount2">2枚</option>
+                <option value="3" data-i18n="settingsFavoritePhotoCount3">3枚</option>
+                <option value="4" data-i18n="settingsFavoritePhotoCount4">4枚</option>
+                <option value="5" data-i18n="settingsFavoritePhotoCount5">5枚</option>
+                <option value="6" data-i18n="settingsFavoritePhotoCount6">6枚</option>
+                <option value="7" data-i18n="settingsFavoritePhotoCount7">7枚</option>
+                <option value="8" data-i18n="settingsFavoritePhotoCount8">8枚</option>
+                <option value="9" data-i18n="settingsFavoritePhotoCount9">9枚</option>
+                <option value="10" data-i18n="settingsFavoritePhotoCount10">10枚</option>
+
+                <option value="all" data-i18n="settingsFavoritePhotoAll">
+                    すべて
+                </option>
 
             </select>
 
@@ -542,40 +717,49 @@ id="startNotificationMinutes">
         <!-- 表示時間 -->
         <div class="favorite-setting-row">
 
-            <label for="favoritePhotoInterval">
+            <label
+                for="favoritePhotoInterval"
+                data-i18n="settingsFavoritePhotoInterval">
+
                 ⏱ 1枚の表示時間
+
             </label>
 
             <select id="favoritePhotoInterval">
 
-                <option value="3000">3秒</option>
-                <option value="5000">5秒</option>
-                <option value="7000">7秒</option>
-                <option value="10000">10秒</option>
+                <option value="3000" data-i18n="settingsFavoritePhoto3Seconds">3秒</option>
+                <option value="5000" data-i18n="settingsFavoritePhoto5Seconds">5秒</option>
+                <option value="7000" data-i18n="settingsFavoritePhoto7Seconds">7秒</option>
+                <option value="10000" data-i18n="settingsFavoritePhoto10Seconds">10秒</option>
 
             </select>
 
         </div>
 
 
-<!-- フェイド -->
-<div class="favorite-fade-setting">
+        <!-- フェイド -->
+        <div class="favorite-fade-setting">
 
-    <div class="favorite-fade-label">
-        ✨ フェイドイン・アウト
-    </div>
+            <div
+                class="favorite-fade-label"
+                data-i18n="settingsFavoritePhotoFade">
 
-    <button
-        type="button"
-        id="favoritePhotoFadeBtn"
-        class="favorite-fade-btn"
-        onclick="toggleFavoritePhotoFade()">
+                ✨ フェイドイン・アウト
 
-        🟢 ON
+            </div>
 
-    </button>
+            <button
+                type="button"
+                id="favoritePhotoFadeBtn"
+                class="favorite-fade-btn"
+                onclick="toggleFavoritePhotoFade()"
+                data-i18n="settingsFavoritePhotoOn">
 
-</div>
+                🟢 ON
+
+            </button>
+
+        </div>
 
     </div>
 
@@ -588,37 +772,47 @@ id="startNotificationMinutes">
 
 <div class="card setting-item">
 
-<button onclick="toggleSetting('templateMenu')">
+    <button onclick="toggleSetting('templateMenu')">
 
-<span id="templateIcon">＋</span>
-👜 持ち物テンプレート
+        <span id="templateIcon">＋</span>
+        <span data-i18n="settingsTemplate">
+            👜 持ち物テンプレート
+        </span>
 
-</button>
+    </button>
 
-<div id="templateMenu"
-class="setting-content"
-style="display:none;">
+    <div
+        id="templateMenu"
+        class="setting-content"
+        style="display:none;">
 
-<div id="template-list">
-テンプレートはありません
+        <div
+            id="template-list"
+            data-i18n="settingsTemplateEmpty">
+
+            テンプレートはありません
+
+        </div>
+
+        <hr>
+
+        <input
+            type="text"
+            id="template-name"
+            data-i18n-placeholder="settingsTemplateNamePlaceholder"
+            placeholder="テンプレート名（例：ライブ）">
+
+        <button
+            onclick="addTemplate()"
+            data-i18n="settingsTemplateAdd">
+
+            ➕ テンプレート追加
+
+        </button>
+
+    </div>
+
 </div>
-
-<hr>
-
-<input
-type="text"
-id="template-name"
-placeholder="テンプレート名（例：ライブ）">
-
-<button onclick="addTemplate()">
-➕ テンプレート追加
-</button>
-
-</div>
-
-</div>
-
-
 
 
 <!-- =====================
@@ -627,87 +821,97 @@ placeholder="テンプレート名（例：ライブ）">
 
 <div class="card setting-item">
 
+    <button onclick="toggleSetting('categoryMenu')">
 
-<button onclick="toggleSetting('categoryMenu')">
+        <span id="categoryIcon">＋</span>
+        <span data-i18n="settingsCategory">
+            🏷 カテゴリ管理
+        </span>
 
-<span id="categoryIcon">＋</span>
-🏷 カテゴリ管理
+    </button>
 
-</button>
+    <div
+        id="categoryMenu"
+        class="setting-content"
+        style="display:none;">
 
-<div id="categoryMenu"
-class="setting-content"
-style="display:none;">
-
-
-<p>
-予定を分類するカテゴリを管理できます
-</p>
+        <p data-i18n="settingsCategoryDescription">
+            予定を分類するカテゴリを管理できます
+        </p>
 
 
+        <div
+            id="category-list"
+            data-i18n="settingsCategoryEmpty">
 
-<div id="category-list">
+            現在カテゴリなし
 
-現在カテゴリなし
+        </div>
+
+
+        <hr>
+
+        <input
+            type="text"
+            id="category-name"
+            data-i18n-placeholder="settingsCategoryNamePlaceholder"
+            placeholder="カテゴリ名（例：推し活、仕事、旅行）">
+
+
+        <select id="category-icon">
+
+            <option value="📌" data-i18n="settingsCategoryOther">📌 その他</option>
+            <option value="⭐" data-i18n="settingsCategoryOshi">⭐ 推し</option>
+            <option value="🎤" data-i18n="settingsCategoryMusicLive">🎤 音楽・ライブ</option>
+            <option value="🎵" data-i18n="settingsCategoryMusic">🎵 音楽</option>
+            <option value="⚽" data-i18n="settingsCategorySports">⚽ スポーツ</option>
+            <option value="🏥" data-i18n="settingsCategoryHospital">🏥 病院</option>
+            <option value="💼" data-i18n="settingsCategoryWork">💼 仕事</option>
+            <option value="✈️" data-i18n="settingsCategoryTravel">✈️ 旅行</option>
+            <option value="🎁" data-i18n="settingsCategoryPresent">🎁 プレゼント</option>
+            <option value="❤️" data-i18n="settingsCategoryImportant">❤️ 大切</option>
+            <option value="💕" data-i18n="settingsCategoryLove">💕 恋愛</option>
+
+        </select>
+
+
+        <select id="category-color">
+
+            <option value="#ff66aa" data-i18n="settingsCategoryColorPink">
+                🩷 ピンク
+            </option>
+
+            <option value="#3399ff" data-i18n="settingsCategoryColorBlue">
+                💙 ブルー
+            </option>
+
+            <option value="#33cc66" data-i18n="settingsCategoryColorGreen">
+                💚 グリーン
+            </option>
+
+            <option value="#9966ff" data-i18n="settingsCategoryColorPurple">
+                💜 パープル
+            </option>
+
+            <option value="#ff9933" data-i18n="settingsCategoryColorOrange">
+                🧡 オレンジ
+            </option>
+
+        </select>
+
+
+        <button
+            onclick="addCategory()"
+            data-i18n="settingsCategoryAdd">
+
+            ➕ カテゴリ追加
+
+        </button>
+
+    </div>
 
 </div>
 
-<hr>
-<input
-type="text"
-id="category-name"
-placeholder="カテゴリ名（例：推し活、仕事、旅行）">
-
-<select id="category-icon">
-
-<option value="📌">📌 その他</option>
-<option value="⭐">⭐ 推し</option>
-<option value="🎤">🎤 音楽・ライブ</option>
-<option value="🎵">🎵 音楽</option>
-<option value="⚽">⚽ スポーツ</option>
-<option value="🏥">🏥 病院</option>
-<option value="💼">💼 仕事</option>
-<option value="✈️">✈️ 旅行</option>
-<option value="🎁">🎁 プレゼント</option>
-<option value="❤️">❤️ 大切</option>
-<option value="💕">💕 恋愛</option>
-
-</select>
-
-
-<select id="category-color">
-
-<option value="#ff66aa">
-🩷 ピンク
-</option>
-
-<option value="#3399ff">
-💙 ブルー
-</option>
-
-<option value="#33cc66">
-💚 グリーン
-</option>
-
-<option value="#9966ff">
-💜 パープル
-</option>
-
-<option value="#ff9933">
-🧡 オレンジ
-</option>
-
-</select>
-
-<button onclick="addCategory()">
-➕ カテゴリ追加
-</button>
-
-
-</div>
-
-
-</div>
 
 <!-- =====================
      アプリ更新
@@ -715,16 +919,15 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
 
 <div class="card setting-item">
 
-<button onclick="checkLatestVersion(true)">
+    <button onclick="checkLatestVersion(true)" data-i18n="settingsAppUpdate">
 
-    🔍 更新確認
+        🔍 更新確認
 
-</button>
+    </button>
 
-<div id="appVersion"></div>
+    <div id="appVersion"></div>
 
 </div>
-
 
 
 <!-- =====================
@@ -735,24 +938,33 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
 
     <div class="modal-content">
 
-        <h2>🔄 アプリ更新</h2>
+        <h2 data-i18n="settingsUpdateModalTitle">
+            🔄 アプリ更新
+        </h2>
 
         <p id="updateMessage"></p>
 
-        <button id="updateButton" onclick="startUpdate()" style="display:none;">
+        <button
+            id="updateButton"
+            onclick="startUpdate()"
+            style="display:none;"
+            data-i18n="settingsUpdateStart">
+
             🔄 更新する
+
         </button>
 
-        <button onclick="closeUpdateModal()">
+        <button
+            onclick="closeUpdateModal()"
+            data-i18n="settingsUpdateLater">
+
             あとで
+
         </button>
 
     </div>
 
 </div>
-
-
-
 
 
 <!-- =====================
@@ -766,7 +978,9 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
         onclick="toggleSetting('storageCapacityMenu')">
 
         <span id="storageCapacityIcon">＋</span>
-        💾 保存容量・データ管理
+        <span data-i18n="settingsStorageManagement">
+            💾 保存容量・データ管理
+        </span>
 
     </button>
 
@@ -775,13 +989,15 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
         class="setting-content"
         style="display:none;">
 
-        <p>
+        <p data-i18n="settingsStorageDescription">
             アプリが使用している保存容量を確認できます。
         </p>
 
         <div id="storageCapacityResult">
 
-            容量情報を確認中...
+            <span data-i18n="settingsStorageChecking">
+                容量情報を確認中...
+            </span>
 
         </div>
 
@@ -789,13 +1005,13 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
             type="button"
             onclick="toggleSetting('storageCapacityMenu'); 
             refreshStorageCapacity();"
-            >
+            data-i18n="settingsStorageRefresh">
 
             🔄 容量を再確認
 
         </button>
 
-        <p>
+        <p data-i18n="settingsStorageNote">
             ※容量はブラウザによる推定値です。
         </p>
 
@@ -804,13 +1020,9 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
 </div>
 
 
-
-
-
 <!-- =====================
      💾 バックアップ保存・復元
 ===================== -->
-
 
 <div class="card setting-item">
 
@@ -819,7 +1031,9 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
         onclick="toggleSetting('appBackupMenu')">
 
         <span id="appBackupIcon">＋</span>
-        💾 推し活・全般データバックアップ
+        <span data-i18n="settingsBackup">
+            💾 推し活・全般データバックアップ
+        </span>
 
     </button>
 
@@ -828,16 +1042,17 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
         class="setting-content"
         style="display:none;">
 
-        <p>
-            アプリのデータや写真・動画を
-            ZIPファイルとして保存します。
+        <p data-i18n="settingsBackupDescription">
+            アプリのデータや写真・動画をZIPファイルとして保存します。
         </p>
+
 
         <!-- 通常バックアップ -->
         <button
             type="button"
             id="saveAppBackupButton"
-            onclick="saveAppBackup()">
+            onclick="saveAppBackup()"
+            data-i18n="settingsBackupSave">
 
             💾 バックアップを保存
 
@@ -848,15 +1063,20 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
             aria-live="polite">
         </p>
 
+
         <hr>
 
-        <!-- バックアップ復元 -->
-        <h3>📦 バックアップの取り込み</h3>
 
-        <p>
+        <!-- バックアップ復元 -->
+        <h3 data-i18n="settingsBackupImportTitle">
+            📦 バックアップの取り込み
+        </h3>
+
+        <p data-i18n="settingsBackupImportDescription">
             保存済みのバックアップZIPを選択して、
             アプリに取り込みます。
         </p>
+
 
         <input
             type="file"
@@ -864,10 +1084,12 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
             accept=".zip,application/zip"
             style="display:none;">
 
+
         <button
             type="button"
             id="selectRestoreBackupButton"
-            onclick="selectRestoreBackup()">
+            onclick="selectRestoreBackup()"
+            data-i18n="settingsBackupSelectFile">
 
             📂 バックアップZIPを選択
 
@@ -878,11 +1100,14 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
             aria-live="polite">
         </p>
 
+
         <div
             id="restoreBackupInspection"
             style="display:none;">
 
-            <h4>🔍 バックアップ検査結果</h4>
+            <h4 data-i18n="settingsBackupInspectionTitle">
+                🔍 バックアップ検査結果
+            </h4>
 
             <div id="restoreBackupInspectionResult"></div>
 
@@ -890,13 +1115,15 @@ placeholder="カテゴリ名（例：推し活、仕事、旅行）">
                 type="button"
                 id="startRestoreBackupButton"
                 onclick="startRestoreBackup()"
-                disabled>
+                disabled
+                data-i18n="settingsBackupStartRestore">
 
                 🔐 保護バックアップを作成して取り込み
 
             </button>
 
         </div>
+
 
         <p
             id="restoreBackupMessage"
