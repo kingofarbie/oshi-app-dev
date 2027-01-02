@@ -30,10 +30,7 @@ function loadFavoritePhotoSettings(){
         data.settings.favoritePhoto;
 
 
-    /* =====================
-       表示枚数
-    ===================== */
-
+    /* 表示枚数 */
     const countSelect =
         document.getElementById(
             "favoritePhotoCount"
@@ -42,17 +39,12 @@ function loadFavoritePhotoSettings(){
     if(countSelect){
 
         countSelect.value =
-            String(
-                settings.count ?? 3
-            );
+            String(settings.count ?? 3);
 
     }
 
 
-    /* =====================
-       フェイド
-    ===================== */
-
+    /* フェイド */
     const fadeBtn =
         document.getElementById(
             "favoritePhotoFadeBtn"
@@ -65,8 +57,8 @@ function loadFavoritePhotoSettings(){
 
         fadeBtn.textContent =
             enabled
-            ? "🟢 ON"
-            : "⚪ OFF";
+            ? I18n.t("settingsFavoritePhotoOn")
+            : I18n.t("settingsFavoritePhotoOff");
 
         fadeBtn.classList.toggle(
             "off",
@@ -76,10 +68,7 @@ function loadFavoritePhotoSettings(){
     }
 
 
-    /* =====================
-       表示時間
-    ===================== */
-
+    /* 表示時間 */
     const intervalSelect =
         document.getElementById(
             "favoritePhotoInterval"
@@ -88,14 +77,11 @@ function loadFavoritePhotoSettings(){
     if(intervalSelect){
 
         intervalSelect.value =
-            String(
-                settings.interval ?? 7000
-            );
+            String(settings.interval ?? 7000);
 
     }
 
 }
-
 
 /* =====================
    表示枚数変更
@@ -180,8 +166,8 @@ function toggleFavoritePhotoFade(){
 
         btn.textContent =
             enabled
-            ? "🟢 ON"
-            : "⚪ OFF";
+            ? I18n.t("settingsFavoritePhotoOn")
+            : I18n.t("settingsFavoritePhotoOff");
 
         btn.classList.toggle(
             "off",
@@ -540,18 +526,34 @@ async function changePageBackground(pageId, background) {
 
         if (message) {
 
-            const pageNames = {
-                home: "ホーム",
-                plannerPage: "1日手帳",
-                calendarPage: "カレンダー",
-                oshiPage: "推し",
-                moneyPage: "お金"
+            const pageKeys = {
+                home: "settingsPageHome",
+                plannerPage: "settingsPagePlanner",
+                calendarPage: "settingsPageCalendar",
+                oshiPage: "settingsPageOshi",
+                moneyPage: "settingsPageMoney",
             };
 
+            const pageName =
+                I18n.t(pageKeys[pageId]);
+
+            const backgroundName =
+                I18n.t(
+                    background === "none"
+                    ? "settingsBackgroundCurrentTheme"
+                    : {
+                        pastel: "settingsBackgroundPastel",
+                        starry: "settingsBackgroundStarry",
+                        botanical: "settingsBackgroundBotanical",
+                        peach: "settingsBackgroundPeach",
+                        aurora: "settingsBackgroundAurora",
+                    }[background]
+                );
+
             message.textContent =
-                pageNames[pageId] + "の背景を「" +
-                (PAGE_BACKGROUND_NAMES[background] || "現在のテーマ背景") +
-                "」に設定しました。";
+                I18n.t("settingsBackgroundPageApplySuccess")
+                .replace("{page}", pageName)
+                .replace("{name}", backgroundName);
         }
 
     } catch (error) {
@@ -561,7 +563,9 @@ async function changePageBackground(pageId, background) {
             error
         );
 
-        alert("背景設定を保存できませんでした。もう一度お試しください。");
+        alert(
+            I18n.t("settingsBackgroundPageApplyError")
+        );
     }
 }
 
@@ -579,7 +583,9 @@ async function applyAllPageBackgrounds() {
     const background = select.value;
 
     if (!PAGE_BACKGROUND_NAMES.hasOwnProperty(background)) {
-        alert("適用する背景を選択してください。");
+        alert(
+            I18n.t("settingsBackgroundSelectRequired")
+        );
         return;
     }
 
@@ -615,23 +621,28 @@ async function applyAllPageBackgrounds() {
         );
 
         if (message) {
+
             message.textContent =
-                "5ページすべてを「" +
-                PAGE_BACKGROUND_NAMES[background] +
-                "」に設定しました。";
+                I18n.t("settingsBackgroundApplySuccess")
+                .replace(
+                    "{name}",
+                    PAGE_BACKGROUND_NAMES[background]
+                );
+
         }
 
     } catch (error) {
 
         console.error(
-            "背景の一括設定に失敗しました",
+            "ページ別背景の一括設定に失敗しました",
             error
         );
 
-        alert("背景設定を保存できませんでした。もう一度お試しください。");
+        alert(
+            I18n.t("settingsBackgroundApplyError")
+        );
     }
 }
-
 
 
 

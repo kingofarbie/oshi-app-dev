@@ -2,7 +2,7 @@
 // アプリ更新管理
 // =====================
 
-const APP_VERSION = "v1.9";
+const APP_VERSION = "v1.10";
 
 
 // =====================
@@ -31,33 +31,78 @@ function closeUpdateModal() {
 // 更新実行
 // =====================
 
-function startUpdate() {
+
+async function startUpdate() {
 
     closeUpdateModal();
 
+    try {
 
-    if ("caches" in window) {
+        if ("serviceWorker" in navigator) {
 
-        caches.keys().then(keys => {
+            const registration =
+                await navigator.serviceWorker.getRegistration("./");
 
-            return Promise.all(
-                keys.map(key => caches.delete(key))
-            );
+            if (registration) {
 
-        }).then(() => {
+                // 最新のService Workerを確認
+                await registration.update();
 
-            location.reload();
+                // インストール中の更新を待つ
+                const worker =
+                    registration.installing ||
+                    registration.waiting;
 
-        });
+                if (worker) {
 
+                    await new Promise(resolve => {
 
-    } else {
+                        if (worker.state === "activated" ||
+                            worker.state === "redundant") {
 
-        location.reload();
+                            resolve();
+                            return;
+
+                        }
+
+                        worker.addEventListener(
+                            "statechange",
+                            function() {
+
+                                if (
+                                    worker.state === "activated" ||
+                                    worker.state === "redundant"
+                                ) {
+
+                                    resolve();
+
+                                }
+
+                            }
+                        );
+
+                    });
+
+                }
+
+            }
+
+        }
+
+    } catch(e) {
+
+        console.error(
+            "アプリ更新エラー:",
+            e
+        );
 
     }
 
+    // アプリを再読み込み
+    location.reload();
+
 }
+
 
 
 
@@ -67,128 +112,102 @@ function startUpdate() {
 
 async function checkLatestVersion(showModal = false) {
 
-
     try {
-
 
         const res = await fetch(
             "version.json?time=" + Date.now()
         );
 
-
         const data = await res.json();
-
 
 
         // 設定画面表示
 
         const version =
-        document.getElementById("appVersion");
-
+            document.getElementById("appVersion");
 
 
         if(version){
 
-
             if(data.version === APP_VERSION){
 
-
                 version.innerHTML =
-                "現在：" + APP_VERSION +
-                "<br>✅ 最新版です";
-
+                    I18n.t("settingsAppVersionCurrent") +
+                    APP_VERSION +
+                    "<br>" +
+                    I18n.t("settingsAppVersionUpToDate");
 
             }else{
 
-
                 version.innerHTML =
-                "現在：" + APP_VERSION +
-                "<br>🆕 最新版：" + data.version;
-
+                    I18n.t("settingsAppVersionCurrent") +
+                    APP_VERSION +
+                    "<br>" +
+                    I18n.t("settingsAppVersionLatest") +
+                    data.version;
 
             }
 
-
         }
-
-
 
 
         // 更新確認ボタンから呼ばれた場合
 
         if(showModal){
 
-
             openUpdateModal();
 
-
-
             const message =
-            document.getElementById("updateMessage");
-
+                document.getElementById("updateMessage");
 
             const button =
-            document.getElementById("updateButton");
-
+                document.getElementById("updateButton");
 
 
             if(data.version !== APP_VERSION){
 
-
                 message.innerHTML =
-                "🆕 新しいバージョンがあります<br><br>" +
-                "現在：" + APP_VERSION +
-                "<br>最新版：" + data.version;
-
-
+                    I18n.t("settingsAppVersionAvailable") +
+                    "<br><br>" +
+                    I18n.t("settingsAppVersionCurrent") +
+                    APP_VERSION +
+                    "<br>" +
+                    I18n.t("settingsAppVersionLatest") +
+                    data.version;
 
                 button.style.display =
-                "block";
-
-
+                    "block";
 
             }else{
 
-
                 message.innerHTML =
-                "✅ 最新版です";
-
+                    I18n.t("settingsAppVersionUpToDate");
 
                 button.style.display =
-                "none";
-
+                    "none";
 
             }
 
-
         }
-
-
 
     } catch(e) {
 
-
-
         const version =
-        document.getElementById("appVersion");
-
-
+            document.getElementById("appVersion");
 
         if(version){
 
             version.innerHTML =
-            "現在：" + APP_VERSION +
-            "<br>⚠️ バージョン確認失敗";
+                I18n.t("settingsAppVersionCurrent") +
+                APP_VERSION +
+                "<br>" +
+                I18n.t("settingsAppVersionCheckFailed");
 
         }
 
-
     }
 
-
 }
-
-
 
 // =====================
 // 起動時チェック

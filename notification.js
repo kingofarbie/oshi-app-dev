@@ -208,14 +208,15 @@ async function checkEventNotification(){
 
                 await sendNotification(
 
-                    "🔔 開始前のお知らせ",
+                    I18n.t("settingsNotificationStartTitle"),
 
-                    `${event.title} が ${startMinutes}分後に始まります`,
+                    I18n.t("settingsNotificationStartBody")
+                        .replace("{title}", event.title)
+                        .replace("{minutes}", startMinutes),
 
                     `start_${event.id}`
 
                 );
-
 
                 markNotified(
                     event.id,
@@ -305,14 +306,14 @@ async function checkEventNotification(){
 
                     await sendNotification(
 
-                        "📅 本日の予定",
+                        I18n.t("settingsNotificationTodayTitle"),
 
-                        `${event.title} は今日です`,
+                        I18n.t("settingsNotificationTodayBody")
+                            .replace("{title}", event.title),
 
                         `today_${event.id}`
 
                     );
-
 
                     markNotified(
                         event.id,
@@ -394,14 +395,14 @@ async function checkEventNotification(){
 
                     await sendNotification(
 
-                        "📅 明日の予定",
+                        I18n.t("settingsNotificationBeforeTitle"),
 
-                        `${event.title} は明日です`,
+                        I18n.t("settingsNotificationBeforeBody")
+                            .replace("{title}", event.title),
 
                         `before_${event.id}`
 
                     );
-
 
                     markNotified(
                         event.id,
@@ -443,3 +444,14 @@ function startNotificationWatcher(){
     );
 
 }
+
+
+/* =====================
+   言語切り替え時の通知表示更新
+===================== */
+
+window.addEventListener("languageChanged", function(){
+
+    updateNotificationButtons();
+
+});

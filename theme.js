@@ -54,26 +54,41 @@ updateThemeText(theme);
 
 function updateThemeText(theme){
 
-const area =
-    document.getElementById(
-        "currentTheme"
-    );
+    const area =
+        document.getElementById(
+            "currentTheme"
+        );
 
+    if(!area){
+        return;
+    }
 
-if(!area){
-    return;
+    const themeKeys = {
+
+        "basic": "settingsThemeBasic",
+
+        "neon-pink": "settingsThemePink",
+        "neon-blue": "settingsThemeBlue",
+        "neon-purple": "settingsThemePurple",
+        "neon-green": "settingsThemeGreen",
+        "neon-orange": "settingsThemeOrange",
+
+        "love": "settingsThemeLove",
+        "space": "settingsThemeSpace",
+        "dreamy-star": "settingsThemeDreamyStar",
+
+    };
+
+    const themeName =
+        themeKeys[theme]
+        ? I18n.t(themeKeys[theme])
+        : themeNames[theme] || theme;
+
+    area.textContent =
+        I18n.t("settingsCurrentTheme") +
+        themeName;
+
 }
-
-
-area.textContent =
-    "現在：" +
-    (
-        themeNames[theme]
-        || theme
-    );
-
-}
-
 /* =========================
 テーマ読み込み
 ========================= */

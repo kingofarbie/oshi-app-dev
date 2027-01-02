@@ -1,4 +1,4 @@
-<div class="page-title">
+<div class="page-title" data-i18n="settingsAnniversaryPageTitle">
     🎂 記念日・誕生日
 </div>
 
@@ -6,74 +6,44 @@
 <button
     type="button"
     onclick="closeAnniversaryPage()"
-    class="anniversary-back-button">
+    class="anniversary-back-button"
+    data-i18n="settingsAnniversaryBack">
     ⚙️ 設定に戻る
 </button>
 </div>
 
-
-
 <div class="anniversary-add-card">
 
-    <h3>
+    <h3 data-i18n="settingsAnniversaryNewTitle">
         ✨ 新しく登録
     </h3>
 
 
-    <label>
-        日付
-    </label>
 
-    <input
-        type="date"
-        id="anniversary-date"
-    >
+<label data-i18n="settingsAnniversaryDate">日付</label>
+<input type="date" id="anniversary-date">
 
+<label data-i18n="settingsAnniversaryTitle">タイトル</label>
+<input
+    type="text"
+    id="anniversary-title"
+    placeholder="例：Adoさん誕生日"
+    data-i18n-placeholder="settingsAnniversaryTitlePlaceholder">
 
-    <label>
-        タイトル
-    </label>
+<label data-i18n="settingsAnniversaryType">種類</label>
+<select id="anniversary-type">
+    <option value="birthday" data-i18n="settingsAnniversaryTypeBirthday">🎂 誕生日</option>
+    <option value="anniversary" data-i18n="settingsAnniversaryTypeAnniversary">💖 記念日</option>
+    <option value="live" data-i18n="settingsAnniversaryTypeLive">🎤 ライブ記念日</option>
+    <option value="release" data-i18n="settingsAnniversaryTypeRelease">📀 発売記念日</option>
+    <option value="other" data-i18n="settingsAnniversaryTypeOther">⭐ その他</option>
+</select>
 
-    <input
-        type="text"
-        id="anniversary-title"
-        placeholder="例：Adoさん誕生日"
-    >
-
-
-    <label>
-        種類
-    </label>
-
-    <select id="anniversary-type">
-
-        <option value="birthday">
-            🎂 誕生日
-        </option>
-
-        <option value="anniversary">
-            💖 記念日
-        </option>
-
-        <option value="live">
-            🎤 ライブ記念日
-        </option>
-
-        <option value="release">
-            📀 発売記念日
-        </option>
-
-        <option value="other">
-            ⭐ その他
-        </option>
-
-    </select>
+<!-- color selector -->
+<label data-i18n="settingsAnniversaryColor">色</label>
 
 
-<!-- 色 -->
-<label>
-    色
-</label>
+
 
 <div class="anniversary-color-selector">
 
@@ -104,81 +74,47 @@
         class="anniversary-color-picker"
         style="display:none;">
 
-        <div class="anniversary-color-section-title">
-            最近使った色
-        </div>
-
-        <div
-            id="anniversaryRecentColors"
-            class="anniversary-color-recent">
-        </div>
-
-
-        <div class="anniversary-color-section-title">
-            色を選ぶ
-        </div>
-
-        <div
-            id="anniversaryColorMatrix"
-            class="anniversary-color-matrix">
-        </div>
+        <div class="anniversary-color-section-title" data-i18n="settingsAnniversaryRecentColors">最近使った色</div>
+        <div id="anniversaryRecentColors" class="anniversary-color-recent"></div>
+        <div class="anniversary-color-section-title" data-i18n="settingsAnniversaryChooseColor">色を選ぶ</div>
+        <div id="anniversaryColorMatrix" class="anniversary-color-matrix"></div>
 
     </div>
 
 </div>
 
-    <label>
-        メモ
-    </label>
-
-    <textarea
-        id="anniversary-memo"
-        placeholder="メモがあれば入力"
-    ></textarea>
+<label data-i18n="settingsAnniversaryMemo">メモ</label>
+<textarea
+    id="anniversary-memo"
+    placeholder="メモがあれば入力"
+    data-i18n-placeholder="settingsAnniversaryMemoPlaceholder"></textarea>
 
 
-    <label class="anniversary-check">
 
-        <input
-            type="checkbox"
-            id="anniversary-yearly"
-        >
+<label class="anniversary-check" data-i18n="settingsAnniversaryYearlyCheck">
+    <input type="checkbox" id="anniversary-yearly">
+    🔁 毎年繰り返す
+</label>
 
-        🔁 毎年繰り返す
-
-    </label>
-
-
-    <label class="anniversary-check">
-
-        <input
-            type="checkbox"
-            id="anniversary-visible"
-            checked
-        >
-
-        👁 カレンダー・1日手帳に表示
-
-    </label>
+<label class="anniversary-check" data-i18n="settingsAnniversaryVisibleCheck">
+    <input type="checkbox" id="anniversary-visible" checked>
+    👁 カレンダー・1日手帳に表示
+</label>
 
 
-    <button
-        class="anniversary-add-button"
-        onclick="addAnniversaryDay()"
-    >
-        ＋ 記念日を登録
-    </button>
+
+<button
+    class="anniversary-add-button"
+    onclick="addAnniversaryDay()"
+    data-i18n="settingsAnniversaryAddButton">
+    ＋ 記念日を登録
+</button>
+
 
 </div>
 
 
 <div class="anniversary-list-card">
-
-    <h3>
-        📋 登録済み
-    </h3>
-
+    <h3 data-i18n="settingsAnniversaryListTitle">📋 登録済み</h3>
     <div id="anniversary-list"></div>
-
 </div>
-

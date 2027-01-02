@@ -498,7 +498,8 @@ window.saveAppBackup = async function(){
 
     if(button){
         button.disabled = true;
-        button.textContent = "⏳ バックアップ準備中...";
+        button.textContent =
+            I18n.t("settingsBackupPreparing");
     }
 
     try{
@@ -541,58 +542,57 @@ window.saveAppBackup = async function(){
 
         if(message){
             message.textContent =
-                "選択したデータと写真・動画を集めています...";
+                I18n.t("settingsBackupCollecting");
         }
 
         const zipBlob = await createGeneralBackup();
 
         if(message){
-            message.textContent = "ファイルを保存しています...";
+            message.textContent =
+                I18n.t("settingsBackupSaving");
         }
 
         if(saveHandle){
 
-const writable = await saveHandle.createWritable();
+            const writable = await saveHandle.createWritable();
 
-try{
+            try{
 
-    await writable.write(zipBlob);
+                await writable.write(zipBlob);
 
-    await writable.close();
+                await writable.close();
 
-}catch(error){
+            }catch(error){
 
-    try{
+                try{
 
-        await writable.abort();
+                    await writable.abort();
 
-    }catch(abortError){
+                }catch(abortError){
 
-        console.error(
-            "バックアップ書き込み中止エラー:",
-            abortError
-        );
+                    console.error(
+                        "バックアップ書き込み中止エラー:",
+                        abortError
+                    );
 
-    }
+                }
 
-    throw error;
+                throw error;
 
-}
-
-
-
+            }
 
         }else{
 
             let fileName = window.prompt(
-                "保存するファイル名を入力してください。",
+                I18n.t("settingsBackupFileNamePrompt"),
                 createBackupFileName()
             );
 
             if(fileName === null){
 
                 if(message){
-                    message.textContent = "保存をキャンセルしました。";
+                    message.textContent =
+                        I18n.t("settingsBackupSaveCancel");
                 }
 
                 return;
@@ -607,11 +607,11 @@ try{
 
         if(message){
             message.textContent =
-                "バックアップの保存処理が完了しました。";
+                I18n.t("settingsBackupSaveComplete");
         }
 
         alert(
-            "推し活・全般データバックアップの保存処理が完了しました。"
+            I18n.t("settingsBackupSaveCompleteAlert")
         );
 
     }catch(error){
@@ -619,7 +619,8 @@ try{
         if(error.name === "AbortError"){
 
             if(message){
-                message.textContent = "保存をキャンセルしました。";
+                message.textContent =
+                    I18n.t("settingsBackupSaveCancel");
             }
 
             return;
@@ -630,25 +631,28 @@ try{
 
         if(message){
             message.textContent =
-                "バックアップに失敗しました：" + error.message;
+                I18n.t("settingsBackupSaveError", {
+                    message: error.message
+                });
         }
 
         alert(
-            "バックアップに失敗しました。\n\n" +
-            error.message
+            I18n.t("settingsBackupSaveError", {
+                message: error.message
+            })
         );
 
     }finally{
 
         if(button){
             button.disabled = false;
-            button.textContent = "💾 バックアップを保存";
+            button.textContent =
+                I18n.t("settingsBackupSave");
         }
 
     }
 
 };
-
 
 /* =====================================================
    8. 起動時に選択画面を準備

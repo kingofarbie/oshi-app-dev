@@ -48,17 +48,13 @@ function addAnniversaryDay(){
 
 
     if(!date){
-
-        alert("日付を入力してください");
-
+        alert(I18n.t("settingsAnniversaryDateRequired"));
         return;
 
     }
 
     if(!title){
-
-        alert("タイトルを入力してください");
-
+        alert(I18n.t("settingsAnniversaryTitleRequired"));
         return;
 
     }
@@ -116,9 +112,7 @@ function addAnniversaryDay(){
 
             if(button){
 
-                button.textContent =
-                    "🎂 記念日を登録";
-
+                button.textContent = I18n.t("settingsAnniversaryAddButton");
             }
 
 
@@ -212,7 +206,7 @@ if(list.length === 0){
 
     box.innerHTML = `
     <div class="anniversary-empty">
-        🎂 まだ記念日・誕生日がありません
+        ${I18n.t("settingsAnniversaryEmpty")}
     </div>
     `;
 
@@ -250,7 +244,7 @@ box.innerHTML =
             ${
                 item.yearly
                 ?
-                `<small>🔁 毎年</small>`
+                `<small>${I18n.t("settingsAnniversaryYearly")}</small>`
                 :
                 ""
             }
@@ -262,21 +256,21 @@ box.innerHTML =
 
     <button
         onclick="editAnniversaryDay(${item.id})"
-        title="編集"
+        title="${I18n.t("settingsAnniversaryEdit")}"
     >
         ✏️
     </button>
 
     <button
         onclick="toggleAnniversaryVisibility(${item.id})"
-        title="表示・非表示"
+        title="${I18n.t("settingsAnniversaryVisibility")}"
     >
         ${item.visible ? "👁" : "🙈"}
     </button>
 
     <button
         onclick="deleteAnniversaryDay(${item.id})"
-        title="削除"
+        title="${I18n.t("settingsAnniversaryDelete")}"
     >
         🗑️
     </button>
@@ -291,6 +285,7 @@ box.innerHTML =
     .join("");
 
 }
+
 
 /* =====================
 表示 / 非表示
@@ -325,31 +320,27 @@ renderAnniversaryList();
 
 function deleteAnniversaryDay(id){
 
-const data =
-    db.load();
-
+const data = db.load();
 
 const item =
-    data.anniversaryDays?.find(
-        m => m.id === id
+    data.anniversaryDays.find(
+        x => x.id === id
     );
-
 
 if(!item) return;
 
 
-if(
-    !confirm(
-        `「${item.title}」を削除しますか？`
-    )
-){
-    return;
-}
+const message =
+    I18n.t("settingsAnniversaryDeleteConfirm")
+    .replace("{title}", item.title);
+
+
+if(!confirm(message)) return;
 
 
 data.anniversaryDays =
     data.anniversaryDays.filter(
-        m => m.id !== id
+        x => x.id !== id
     );
 
 
@@ -472,12 +463,11 @@ function editAnniversaryDay(id){
     if(button){
 
         button.textContent =
-            "💾 記念日を保存";
+            I18n.t("settingsAnniversarySaveButton");
 
     }
 
 }
-
 
 /* =====================
 入力クリア
@@ -615,144 +605,143 @@ const ANNIVERSARY_COLORS = [
     /* 淡い色 */
     {
         color:"#ffd6e3",
-        name:"淡いピンク"
+        nameKey:"settingsAnniversaryColorLightPink",
     },
     {
         color:"#ffd9c2",
-        name:"淡いオレンジ"
+        nameKey:"settingsAnniversaryColorLightOrange",
     },
     {
         color:"#fff0b8",
-        name:"淡いイエロー"
+        nameKey:"settingsAnniversaryColorLightYellow",
     },
     {
         color:"#d8f3dc",
-        name:"淡いグリーン"
+        nameKey:"settingsAnniversaryColorLightGreen",
     },
     {
         color:"#cfe8ff",
-        name:"淡いブルー"
+        nameKey:"settingsAnniversaryColorLightBlue",
     },
     {
         color:"#ddd0ff",
-        name:"淡いパープル"
+        nameKey:"settingsAnniversaryColorLightPurple",
     },
     {
         color:"#ffd6f2",
-        name:"淡いピンク紫"
+        nameKey:"settingsAnniversaryColorLightPinkPurple",
     },
     {
         color:"#d8f5f5",
-        name:"淡い水色"
+        nameKey:"settingsAnniversaryColorLightCyan",
     },
 
 
     /* 標準 */
     {
         color:"#ff9fbd",
-        name:"ピンク"
+        nameKey:"settingsAnniversaryColorPink",
     },
     {
         color:"#ffb36b",
-        name:"オレンジ"
+        nameKey:"settingsAnniversaryColorOrange",
     },
     {
         color:"#f5d76e",
-        name:"イエロー"
+        nameKey:"settingsAnniversaryColorYellow",
     },
     {
         color:"#72d39a",
-        name:"グリーン"
+        nameKey:"settingsAnniversaryColorGreen",
     },
     {
         color:"#69aefc",
-        name:"ブルー"
+        nameKey:"settingsAnniversaryColorBlue",
     },
     {
         color:"#a98af5",
-        name:"パープル"
+        nameKey:"settingsAnniversaryColorPurple",
     },
     {
         color:"#ec8ac4",
-        name:"ローズ"
+        nameKey:"settingsAnniversaryColorRose",
     },
     {
         color:"#65caca",
-        name:"ターコイズ"
+        nameKey:"settingsAnniversaryColorTurquoise",
     },
 
 
     /* 濃い色 */
     {
         color:"#e85d85",
-        name:"濃いピンク"
+        nameKey:"settingsAnniversaryColorDarkPink",
     },
     {
         color:"#ed7d31",
-        name:"濃いオレンジ"
+        nameKey:"settingsAnniversaryColorDarkOrange",
     },
     {
         color:"#d4b72c",
-        name:"濃いイエロー"
+        nameKey:"settingsAnniversaryColorDarkYellow",
     },
     {
         color:"#42a96b",
-        name:"濃いグリーン"
+        nameKey:"settingsAnniversaryColorDarkGreen",
     },
     {
         color:"#397fd3",
-        name:"濃いブルー"
+        nameKey:"settingsAnniversaryColorDarkBlue",
     },
     {
         color:"#7655c7",
-        name:"濃いパープル"
+        nameKey:"settingsAnniversaryColorDarkPurple",
     },
     {
         color:"#c65391",
-        name:"濃いローズ"
+        nameKey:"settingsAnniversaryColorDarkRose",
     },
     {
         color:"#329999",
-        name:"濃いターコイズ"
+        nameKey:"settingsAnniversaryColorDarkTurquoise",
     },
 
 
     /* モノトーン・ブラウン */
     {
         color:"#d8b29a",
-        name:"ベージュ"
+        nameKey:"settingsAnniversaryColorBeige",
     },
     {
         color:"#a97858",
-        name:"ブラウン"
+        nameKey:"settingsAnniversaryColorBrown",
     },
     {
         color:"#8f8f8f",
-        name:"グレー"
+        nameKey:"settingsAnniversaryColorGray",
     },
     {
         color:"#555555",
-        name:"ダークグレー"
+        nameKey:"settingsAnniversaryColorDarkGray",
     },
     {
         color:"#ffffff",
-        name:"ホワイト"
+        nameKey:"settingsAnniversaryColorWhite",
     },
     {
         color:"#222222",
-        name:"ブラック"
+        nameKey:"settingsAnniversaryColorBlack",
     },
     {
         color:"#f3d6c8",
-        name:"サーモン"
+        nameKey:"settingsAnniversaryColorSalmon",
     },
     {
         color:"#c9b8a5",
-        name:"グレージュ"
-    }
+        nameKey:"settingsAnniversaryColorGreige",
+    },
 
 ];
-
 
 let anniversarySelectedColor =
     "#ffb3cc";
@@ -772,11 +761,10 @@ function getAnniversaryColorName(color){
         );
 
     return found
-        ? found.name
-        : "カスタムカラー";
+        ? I18n.t(found.nameKey)
+        : I18n.t("settingsAnniversaryColorCustom");
 
 }
-
 
 /* =====================
    履歴取得
@@ -996,8 +984,8 @@ function renderAnniversaryColorPicker(){
             item.color;
 
 
-        button.title =
-            item.name;
+        button.title = 
+            I18n.t(item.nameKey);
 
 
         if(
@@ -1142,3 +1130,27 @@ function initAnniversaryColorSelector(
     }
 
 }
+
+/* =====================
+   言語切り替え時の色名更新
+===================== */
+
+window.addEventListener("languageChanged", function(){
+
+    initAnniversaryColorSelector(
+        anniversarySelectedColor
+    );
+
+    const picker =
+        document.getElementById(
+            "anniversaryColorPicker"
+        );
+
+    if(
+        picker &&
+        picker.style.display !== "none"
+    ){
+        renderAnniversaryColorPicker();
+    }
+
+});

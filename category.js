@@ -67,7 +67,9 @@ function addCategory(){
 
     if(!name){
 
-        alert("カテゴリ名を入力してください");
+        alert(
+            I18n.t("settingsCategoryNameRequired")
+        );
 
         return;
 
@@ -125,9 +127,12 @@ function addCategory(){
     updateEventCategoryOptions();
 
 
-    alert("カテゴリを追加しました");
+    alert(
+        I18n.t("settingsCategoryAdded")
+    );
 
 }
+
 
 /* =====================
    カテゴリ削除
@@ -135,10 +140,9 @@ function addCategory(){
 
 function deleteCategory(id){
 
-
     if(
         !confirm(
-            "このカテゴリを削除しますか？"
+            I18n.t("settingsCategoryDeleteConfirm")
         )
     ){
 
@@ -147,10 +151,8 @@ function deleteCategory(id){
     }
 
 
-
     const data =
         db.load();
-
 
 
     data.categories =
@@ -159,17 +161,14 @@ function deleteCategory(id){
         );
 
 
-
     db.save(data);
 
 
-
     displayCategories();
-    
+
     updateEventCategoryOptions();
 
 }
-
 
 
 /* =====================
@@ -178,55 +177,53 @@ function deleteCategory(id){
 
 function displayCategories(){
 
-const box =
-    document.getElementById(
-        "category-list"
-    );
+    const box =
+        document.getElementById(
+            "category-list"
+        );
 
-if(!box)
-    return;
+    if(!box)
+        return;
 
-const data =
-    db.load();
+    const data =
+        db.load();
 
-const categories =
-    data.categories || [];
+    const categories =
+        data.categories || [];
 
-if(categories.length===0){
+    if(categories.length === 0){
+
+        box.textContent =
+            I18n.t("settingsCategoryEmpty");
+
+        return;
+
+    }
+
 
     box.innerHTML =
-    "現在カテゴリなし";
 
-    return;
+    categories.map(c=>`
 
-}
+    <div style="
+    color:${c.color};
+    margin:8px 0;
+    ">${c.icon}
+    ${c.name}
 
+    <span
+    onclick="deleteCategory(${c.id})"
+    style="
+    cursor:pointer;
+    margin-left:8px;
+    ">
 
-box.innerHTML =
+    🗑
 
-categories.map(c=>`
-
-<div style="
-color:${c.color};
-margin:8px 0;
-">${c.icon}
-${c.name}
-
-<span
-onclick="deleteCategory(${c.id})"
-style="
-cursor:pointer;
-margin-left:8px;
-">
-
-🗑
-
-</span></div>`).join("");
+    </span></div>`).join("");
 
 
 }
-
-
 
 /* =====================
 イベントカテゴリ更新
@@ -241,8 +238,9 @@ function updateEventCategoryOptions(){
         document.getElementById("event-filter");
 
     const data = db.load();
+
     const categories = data.categories || [];
-    
+
     let html = "";
 
     categories.forEach(c=>{
@@ -261,7 +259,7 @@ function updateEventCategoryOptions(){
     if(filterSelect){
 
         filterSelect.innerHTML =
-            `<option value="all">すべて</option>` + html;
+            `<option value="all">${I18n.t("settingsCategoryAll")}</option>` + html;
 
     }
 

@@ -1,14 +1,15 @@
 /* =====================================================
    推し活手帳
-   ハングル辞書 dic-ko.js
+   韓国語辞書 dic-ko.js
 ===================================================== */
+
 window.OSHI_DICTIONARIES =
     window.OSHI_DICTIONARIES || {};
 
 window.OSHI_DICTIONARIES.ko = {
 
     /* =====================
-       공통 / 메뉴
+       共通・メニュー
     ===================== */
 
     appTitle: "오시 활동 다이어리",
@@ -16,65 +17,65 @@ window.OSHI_DICTIONARIES.ko = {
     planner: "하루 다이어리",
     calendar: "캘린더",
     oshi: "최애",
-    money: "금전 관리",
+    money: "머니",
     menu: "메뉴",
     save: "💾 저장",
     cancel: "취소",
     close: "닫기",
-    edit: "편집",
+    edit: "수정",
     delete: "삭제",
     add: "추가",
     settings: "설정",
 
     /* =====================
-       저장 용량 상태
+       保存容量
     ===================== */
 
     storageTitle: "저장 용량 상태",
     storageChecking: "용량 정보를 확인하는 중...",
-    storageUnavailable: "가져올 수 없습니다",
+    storageUnavailable: "가져올 수 없음",
     storageSafe: "저장 공간이 충분합니다",
     storageWarning: "저장 공간이 부족해지고 있습니다",
     storageDanger: "저장 공간이 부족할 수 있습니다",
-    storageUnknown: "저장 용량 상태를 확인할 수 없습니다",
+    storageUnknown: "저장 공간 상태를 확인할 수 없습니다",
     storageLocal: "localStorage",
     storageIndexedDB: "IndexedDB",
-    storageDetails: "세부 정보 보기",
+    storageDetails: "내역 보기",
     storageNoData: "저장된 데이터가 없습니다.",
-    storageMainBreakdown: "주요 데이터 세부 내역",
+    storageMainBreakdown: "메인 데이터 내역",
     storagePhotoVideo: "앱 사진 및 동영상 데이터",
     storageSavedCount: "저장 항목 수",
     storageEstimatedSize: "데이터 예상 크기",
-    storageRemaining: "예상 잔여 용량",
+    storageRemaining: "남은 용량 예상치",
     storageBrowserUsage: "브라우저 전체 사용량",
-    storageAction: "확인이 필요한 항목",
+    storageAction: "확인이 필요한 위치",
     storageLastChecked: "마지막 확인",
-    storageReadOnly: "이 기능은 확인 전용이며 저장 데이터를 변경하거나 삭제하지 않습니다.",
+    storageReadOnly: "이 기능은 확인 전용이며 저장 데이터의 변경이나 삭제는 하지 않습니다.",
 
     storagePercentUsed: "사용 중",
     storageBrowserTotalUsage: "브라우저 전체 사용량",
     storageUsageLabel: "사용량",
     storageMaxCapacityLabel: "최대 용량 예상치",
-    storageRemainingLabel: "예상 잔여 용량",
-    storageBrowserUnavailable: "브라우저 전체 저장 용량 정보를 가져오지 못했습니다.",
+    storageRemainingLabel: "남은 용량 예상치",
+    storageBrowserUnavailable: "브라우저 전체 용량 정보를 가져오지 못했습니다.",
     storageLocalMaxUnavailable: "브라우저에서 개별 최대 용량을 가져올 수 없습니다.",
-    storageLocalDetails: "localStorage 세부 내역 보기",
+    storageLocalDetails: "localStorage 내역 보기",
     storageIndexedEstimate: "브라우저 전체 IndexedDB 사용량 예상치",
     storageMediaLabel: "앱 사진 및 동영상 데이터",
     storageIndexedMaxUnavailable: "개별 최대 용량을 가져오지 못할 수 있습니다.",
-    storageIndexedDetails: "IndexedDB 세부 내역 보기",
+    storageIndexedDetails: "IndexedDB 내역 보기",
     storageActionDanger: "브라우저 전체 저장 공간이 부족해질 수 있습니다. 저장 데이터를 정리하는 것을 고려해 주세요.",
-    storageActionWarning: "브라우저 전체 저장 공간이 부족해지고 있습니다. 용량을 많이 사용하는 저장 데이터를 확인해 주세요.",
+    storageActionWarning: "브라우저 전체 저장 공간이 부족해지고 있습니다. 사용량이 많은 저장 데이터를 확인해 주세요.",
     storageActionSafe: "현재 브라우저 전체 저장 공간은 충분합니다.",
     storageActionUnknown: "용량 부족 여부를 판단할 수 없습니다. 각 저장 위치의 사용량을 확인해 주세요.",
     storageLastCheckedLabel: "마지막 확인",
-    storageEstimateNote: "※ 용량은 브라우저가 제공하는 예상값입니다. 개별 저장 위치의 최대 용량은 가져오지 못할 수 있습니다.",
+    storageEstimateNote: "※ 용량은 브라우저가 제공하는 예상치입니다. 개별 저장 위치의 한도는 가져오지 못할 수 있습니다.",
 
     /* =====================
-       저장 용량 세부 내역
+       保存容量の内訳
     ===================== */
 
-    storageKeyMain: "앱 주요 데이터",
+    storageKeyMain: "앱 메인 데이터",
     storageKeyChildren: "가족 및 자녀 관련 데이터",
     storageKeyChildrenSelected: "선택된 가족 정보",
     storageKeyAnniversary: "기념일 색상 기록",
@@ -86,11 +87,11 @@ window.OSHI_DICTIONARIES.ko = {
     storageKeyTheme: "배경 테마",
     storageKeyLastPage: "마지막으로 연 페이지",
     storageKeyLastPlannerDate: "마지막으로 연 다이어리 날짜",
-    storageItemDescription: "앱의 기능 및 화면 표시에 사용되는 저장 정보",
+    storageItemDescription: "앱의 작동 및 표시에 사용하는 저장 정보",
     storageDataEvents: "일정 및 스케줄",
     storageDataOshis: "최애 정보",
     storageDataOshiDetails: "최애 상세 정보",
-    storageDataMoney: "가계 및 최애 활동 관련 금전",
+    storageDataMoney: "가계 및 팬 활동 지출",
     storageDataSettings: "앱 설정",
     storageDataFamilySchedule: "가족 스케줄",
     storageDataCategories: "일정 카테고리",
@@ -101,16 +102,16 @@ window.OSHI_DICTIONARIES.ko = {
     storageDataGames: "경기 관련 데이터",
     storageDataChildren: "가족 및 자녀 관련 데이터",
     storageNoSavedData: "저장된 데이터가 없습니다.",
-    storageMainDataDescription: "주요 데이터에 포함된 저장 정보",
+    storageMainDataDescription: "메인 데이터에 포함된 저장 정보",
     storageMediaDatabaseDescription: "사진 및 동영상 등의 미디어 저장용 데이터베이스",
     storageIndexedStoreDescription: "IndexedDB 저장 영역",
     storageEstimateDisclaimer: "※ 데이터베이스 내부 값을 바탕으로 계산한 예상 크기입니다. 브라우저가 관리하는 실제 사용량과 다를 수 있습니다.",
     storageDatabaseListUnavailable: "이 브라우저에서는 데이터베이스 목록을 가져올 수 없습니다.",
-    storageDatabaseNotFound: "사진 및 동영상용 데이터베이스를 찾을 수 없습니다.",
-    storageDatabaseDetailsUnavailable: "IndexedDB 세부 정보를 가져오지 못했습니다.",
+    storageDatabaseNotFound: "사진 및 동영상 데이터베이스를 찾을 수 없습니다.",
+    storageDatabaseDetailsUnavailable: "IndexedDB 상세 정보를 가져오지 못했습니다.",
 
     /* =====================
-       홈 화면
+       ホーム画面
     ===================== */
 
     noMatchingEvents: "해당하는 일정이 없습니다",
@@ -121,18 +122,18 @@ window.OSHI_DICTIONARIES.ko = {
     countdownUntil: "{date}까지",
 
     /* =====================
-       index.html 고정 표시
+       index.html 固定表示
     ===================== */
 
     lineTitle: "외부 브라우저에서 열어 주세요",
-    lineDescription: "LINE 앱 내부에서는 저장 내용이나 업데이트 내용이 정상적으로 반영되지 않을 수 있습니다. 오시 활동 다이어리를 이용할 때는 외부 브라우저에서 열어 주세요.",
+    lineDescription: "LINE 앱 내에서는 저장 내용이나 업데이트 내용이 정상적으로 반영되지 않을 수 있습니다. 오시 활동 다이어리를 이용할 때는 외부 브라우저에서 열어 주세요.",
     openExternalBrowser: "외부 브라우저에서 열기",
-    lineHelp: "버튼으로 열리지 않으면 LINE 메뉴에서 '브라우저에서 열기'를 선택해 주세요.",
+    lineHelp: "버튼으로 열리지 않는 경우 LINE 메뉴에서 '브라우저에서 열기'를 선택해 주세요.",
     languageSelect: "언어 선택",
     menuAria: "메뉴",
 
     /* =====================
-       일정 추가
+       予定追加
     ===================== */
 
     eventAddTitle: "일정 추가",
@@ -147,7 +148,7 @@ window.OSHI_DICTIONARIES.ko = {
     startTime: "시작 시간",
     endTime: "종료 시간",
     repeat: "반복",
-    repeatNone: "반복 없음",
+    repeatNone: "반복 안 함",
     repeatDaily: "매일",
     repeatWeekly: "매주",
     repeatMonthly: "매월",
@@ -158,11 +159,11 @@ window.OSHI_DICTIONARIES.ko = {
     unitWeek: "주마다",
     unitMonth: "개월마다",
     unitYear: "년마다",
-    monthlyRule: "매월 지정",
+    monthlyRule: "매월 반복 설정",
     sameDate: "같은 날짜",
     nthWeekday: "몇 번째 요일",
     lastWeekday: "마지막 요일",
-    whichWeek: "몇 주차",
+    whichWeek: "몇째 주",
     week1: "첫째",
     week2: "둘째",
     week3: "셋째",
@@ -176,10 +177,10 @@ window.OSHI_DICTIONARIES.ko = {
     thursday: "목요일",
     friday: "금요일",
     saturday: "토요일",
-    repeatEndCondition: "반복 종료 조건",
+    repeatEndCondition: "종료 조건",
     noEndDate: "종료일 없음",
-    untilDate: "지정 날짜까지",
-    untilCount: "지정 횟수까지",
+    untilDate: "지정한 날짜까지",
+    untilCount: "지정한 횟수까지",
     endDate: "종료일",
     repeatCount: "반복 횟수",
     meetingTime: "만나는 시간",
@@ -195,38 +196,39 @@ window.OSHI_DICTIONARIES.ko = {
     addChecklistItem: "➕ 추가",
 
     /* =====================
-       이벤트 상세 / 정렬
+       イベント詳細・並び替え
     ===================== */
 
     eventDetails: "이벤트 상세",
     notRegistered: "아직 등록되지 않았습니다",
     templateEditor: "준비물 템플릿",
     newFirst: "최신순",
-    oldFirst: "오래된 순",
+    oldFirst: "오래된순",
     favoriteNew: "즐겨찾기순 (최신순)",
-    favoriteOld: "즐겨찾기순 (오래된 순)",
+    favoriteOld: "즐겨찾기순 (오래된순)",
     freeOrder: "자유 정렬",
     photoSortClose: "닫기",
 
+    // dic-ja.js
     mapUrlPlaceholder: "Google 지도 URL",
     ticketUrlPlaceholder: "티켓 URL",
 
     homeNextSchedule: "⏰ 다음 일정",
     homeTodaySchedule: "📅 오늘의 일정",
-    homeUpcomingEvents: "📌 다가오는 이벤트",
+    homeUpcomingEvents: "📌 가까운 이벤트",
     homeFavoritePhotos: "⭐ 즐겨찾기 사진",
     homePhotoCountUnit: "장",
     homeViewFavoritePhotos: "⭐ 즐겨찾기 사진 보기",
 
     favoritePhotosTitle: "⭐ 즐겨찾기 사진",
-    favoritePhotosDescription: "즐겨찾기에 등록된 사진",
+    favoritePhotosDescription: "즐겨찾기 사진",
     favoritePhotoAdd: "사진 추가",
     favoritePhotoDelete: "사진 삭제",
     favoritePhotoShare: "사진 공유",
     favoritePhotoSort: "사진 정렬",
 
     /* =====================
-       하루 다이어리
+       1日手帳
     ===================== */
 
     plannerTodayMemory: "📝 오늘의 추억",
@@ -241,43 +243,40 @@ window.OSHI_DICTIONARIES.ko = {
     plannerAdd: "＋ 추가",
     plannerToday: "📅 오늘",
 
-    plannerContinueFromPrevious: "🔁 전날부터 이어지는 일정",
-    plannerContinueToNext: "🔁 다음 날 이후에도 이어지는 일정",
-    plannerCrossesMidnight: "📅 자정을 넘기는 일정",
-    plannerEdit: "✏️ 편집",
+    plannerContinueFromPrevious: "🔁 전날부터 계속",
+    plannerContinueToNext: "🔁 다음 날 이후에도 계속",
+    plannerCrossesMidnight: "📅 날짜를 넘기는 일정",
+    plannerEdit: "✏️ 수정",
     plannerDelete: "🗑️ 삭제",
     plannerCancel: "✖️ 취소",
     plannerNow: "● 현재",
 
     /* =====================
-       일정 공유 정보
+       予定の共有情報
     ===================== */
 
     plannerShareSent: "📤 공유 완료",
-    plannerShareRecipients: "👥 공유 대상:",
-    plannerShareDate: "🕒 공유 날짜 및 시간:",
+    plannerShareRecipients: "👥 공유 대상: ",
+    plannerShareDate: "🕒 공유 날짜: ",
     plannerShareReceived: "📥 공유 일정을 가져왔습니다",
-    plannerShareSender: "👤 보낸 사람:",
-    plannerShareReceivedDate: "🕒 받은 날짜 및 시간:",
+    plannerShareSender: "👤 보낸 사람: ",
+    plannerShareReceivedDate: "🕒 받은 날짜: ",
     plannerShareUnknown: "알 수 없음",
 
-    plannerDrawingPlaceholder: "여기에 손글씨 메모 추가",
-    plannerNotePlaceholder: "여기에 메모 추가",
+    plannerDrawingPlaceholder: "여기에 손글씨 메모를 추가하세요",
+    plannerNotePlaceholder: "여기에 메모를 추가하세요",
 
-    /* =====================
-       가족 스케줄
-    ===================== */
-
-    plannerFamilyPremiumOnly: "가족 스케줄은 프리미엄 이상 요금제에서 이용할 수 있습니다.",
+    plannerFamilyPremiumOnly: "가족 스케줄은 프리미엄 이상 플랜에서 이용할 수 있습니다.",
 
     plannerFamilyInvalidDate: "날짜를 YYYY-MM-DD 형식으로 올바르게 입력해 주세요.",
     plannerFamilyInvalidTime: "시간을 HH:MM 형식으로 입력해 주세요.",
     plannerFamilyInvalidName: "지정된 글자 수 이내로 이름을 입력해 주세요.",
     plannerFamilyEndRepeatPrompt: "반복 일정을 종료할 날짜를 입력해 주세요.\n이 날짜 이전의 일정은 유지됩니다.",
     plannerFamilyMaxVisible: "동시에 표시할 수 있는 가족 구성원은 최대 4명입니다.\n먼저 다른 구성원의 표시를 OFF로 설정해 주세요.",
-    plannerFamilyArchiveConfirm: "{name}님을 보관 처리할까요?\n\n일정, 반복 설정 및 예외는 삭제되지 않습니다.\n과거 일정은 해당 날짜를 열어 계속 확인할 수 있습니다.\n보관 목록에서 복원할 수도 있습니다.\n\n※ 보관 처리해도 등록 가능 인원은 늘어나지 않습니다.",
-    plannerFamilyRestoreConfirm: "{name}님을 등록 상태로 복원할까요?\n이전 일정, 반복 설정 및 예외도 계속 이용할 수 있습니다.\n\n복원 후 표시 설정은 OFF입니다. 필요한 경우 ON으로 변경해 주세요.",
-    plannerFamilyPermanentDeleteConfirm: "{name}님을 완전히 삭제할까요?\n\n삭제되는 데이터:\n・가족 구성원 정보\n・일회성 일정: {events}건\n・반복 일정: {rules}건\n・날짜별 예외: {exceptions}건\n\n이 작업은 취소할 수 없습니다.\n삭제한 데이터는 복원할 수 없습니다.\n\n보관 처리와 달리 관련 데이터도 모두 삭제됩니다.\n정말 완전히 삭제할까요?",
+    plannerFamilyArchiveConfirm: "{name}님을 보관 처리할까요?\n\n일정, 반복 설정 및 예외는 삭제되지 않습니다.\n해당 날짜를 열면 과거 일정을 계속 확인할 수 있습니다.\n보관 목록에서 복원할 수도 있습니다.\n\n※ 보관 처리해도 등록 가능 인원은 늘어나지 않습니다.",
+
+    plannerFamilyRestoreConfirm: "{name}님을 등록 상태로 복원할까요?\n이전 일정, 반복 설정 및 예외도 계속 이용할 수 있습니다.\n\n복원 후 표시는 OFF 상태입니다. 필요하면 ON으로 변경해 주세요.",
+    plannerFamilyPermanentDeleteConfirm: "\"{name}\"님을 완전히 삭제할까요?\n\n삭제되는 데이터:\n・가족 구성원 정보\n・일회성 일정: {events}건\n・반복 일정: {rules}건\n・날짜별 예외: {exceptions}건\n\n이 작업은 취소할 수 없습니다.\n삭제한 데이터는 복원할 수 없습니다.\n\n보관 처리와 달리 관련 데이터도 모두 삭제됩니다.\n정말 완전히 삭제할까요?",
     plannerFamilyMemberScheduleTitle: "{name}님의 일정",
     plannerFamilyAddEvent: "일회성 일정 추가",
     plannerFamilyAddRule: "반복 일정 추가",
@@ -288,37 +287,37 @@ window.OSHI_DICTIONARIES.ko = {
     plannerFamilyEnd: "종료",
     plannerFamilySingle: "일회성",
     plannerFamilyRecurring: "반복",
-    plannerFamilyEdit: "편집",
+    plannerFamilyEdit: "수정",
     plannerFamilyDelete: "삭제",
     plannerFamilyEventCounts: "표시: 일회성 {events}/20건 · 반복 {rules}/10종류",
 
-    plannerFamilyEditEventTitle: "일회성 일정 편집",
+    plannerFamilyEditEventTitle: "일회성 일정 수정",
     plannerFamilyStartDate: "시작일",
     plannerFamilyStartTime: "시작 시간",
     plannerFamilyEndDate: "종료일",
     plannerFamilyEndTime: "종료 시간",
-    plannerFamilyEventTitleLabel: "일정 이름 (1~5자)",
+    plannerFamilyEventTitleLabel: "일정 이름 (1~5글자)",
     plannerFamilyExamplePiano: "예: 피아노",
     plannerFamilyEnterValidStartEndDates: "시작일과 종료일을 올바르게 입력해 주세요.",
-    plannerFamilyEndDateAfterStart: "종료일은 시작일과 같거나 그 이후여야 합니다.",
+    plannerFamilyEndDateAfterStart: "종료일은 시작일 이후로 설정해 주세요.",
     plannerFamilyEnterValidTimes: "시작 및 종료 시간을 올바르게 입력해 주세요.",
-    plannerFamilyEndAfterStart: "종료 날짜와 시간은 시작 날짜와 시간보다 늦어야 합니다.",
-    plannerFamilyEventTitleLengthError: "일정 이름은 1~5자로 입력해 주세요.",
+    plannerFamilyEndAfterStart: "종료 날짜와 시간은 시작 날짜와 시간보다 뒤여야 합니다.",
+    plannerFamilyEventTitleLengthError: "일정 이름은 1~5글자로 입력해 주세요.",
     plannerFamilyTimeOverlap: "해당 시간에는 다른 일정이 이미 등록되어 있습니다.",
-    plannerFamilyDeleteEventConfirm: "\"{title}\" 일정을 삭제할까요?",
+    plannerFamilyDeleteEventConfirm: "\"{title}\"을(를) 삭제할까요?",
 
-    plannerFamilyEditRuleTitle: "반복 일정 편집",
-    plannerFamilyEffectiveFrom: "변경 적용 시작일",
+    plannerFamilyEditRuleTitle: "반복 일정 수정",
+    plannerFamilyEffectiveFrom: "변경 적용일",
     plannerFamilyRepeatEndDate: "반복 종료일",
     plannerFamilyRepeatWeekdays: "반복 요일",
     plannerFamilySelectChangedWeekdays: "변경할 요일을 선택해 주세요.",
     plannerFamilyInvalidEffectivePeriod: "변경 적용일과 종료일을 올바르게 입력해 주세요.",
     plannerFamilySelectAtLeastOneWeekday: "반복할 요일을 하나 이상 선택해 주세요.",
     plannerFamilyEndTimeAfterStart: "종료 시간은 시작 시간보다 늦어야 합니다.",
-    plannerFamilyDeleteRuleConfirm: "\"{title}\" 반복 일정을 {date}부터 종료할까요?",
+    plannerFamilyDeleteRuleConfirm: "{date}부터 \"{title}\"의 반복을 종료할까요?",
 
     /* =====================
-       가족 스케줄: 추가 번역
+       家族スケジュール：追加翻訳
     ===================== */
 
     plannerFamilyPermanentDeleteSuccess: "{name}님과 관련 데이터를 완전히 삭제했습니다.",
@@ -326,16 +325,16 @@ window.OSHI_DICTIONARIES.ko = {
     plannerFamilyBulkDeleteButton: "🗑️ 기간을 지정하여 일괄 삭제",
     plannerFamilyClose: "닫기",
     plannerFamilyEventDetailTitle: "가족 일정",
-    plannerFamilyArchivedLabel: " (보관됨)",
-    plannerFamilyStartDatePrefix: "시작일:",
-    plannerFamilyEndDatePrefix: "종료일:",
-    plannerFamilyStartTimePrefix: "시작:",
-    plannerFamilyEndTimePrefix: "종료:",
-    plannerFamilyEditRecurringSettings: "반복 설정 변경",
+    plannerFamilyArchivedLabel: "(보관됨)",
+    plannerFamilyStartDatePrefix: "시작일: ",
+    plannerFamilyEndDatePrefix: "종료일: ",
+    plannerFamilyStartTimePrefix: "시작: ",
+    plannerFamilyEndTimePrefix: "종료: ",
+    plannerFamilyEditRecurringSettings: "반복 설정 수정",
     plannerFamilySkipThisOccurrence: "이 날짜만 취소",
-    plannerFamilySkipOccurrenceConfirm: "{date}의 \"{title}\" 일정만 취소할까요?",
-    plannerFamilyEndRecurringFromHere: "이 날짜 이후 반복 종료",
-    plannerFamilyArchivedViewNote: "이 구성원은 보관 처리되어 과거 일정을 확인할 수 있습니다.",
+    plannerFamilySkipOccurrenceConfirm: "{date}의 \"{title}\"만 취소할까요?",
+    plannerFamilyEndRecurringFromHere: "이 날짜 이후의 반복 종료",
+    plannerFamilyArchivedViewNote: "이 구성원은 보관 처리되어 과거 일정만 확인할 수 있습니다.",
     plannerFamilySave: "저장",
     plannerFamilyCancel: "취소",
     plannerFamilyWeekdaySun: "일",
@@ -346,32 +345,32 @@ window.OSHI_DICTIONARIES.ko = {
     plannerFamilyWeekdayFri: "금",
     plannerFamilyWeekdaySat: "토",
     plannerFamilyActiveMemberCount: "등록 중: {active}명",
-    plannerFamilyTotalMemberCount: "전체 등록: {total}/{max}명",
-    plannerFamilyOverLimitWarning: "등록 인원이 8명을 초과했습니다. 기존 일정은 계속 이용할 수 있지만 새 가족 구성원을 추가할 수 없습니다. 등록 가능 인원을 확보하려면 보관이 아닌 완전 삭제가 필요합니다.",
+    plannerFamilyTotalMemberCount: "총 등록: {total}/{max}명",
+    plannerFamilyOverLimitWarning: "등록 인원이 8명을 초과했습니다. 기존 일정은 그대로 이용할 수 있지만 새 가족 구성원을 추가할 수 없습니다. 등록 가능 인원을 확보하려면 보관이 아닌 완전 삭제가 필요합니다.",
     plannerFamilyNoActiveMembers: "등록 중인 가족 구성원이 없습니다.",
     plannerFamilyArchive: "보관",
     plannerFamilyPermanentDelete: "완전 삭제",
     plannerFamilyTurnDisplayOff: "표시 OFF",
     plannerFamilyTurnDisplayOn: "표시 ON",
-    plannerFamilyArchiveHeading: "보관 목록 ({count}명)",
+    plannerFamilyArchiveHeading: "보관 ({count}명)",
     plannerFamilyNoArchivedMembers: "보관된 구성원이 없습니다.",
-    plannerFamilyArchiveDate: "보관 날짜:",
+    plannerFamilyArchiveDate: "보관 날짜: ",
     plannerFamilyRestore: "↩️ 복원",
     plannerFamilyRestoreToActive: "등록 상태로 복원",
-    plannerFamilyAddMemberLimitReached: "보관된 구성원을 포함하여 최대 8명까지 등록할 수 있습니다. 완전히 삭제하면 새로 등록할 수 있습니다.",
+    plannerFamilyAddMemberLimitReached: "보관된 구성원을 포함해 최대 8명까지 등록할 수 있습니다. 새로 등록하려면 기존 구성원을 완전히 삭제해 주세요.",
     plannerFamilyAddMember: "가족 추가",
     plannerFamilyManageTitle: "가족 관리",
 
-    plannerFamilyManageDescription: "가족 이름, 아이콘 및 표시 설정을 관리할 수 있습니다. 보관된 구성원의 일정은 삭제되지 않습니다. 등록 가능 인원을 확보하려면 완전히 삭제해 주세요.",
-    plannerFamilyMemberLimitReached: "보관된 구성원을 포함하여 가족 구성원은 최대 8명까지 등록할 수 있습니다.",
-    plannerFamilyMemberLimitHint: "보관 처리해도 등록 가능 인원은 늘어나지 않습니다. 등록 가능 인원을 확보하려면 필요 없는 구성원을 완전히 삭제해 주세요.",
+    plannerFamilyManageDescription: "가족의 이름, 아이콘 및 표시 설정을 관리할 수 있습니다. 보관된 구성원의 일정은 삭제되지 않습니다. 등록 가능 인원을 확보하려면 완전히 삭제해 주세요.",
+    plannerFamilyMemberLimitReached: "보관된 구성원을 포함해 가족 구성원은 최대 8명까지 등록할 수 있습니다.",
+    plannerFamilyMemberLimitHint: "보관해도 등록 가능 인원은 늘어나지 않습니다. 등록 가능 인원을 확보하려면 필요 없는 구성원을 완전히 삭제해 주세요.",
     plannerFamilyAddMemberTitle: "가족 추가",
-    plannerFamilyEditMemberTitle: "가족 정보 편집",
-    plannerFamilyNameLengthLabel: "이름 (1~3자)",
+    plannerFamilyEditMemberTitle: "가족 정보 수정",
+    plannerFamilyNameLengthLabel: "이름 (1~3글자)",
     plannerFamilyIconLabel: "아이콘",
-    plannerFamilyExampleName: "예: 철수",
+    plannerFamilyExampleName: "예: 타로",
     plannerFamilyExampleGirl: "예: 👧",
-    plannerFamilyNameLengthError: "이름은 1~3자로 입력해 주세요.",
+    plannerFamilyNameLengthError: "이름은 1~3글자로 입력해 주세요.",
     plannerFamilyIconRequired: "아이콘을 입력해 주세요.",
     plannerFamilyAddEventTitle: "{name}: 일정 추가",
     plannerFamilyAddRuleTitle: "{name}: 반복 일정",
@@ -389,22 +388,22 @@ window.OSHI_DICTIONARIES.ko = {
     plannerFamilyBulkDeleteCount: "대상: 일회성 {events}건 / 반복 {occurrences}회",
     plannerFamilyInvalidDateRangeAlert: "시작일과 종료일을 올바르게 선택해 주세요.",
     plannerFamilyNoMatchingEvents: "지정한 조건에 해당하는 일정이 없습니다.",
-    plannerFamilyBulkDeleteReview: "삭제할 일정을 확인해 주세요.",
+    plannerFamilyBulkDeleteReview: "삭제할 대상을 확인해 주세요.",
     plannerFamilyTargetNone: "대상 없음",
-    plannerFamilyPeriodLabel: "기간:",
+    plannerFamilyPeriodLabel: "기간: ",
     plannerFamilySingleEventCount: "일회성 일정: {count}건",
     plannerFamilyRecurringOccurrenceCount: "반복 일정 발생 횟수: {count}회",
-    plannerFamilyBulkDeleteRecurringNote: "반복 설정 자체는 유지되며 지정한 기간 내의 일정만 취소됩니다.",
+    plannerFamilyBulkDeleteRecurringNote: "반복 설정 자체는 유지하고, 선택한 기간 내에 발생하는 일정만 취소합니다.",
     plannerFamilyBulkDeleteAskExecute: "이 내용으로 실행할까요?",
     plannerFamilyBulkDeleteComplete: "일괄 삭제가 완료되었습니다.",
-    plannerFamilyBulkDeleteSingleResult: "일회성 일정: {count}건 삭제",
-    plannerFamilyBulkDeleteRecurringResult: "반복 일정: {count}회 취소",
+    plannerFamilyBulkDeleteSingleResult: "일회성 일정 {count}건 삭제",
+    plannerFamilyBulkDeleteRecurringResult: "반복 일정 {count}회 취소",
     plannerFamilyArchivedPastEvents: "보관된 구성원 및 과거 일정",
     plannerFamilyEventAriaLabel: "{title}, {date}, {start}~{end}",
     plannerFamilyEventTooltip: "{title} {start}~{end}",
 
     /* =====================
-       하루 다이어리: 추가 / 공유 / 메모
+       1日手帳：追加・共有・メモ
     ===================== */
 
     plannerAddMenuTitle: "＋ 추가할 항목",
@@ -432,37 +431,37 @@ window.OSHI_DICTIONARIES.ko = {
 
     plannerNoteTextTitle: "📝 자유 메모",
     plannerNoteDrawingTitle: "✍️ 손글씨 메모",
-    plannerNoteSelectEdit: "메모를 선택하세요. 다시 탭하면 편집할 수 있습니다.",
+    plannerNoteSelectEdit: "메모를 선택하세요. 다시 탭하면 수정할 수 있습니다.",
     plannerNoteResize: "메모 크기 변경",
     plannerNoteRotate: "메모 회전",
     plannerNoteDeleteConfirm: "이 메모를 삭제할까요?",
-    plannerNoteNotFound: "편집할 메모를 찾을 수 없습니다.",
+    plannerNoteNotFound: "수정할 메모를 찾을 수 없습니다.",
     plannerNoteRotateSaveFailed: "메모 회전을 저장하지 못했습니다.",
     plannerNoteResizeSaveFailed: "메모 크기를 저장하지 못했습니다.",
     plannerNoteSaveFailed: "메모를 저장하지 못했습니다.",
 
     /* =====================
-       하루 다이어리: 공유 / 손글씨 도구
+       1日手帳：共有・手書きツール
     ===================== */
 
     plannerShareModalMissing: "공유 설정 화면을 찾을 수 없습니다.",
-    plannerShareFamilyLaneRequired: "이미지에 가족 일정을 포함하려면 먼저 하루 다이어리에서 가족 레인을 표시한 다음 다시 '공유'를 눌러 주세요.",
-    plannerSharePersonalLaneRequired: "개인 일정만 이미지로 만들려면 먼저 하루 다이어리에서 가족 레인을 숨긴 다음 다시 '공유'를 눌러 주세요.",
+    plannerShareFamilyLaneRequired: "이미지에 가족 일정을 포함하려면 먼저 하루 다이어리에서 가족 레인을 표시한 다음 '공유'를 다시 눌러 주세요.",
+    plannerSharePersonalLaneRequired: "개인 일정만 이미지로 만들려면 먼저 하루 다이어리에서 가족 레인을 숨긴 다음 '공유'를 다시 눌러 주세요.",
 
-    plannerDrawingTimelineMissing: "시간 축을 표시할 수 없습니다.",
+    plannerDrawingTimelineMissing: "시간 표시줄을 표시할 수 없습니다.",
     plannerDrawingDateMissing: "손글씨를 작성할 날짜를 확인할 수 없습니다.",
 
     plannerDrawingColor: "색상",
     plannerDrawingLineWidth: "선 굵기",
     plannerDrawingMedium: "중간",
 
-    plannerDrawingClearAll: "전체 삭제",
+    plannerDrawingClearAll: "모두 지우기",
     plannerDrawingClearConfirm: "그린 선을 모두 지울까요?",
     plannerDrawingExitConfirm: "저장하지 않고 종료할까요?",
-    plannerDrawingNoStrokes: "선을 그린 후 저장해 주세요.",
+    plannerDrawingNoStrokes: "저장하기 전에 선을 그려 주세요.",
 
     /* =====================
-       공통 모달
+       共通モーダル
     ===================== */
 
     numberInputTitle: "숫자 입력",
@@ -471,7 +470,7 @@ window.OSHI_DICTIONARIES.ko = {
 
     recurringDeleteTitle: "🔁 반복 일정 삭제",
     recurringDeleteOne: "이 날짜만 삭제",
-    recurringDeleteAll: "반복 일정 모두 삭제",
+    recurringDeleteAll: "반복 일정 전체 삭제",
     recurringDeleteCancel: "취소",
 
     plannerNoteTitle: "📝 자유 메모",
@@ -482,7 +481,7 @@ window.OSHI_DICTIONARIES.ko = {
     plannerNoteFontSystem: "시스템 기본",
     plannerNoteFontRounded: "둥근 고딕체",
     plannerNoteFontMono: "고정폭 글꼴",
-    plannerNoteFontCursive: "손글씨체",
+    plannerNoteFontCursive: "손글씨 스타일",
     plannerNoteFontFantasy: "장식 글꼴",
 
     plannerNoteTextColor: "글자 색상",
@@ -499,15 +498,15 @@ window.OSHI_DICTIONARIES.ko = {
     plannerNoteColorBrown: "갈색",
     plannerNoteColorLightBlue: "하늘색",
     plannerNoteColorIndigo: "남색",
-    plannerNoteColorLime: "연두색",
+    plannerNoteColorLime: "연두",
     plannerNoteColorBlueGray: "청회색",
 
-    plannerNoteColorLightPink: "연분홍",
+    plannerNoteColorLightPink: "연한 분홍",
     plannerNoteColorCream: "크림색",
     plannerNoteColorYellow: "노랑",
     plannerNoteColorLightGreen: "연한 초록",
     plannerNoteColorLightBlueBg: "연한 파랑",
-    plannerNoteColorLightPurple: "연보라",
+    plannerNoteColorLightPurple: "연한 보라",
     plannerNoteColorSakura: "벚꽃색",
     plannerNoteColorSky: "하늘색",
     plannerNoteColorMint: "민트",
@@ -519,16 +518,16 @@ window.OSHI_DICTIONARIES.ko = {
     plannerNoteBorderBrightBlue: "밝은 파랑",
 
     plannerNoteBorderStyle: "테두리 종류",
-    plannerNoteBorderSolid: "실선",
+    plannerNoteBorderSolid: "일반",
     plannerNoteBorderDashed: "파선",
     plannerNoteBorderDotted: "점선",
     plannerNoteBorderThick: "굵은 테두리",
     plannerNoteBorderDouble: "이중선",
-    plannerNoteBorderWavy: "물결선",
+    plannerNoteBorderWavy: "물결무늬",
     plannerNoteBorderZigzag: "지그재그",
     plannerNoteBorderCloud: "구름 모양",
 
-    plannerNotePreview: "미리 보기",
+    plannerNotePreview: "미리보기",
     plannerNotePreviewSample: "메모 예시 ♡",
 
     plannerDrawingPenColor: "펜 색상",
@@ -541,7 +540,7 @@ window.OSHI_DICTIONARIES.ko = {
     plannerDrawingEraser: "지우개",
     plannerDrawingUndo: "실행 취소",
     plannerDrawingRedo: "다시 실행",
-    plannerDrawingClear: "전체 삭제",
+    plannerDrawingClear: "모두 지우기",
     plannerDrawingCanvas: "손글씨 메모 그리기 영역",
     plannerDrawingHelp: "손가락이나 펜으로 자유롭게 쓸 수 있습니다.",
 
@@ -552,10 +551,10 @@ window.OSHI_DICTIONARIES.ko = {
     numberInputSave: "저장",
 
     /* =====================
-       캘린더
+       カレンダー
     ===================== */
 
-    calendarTitle: "📅캘린더",
+    calendarTitle: "📅 캘린더",
     calendarChildren: "어린이 캘린더",
     calendarHealth: "건강 관리",
     calendarSports: "스포츠 캘린더",
@@ -583,7 +582,7 @@ window.OSHI_DICTIONARIES.ko = {
     month12: "12월",
 
     calendarAddEvent: "일정 추가",
-    calendarEditEvent: "일정 편집",
+    calendarEditEvent: "일정 수정",
     calendarCopyEvent: "일정 복사",
     calendarDeleteEvent: "일정 삭제",
     calendarClose: "닫기",
@@ -596,7 +595,7 @@ window.OSHI_DICTIONARIES.ko = {
     calendarCopy: "복사",
 
     /* =====================
-       캘린더: 일정 공유
+       カレンダー：予定共有
     ===================== */
 
     calendarShareTitle: "📤 일정 공유",
@@ -618,9 +617,9 @@ window.OSHI_DICTIONARIES.ko = {
     calendarSelectAll: "모두 선택",
     calendarNoShareEvents: "공유할 수 있는 일정이 없습니다",
 
-    eventShareEmpty: "선택한 기간에 공유할 수 있는 일정이 없습니다.",
+    eventShareEmpty: "지정한 기간에 공유할 수 있는 일정이 없습니다",
     calendarShareRecipients: "👥 공유 대상",
-    calendarRecipientsHelp: "여러 명에게 보낼 경우 쉼표(,)로 구분해 입력해 주세요. 일본어 쉼표를 입력해도 자동으로 변환됩니다.",
+    calendarRecipientsHelp: "여러 명에게 보낼 경우 ','로 구분해 입력해 주세요. '、'를 입력해도 자동으로 ','로 변환됩니다.",
     calendarRecipientsPlaceholder: "공유 대상 입력",
 
     calendarSender: "👤 보낸 사람",
@@ -636,11 +635,11 @@ window.OSHI_DICTIONARIES.ko = {
 
     calendarAboutSharing: "ℹ️ 공유 안내",
     calendarSharingNote1: "공유한 일정에는 공유 대상과 공유 날짜 및 시간이 기록됩니다.",
-    calendarSharingNote2: "받은 사람이 일정을 가져오면 보낸 사람과 수신 날짜 및 시간도 기록됩니다.",
-    calendarSharingNote3: "'앞으로 3개월'과 같은 기간을 지정하면 해당 기간의 일정만 공유할 수 있습니다.",
+    calendarSharingNote2: "받은 사람이 일정을 가져오면 보낸 사람과 받은 날짜 및 시간도 기록됩니다.",
+    calendarSharingNote3: "'앞으로 3개월' 등의 기간을 지정하면 해당 기간의 일정만 공유할 수 있습니다.",
 
     /* =====================
-       캘린더: 일정 가져오기
+       カレンダー：予定取込
     ===================== */
 
     calendarImportTitle: "📥 일정 가져오기",
@@ -655,42 +654,624 @@ window.OSHI_DICTIONARIES.ko = {
 
     calendarAboutImport: "ℹ️ 일정 가져오기 안내",
     calendarImportNote1: "이미 등록된 일정은 자동으로 중복 확인됩니다.",
-    calendarImportNote2: "이용 중인 요금제의 일정 상한을 초과하면 상한까지 가져옵니다.",
-    calendarImportNote3: "가져오지 못한 일정은 요금제 변경 후 같은 공유 파일에서 다시 가져올 수 있습니다.",
+    calendarImportNote2: "플랜의 일정 한도를 초과하는 경우 한도까지 가져옵니다.",
+    calendarImportNote3: "가져오지 못한 일정은 플랜 변경 후 동일한 공유 파일에서 다시 가져올 수 있습니다.",
 
     /* =====================
-       캘린더: JavaScript 메시지
+       カレンダー：JavaScript用
     ===================== */
 
-    calendarImportPlanUnavailable: "요금제 정보를 확인할 수 없습니다.",
-    calendarImportPremiumNotice: "🔒 <strong>일정 가져오기는 유료 요금제 전용 기능입니다.</strong><br>프리미엄 이상의 요금제에서 이용할 수 있습니다.",
-    calendarImportPlanAvailable: "이 요금제에서 일정을 가져올 수 있습니다.",
+    calendarImportPlanUnavailable: "플랜 정보를 확인할 수 없습니다.",
+    calendarImportPremiumNotice: "🔒 <strong>일정 가져오기는 유료 플랜 전용 기능입니다.</strong><br>프리미엄 이상 플랜에서 이용할 수 있습니다.",
+    calendarImportPlanAvailable: "{plan} 플랜으로 일정을 가져올 수 있습니다.",
     calendarImportFileReadError: "공유 파일을 읽을 수 없습니다.\n\n오시 활동 다이어리에서 만든 공유 파일인지 확인해 주세요.",
     calendarImportReadError: "파일을 읽을 수 없습니다.",
     calendarImportUnknown: "알 수 없음",
     calendarImportDefaultEvent: "일정",
     calendarImportDuplicateWarning: "⚠️ 이미 등록되어 있습니다",
-    calendarImportCount: "{count}개의 일정을 가져옵니다",
+    calendarImportCount: "{count}건의 일정을 가져옵니다",
     calendarImportNothingToImport: "가져올 일정이 없습니다.",
-    calendarImportPremiumRequired: "🔒 일정 가져오기는 프리미엄 이상 요금제에서 이용할 수 있습니다.",
+    calendarImportPremiumRequired: "🔒 일정 가져오기는 프리미엄 이상 플랜에서 이용할 수 있습니다.",
     calendarImportSelectRequired: "가져올 일정을 선택해 주세요.",
     calendarImportAlreadyRegistered: "선택한 일정은 이미 등록되어 있습니다.",
-    calendarImportLimitReached: "{plan} 요금제의 일정 상한에 도달했습니다.\n\n현재 일정 수: {currentCount}건\n상한: {limit}건",
-    calendarImportPartialResult: "상한에 도달하여 선택한 {originalSelectedCount}건 중 {importedCount}건만 가져왔습니다.\n\n현재 일정 수: {currentCount}건\n상한: {limit}건",
+    calendarImportLimitReached: "{plan} 플랜의 일정 한도에 도달했습니다.\n\n현재 일정 수: {currentCount}건\n한도: {limit}건",
+    calendarImportPartialResult: "한도에 도달하여 선택한 {originalSelectedCount}건 중 {importedCount}건만 가져왔습니다.\n\n현재 일정 수: {currentCount}건\n한도: {limit}건",
     calendarImportSuccess: "{count}건의 일정을 가져왔습니다.",
 
-
-    eventShareSelectPrompt: "일정을 선택해 주세요.",
-eventDefaultTitle: "일정",
-eventShareSummaryCount: "{count}개의 일정을 공유합니다.",
-
-
-
+    eventShareSelectPrompt: "일정을 선택해 주세요",
+    eventDefaultTitle: "일정",
+    eventShareSummaryCount: "{count}건의 일정을 공유합니다.",
 
     /* =====================
-       기타
+       設定画面
     ===================== */
 
-    externalBrowserFailed: "외부 브라우저를 열 수 없습니다.\n\nLINE 메뉴에서 '브라우저에서 열기'를 선택해 주세요.",
+    settingsTitle: "설정",
+
+    settingsPlan: "플랜",
+    settingsPlanFree: "무료",
+    settingsPlanPremium: "프리미엄",
+    settingsPlanVip: "VIP",
+    settingsPlanCurrent: "현재",
+    settingsPlanUnlimited: "플랜입니다 (일정 무제한 · 최애 무제한)",
+    settingsPlanLimitedStart: "플랜입니다 (일정 ",
+    settingsPlanEventUnit: "건 · 최애 ",
+    settingsPlanOshiUnit: "건)",
+
+    settingsPlanUnlimitedLabel: "무제한",
+    settingsPlanPrice: "요금: ",
+    settingsPlanCurrency: "엔",
+    settingsPlanPeriod: " / 30일",
+    settingsPlanEvents: "일정: ",
+    settingsPlanOshi: "최애: ",
+    settingsPlanCurrentlyUsing: "현재 이용 중",
+    settingsPlanView: "이 플랜 보기",
+
+    settingsPlanCountUnit: "건",
+
+    settingsDataReset: "🗑️ 전체 데이터 초기화",
+    settingsDataResetDescription: "오시 활동 다이어리의 저장 데이터를 초기 상태로 되돌립니다.",
+    settingsDataResetNote: "※ 현재는 1단계 초기화입니다.",
+
+    settingsBackgroundTheme: "배경 테마",
+    settingsCurrentTheme: "현재: ",
+    settingsThemeBasic: "⚪ Basic",
+    settingsThemePink: "🩷 Pink",
+    settingsThemeBlue: "💙 Blue",
+    settingsThemePurple: "💜 Purple",
+    settingsThemeGreen: "💚 Green",
+    settingsThemeOrange: "🧡 Orange",
+    settingsThemeLove: "💕 사랑",
+    settingsThemeSpace: "🌌 우주",
+    settingsThemeDreamyStar: "🌌 드리미 별하늘",
+
+    settingsPageBackground: "🎨 페이지별 배경 디자인",
+    settingsPageBackgroundDescription: "페이지마다 원하는 배경을 선택할 수 있습니다. 일괄 설정하면 5개 페이지 모두에 같은 배경이 적용됩니다.",
+    settingsPageHome: "🏠 홈",
+    settingsPagePlanner: "📖 하루 다이어리",
+    settingsPageCalendar: "🗓️ 캘린더",
+    settingsPageOshi: "💖 최애",
+    settingsPageMoney: "💰 머니",
+    settingsBackgroundCurrentTheme: "현재 테마 배경",
+    settingsBackgroundPastel: "🌸 드리미 파스텔",
+    settingsBackgroundStarry: "🌌 별하늘 판타지",
+    settingsBackgroundBotanical: "🌿 보태니컬",
+    settingsBackgroundPeach: "🍑 피치 로맨스",
+    settingsBackgroundAurora: "🌈 오로라",
+    settingsBackgroundBulkTitle: "✨ 5개 페이지 일괄 설정",
+    settingsBackgroundAllPages: "모든 페이지에 적용할 배경",
+    settingsBackgroundApplyAll: "5개 페이지에 일괄 적용",
+
+    settingsBackgroundSelectRequired: "적용할 배경을 선택해 주세요.",
+    settingsBackgroundApplySuccess: "5개 페이지 모두 \"{name}\"으로 설정했습니다.",
+    settingsBackgroundApplyError: "배경 설정을 저장하지 못했습니다. 다시 시도해 주세요.",
+
+    settingsBackgroundPageApplySuccess: "{page}의 배경을 \"{name}\"으로 설정했습니다.",
+    settingsBackgroundPageApplyError: "배경 설정을 저장하지 못했습니다. 다시 시도해 주세요.",
+
+    settingsAppTitle: "📖 앱 제목",
+    settingsAppTitleDescription: "앱에 표시할 제목을 자유롭게 설정할 수 있습니다.",
+    settingsAppTitlePlaceholder: "예: 오시 활동 다이어리",
+    settingsAppTitleSave: "💾 제목 저장",
+
+    settingsHoliday: "📅 공휴일 설정",
+    settingsHolidayDescription: "공휴일을 표시할 국가 및 지역을 설정합니다.",
+    settingsHolidayCountry: "국가 / 지역",
+    settingsHolidayLoading: "국가 및 지역을 불러오는 중...",
+    settingsHolidayLoadError: "국가 및 지역을 불러오지 못했습니다.",
+
+    settingsAnniversary: "🎂 기념일 및 생일",
+    settingsAnniversaryDescription: "생일이나 기념일을 등록할 수 있습니다.",
+    settingsAnniversaryManage: "🎂 기념일 및 생일 관리",
+    settingsAnniversaryDateRequired: "날짜를 입력해 주세요",
+    settingsAnniversaryTitleRequired: "제목을 입력해 주세요",
+    settingsAnniversaryAddButton: "＋ 기념일 등록",
+    settingsAnniversarySaveButton: "💾 기념일 저장",
+    settingsAnniversaryEmpty: "🎂 등록된 기념일이나 생일이 없습니다",
+    settingsAnniversaryYearly: "🔁 매년",
+    settingsAnniversaryEdit: "수정",
+    settingsAnniversaryVisibility: "표시 / 숨기기",
+    settingsAnniversaryDelete: "삭제",
+    settingsAnniversaryDeleteConfirm: "\"{title}\"을(를) 삭제할까요?",
+
+    settingsAnniversaryColorLightPink: "연한 분홍",
+    settingsAnniversaryColorLightOrange: "연한 주황",
+    settingsAnniversaryColorLightYellow: "연한 노랑",
+    settingsAnniversaryColorLightGreen: "연한 초록",
+    settingsAnniversaryColorLightBlue: "연한 파랑",
+    settingsAnniversaryColorLightPurple: "연한 보라",
+    settingsAnniversaryColorLightPinkPurple: "연한 핑크 퍼플",
+    settingsAnniversaryColorLightCyan: "연한 하늘색",
+
+    settingsAnniversaryColorPink: "분홍",
+    settingsAnniversaryColorOrange: "주황",
+    settingsAnniversaryColorYellow: "노랑",
+    settingsAnniversaryColorGreen: "초록",
+    settingsAnniversaryColorBlue: "파랑",
+    settingsAnniversaryColorPurple: "보라",
+    settingsAnniversaryColorRose: "로즈",
+    settingsAnniversaryColorTurquoise: "터키석",
+
+    settingsAnniversaryColorDarkPink: "진한 분홍",
+    settingsAnniversaryColorDarkOrange: "진한 주황",
+    settingsAnniversaryColorDarkYellow: "진한 노랑",
+    settingsAnniversaryColorDarkGreen: "진한 초록",
+    settingsAnniversaryColorDarkBlue: "진한 파랑",
+    settingsAnniversaryColorDarkPurple: "진한 보라",
+    settingsAnniversaryColorDarkRose: "진한 로즈",
+    settingsAnniversaryColorDarkTurquoise: "진한 터키석",
+
+    settingsAnniversaryColorBeige: "베이지",
+    settingsAnniversaryColorBrown: "갈색",
+    settingsAnniversaryColorGray: "회색",
+    settingsAnniversaryColorDarkGray: "진한 회색",
+    settingsAnniversaryColorWhite: "흰색",
+    settingsAnniversaryColorBlack: "검정",
+    settingsAnniversaryColorSalmon: "연어색",
+    settingsAnniversaryColorGreige: "그레이지",
+
+    settingsAnniversaryColorCustom: "사용자 지정 색상",
+
+    settingsAnniversaryTypeBirthday: "🎂 생일",
+    settingsAnniversaryTypeAnniversary: "💖 기념일",
+    settingsAnniversaryTypeLive: "🎤 공연 기념일",
+    settingsAnniversaryTypeRelease: "📀 발매 기념일",
+    settingsAnniversaryTypeOther: "⭐ 기타",
+
+    settingsAnniversaryBack: "⚙️ 설정으로 돌아가기",
+    settingsAnniversaryNewTitle: "✨ 새로 등록",
+    settingsAnniversaryPageTitle: "🎂 기념일 및 생일",
+
+    settingsAnniversaryDate: "날짜",
+    settingsAnniversaryTitle: "제목",
+    settingsAnniversaryTitlePlaceholder: "예: Ado 생일",
+    settingsAnniversaryType: "종류",
+    settingsAnniversaryColor: "색상",
+
+    settingsAnniversaryRecentColors: "최근 사용한 색상",
+    settingsAnniversaryChooseColor: "색상 선택",
+    settingsAnniversaryMemo: "메모",
+    settingsAnniversaryMemoPlaceholder: "메모가 있으면 입력해 주세요",
+
+    settingsAnniversaryYearlyCheck: "🔁 매년 반복",
+    settingsAnniversaryVisibleCheck: "👁 캘린더 및 하루 다이어리에 표시",
+
+    settingsAnniversaryListTitle: "📋 등록된 항목",
+
+    settingsNotification: "알림 설정",
+    settingsNotificationBefore: "📅 하루 전 알림",
+    settingsNotificationToday: "🔔 당일 알림",
+    settingsNotificationStart: "⏰ 시작 전 알림",
+    settingsNotification5Minutes: "5분 전",
+    settingsNotification10Minutes: "10분 전",
+    settingsNotification15Minutes: "15분 전",
+    settingsNotification30Minutes: "30분 전",
+    settingsNotification1Hour: "1시간 전",
+
+    settingsNotificationStartTitle: "🔔 시작 전 알림",
+    settingsNotificationStartBody: "{title} 일정이 {minutes}분 후 시작됩니다",
+    settingsNotificationTodayTitle: "📅 오늘의 일정",
+    settingsNotificationTodayBody: "{title} 일정은 오늘입니다",
+    settingsNotificationBeforeTitle: "📅 내일의 일정",
+    settingsNotificationBeforeBody: "{title} 일정은 내일입니다",
+
+    settingsNotificationOn: "ON",
+
+    settingsFavoritePhoto: "⭐ 즐겨찾기 사진",
+    settingsFavoritePhotoDescription: "홈에 표시할 즐겨찾기 사진을 설정합니다.",
+    settingsFavoritePhotoCount: "🖼 표시할 사진 수",
+    settingsFavoritePhotoUnit: "장",
+    settingsFavoritePhotoAll: "모두",
+    settingsFavoritePhotoInterval: "⏱ 사진 1장 표시 시간",
+    settingsFavoritePhoto3Seconds: "3초",
+    settingsFavoritePhoto5Seconds: "5초",
+    settingsFavoritePhoto7Seconds: "7초",
+    settingsFavoritePhoto10Seconds: "10초",
+    settingsFavoritePhotoFade: "✨ 페이드 인 / 아웃",
+
+    settingsTemplate: "👜 준비물 템플릿",
+    settingsTemplateEmpty: "템플릿이 없습니다",
+    settingsTemplateNamePlaceholder: "템플릿 이름 (예: 라이브)",
+    settingsTemplateAdd: "➕ 템플릿 추가",
+
+    settingsCategory: "🏷 카테고리 관리",
+    settingsCategoryDescription: "일정을 분류하는 카테고리를 관리할 수 있습니다.",
+    settingsCategoryEmpty: "현재 카테고리가 없습니다",
+    settingsCategoryNamePlaceholder: "카테고리 이름 (예: 팬 활동, 업무, 여행)",
+    settingsCategoryAdd: "➕ 카테고리 추가",
+    settingsCategoryOther: "📌 기타",
+    settingsCategoryOshi: "⭐ 최애",
+    settingsCategoryMusicLive: "🎤 음악 · 라이브",
+    settingsCategoryMusic: "🎵 음악",
+    settingsCategorySports: "⚽ 스포츠",
+    settingsCategoryHospital: "🏥 병원",
+    settingsCategoryWork: "💼 업무",
+    settingsCategoryTravel: "✈️ 여행",
+    settingsCategoryPresent: "🎁 선물",
+    settingsCategoryImportant: "❤️ 소중한 일",
+    settingsCategoryLove: "💕 연애",
+
+    settingsCategoryColorPink: "🩷 분홍",
+    settingsCategoryColorBlue: "💙 파랑",
+    settingsCategoryColorGreen: "💚 초록",
+    settingsCategoryColorPurple: "💜 보라",
+    settingsCategoryColorOrange: "🧡 주황",
+
+    settingsAppUpdate: "🔍 업데이트 확인",
+    settingsUpdateModalTitle: "🔄 앱 업데이트",
+    settingsUpdateStart: "🔄 업데이트하기",
+    settingsUpdateLater: "나중에",
+
+    settingsStorageManagement: "💾 저장 용량 및 데이터 관리",
+    settingsStorageDescription: "앱에서 사용하는 저장 용량을 확인할 수 있습니다.",
+    settingsStorageChecking: "용량 정보를 확인하는 중...",
+    settingsStorageRefresh: "🔄 용량 다시 확인",
+    settingsStorageNote: "※ 용량은 브라우저가 제공하는 예상치입니다.",
+
+    settingsBackup: "💾 팬 활동 및 일반 데이터 백업",
+    settingsBackupDescription: "앱 데이터와 사진 및 동영상을 ZIP 파일로 저장합니다.",
+    settingsBackupSave: "💾 백업 저장",
+    settingsBackupImportTitle: "📦 백업 가져오기",
+    settingsBackupImportDescription: "저장된 백업 ZIP 파일을 선택하여 앱으로 가져옵니다.",
+    settingsBackupSelectFile: "📂 백업 ZIP 선택",
+    settingsBackupInspectionTitle: "🔍 백업 검사 결과",
+    settingsBackupStartRestore: "🔐 보호 백업을 만든 후 가져오기",
+
+    settingsBackupPreparing: "⏳ 백업 준비 중...",
+    settingsBackupCollecting: "선택한 데이터와 사진 및 동영상을 수집하고 있습니다...",
+    settingsBackupSaving: "파일을 저장하는 중...",
+    settingsBackupSaveCancel: "저장 작업을 취소했습니다.",
+    settingsBackupSaveComplete: "백업 저장 작업이 완료되었습니다.",
+    settingsBackupSaveCompleteAlert: "팬 활동 및 일반 데이터 백업 저장 작업이 완료되었습니다.",
+    settingsBackupSaveError: "백업에 실패했습니다: {message}",
+    settingsBackupFileNamePrompt: "저장할 파일 이름을 입력해 주세요.",
+
+    /* =====================
+       復元ステータス
+    ===================== */
+
+    restoreStatusHold: "보류",
+    restoreStatusPartial: "일부",
+    restoreStatusNotImported: "미가져오기",
+    restoreStatusImported: "가져오기 완료",
+    restoreStatusNoData: "복원 데이터 없음",
+    restoreStatusComparisonUnavailable: "비교 결과를 가져올 수 없습니다",
+    restoreStatusAddable: "추가 가능: {count}건",
+    restoreStatusExisting: "기존: {count}건",
+    restoreStatusHeld: "보류: {count}건",
+    restoreStatusNewAddable: "새로 추가 가능: {count}건",
+    restoreStatusNeedsReview: "충돌 · 오류 · 확인 필요: {count}건",
+    restoreStatusAllExisting: "동일한 데이터가 모두 이미 존재합니다",
+    restoreStatusNoRestorableData: "백업에 복원할 수 있는 데이터가 없습니다",
+    restoreSelectionCount: "선택 중: {count}개 항목",
+
+    restoreSelectionMissing: "가져올 항목 선택 화면의 표시 영역을 찾을 수 없습니다.",
+    restoreItemsUnavailable: "백업 항목 목록을 가져올 수 없습니다.",
+    restoreSelectionHeading: "📋 가져올 항목 선택",
+    restoreSelectionDescription: "ZIP에 포함된 항목 중 가져오려는 항목을 선택해 주세요.",
+    restoreSelectionNote: "가져오기 완료 항목과 보류 항목은 선택할 수 없습니다. 일부 항목인 경우 추가 가능한 데이터만 가져옵니다.",
+    restoreCategoryOther: "기타",
+    restoreCategoryChildren: "어린이 캘린더",
+    restoreCategoryOtherStorage: "기타 저장 데이터",
+    restoreCategoryFamily: "가족 일정",
+    restoreCategoryMedia: "사진 및 동영상",
+    restoreChildrenCount: "{count}명분",
+    restoreNewlyAdded: "새로 추가: {count}명",
+    restoreHeldCount: "보류: {count}건",
+    restoreSelectionState: "선택 상태",
+    restoreFamilyMembers: "가족 구성원",
+    restoreFamilyEvents: "가족 일정",
+    restoreFamilyRules: "반복 규칙",
+    restoreFamilyExceptions: "예외 설정",
+    restoreFamilyItemCount: "{count}건",
+    restoreUnknownItem: "추가 항목: {name}",
+    restoreUnknownItemCount: "1개 항목",
+    restoreUnsafeItemName: "안전하지 않은 항목 이름입니다",
+    restoreInvalidComparison: "항목 비교 결과가 올바르지 않습니다",
+    restoreMediaFileName: "사진 및 동영상 실제 파일",
+    restoreNoSupportedItems: "이 ZIP에는 현재 가져오기 계획에서 지원하는 항목이 없습니다.",
+    restoreHelpImported: "가져오기 완료: 동일한 내용이 존재",
+    restoreHelpNotImported: "미가져오기: 새로 추가 가능",
+    restoreHelpPartial: "일부: 추가 가능한 데이터 있음",
+    restoreHelpHold: "보류: 충돌 등으로 가져올 수 없음",
+
+    /* =====================
+       復元比較
+    ===================== */
+
+    restoreCompareFeatureUnavailable: "현재 PC 데이터 확인 기능을 사용할 수 없습니다.",
+    restoreCompareReading: "현재 PC 데이터를 읽는 중…",
+    restoreCompareReadFailed: "PC 데이터를 정상적으로 가져오지 못했습니다.",
+    restoreCompareMain: "메인 데이터를 비교하는 중…",
+    restoreCompareOshiDetails: "최애 상세 정보를 비교하는 중…",
+    restoreCompareOshiRecords: "최애 기록을 비교하는 중…",
+    restoreCompareStorage: "기타 저장 데이터를 비교하는 중…",
+    restoreCompareMedia: "사진 및 동영상 내용을 비교하는 중…",
+
+    /* =====================
+       検査レポート
+    ===================== */
+
+    restoreReportMissing: "검사 결과 표시 영역을 찾을 수 없습니다.",
+    restoreReportPhoneZip: "【스마트폰 ZIP 검사 결과】",
+    restoreReportSuccess: "검사 성공",
+    restoreReportFilename: "파일 이름: {value}",
+    restoreReportCreatedAt: "작성 날짜: {value}",
+    restoreReportMainData: "메인 데이터: {count}개 항목",
+    restoreReportStorage: "기타 저장 데이터: {count}개 항목",
+    restoreReportMedia: "사진 및 동영상: {count}건",
+    restoreReportMediaSize: "미디어 용량: {size} MB",
+    restoreReportZipFiles: "ZIP 내 파일: {count}개",
+    restoreReportCrc: "CRC 검증: {count}건",
+    restoreReportPcComparison: "【PC와의 비교 결과】",
+    restoreReportNoChanges: "※ 아직 데이터 변경은 없습니다.",
+    restoreReportMainTitle: "■ 메인 데이터",
+    restoreReportPhoneCount: "스마트폰: {count}개 항목",
+    restoreReportPcCount: "PC: {count}개 항목",
+    restoreReportIdentical: "일치: {count}개 항목",
+    restoreReportDifferent: "내용 불일치: {count}개 항목",
+    restoreReportPhoneOnly: "스마트폰에만 있음: {count}개 항목",
+    restoreReportPcOnly: "PC에만 있음: {count}개 항목",
+    restoreReportDifferentItems: "내용이 다른 항목",
+    restoreReportOshiTitle: "⭐【최애 목록 비교】",
+    restoreReportPhoneRegistered: "스마트폰 등록 건수: {count}건",
+    restoreReportPcRegistered: "PC 등록 건수: {count}건",
+    restoreReportSameIdName: "공통 ID · 동일한 이름: {count}건",
+    restoreReportSameIdDifferentName: "동일한 ID · 다른 이름: {count}건",
+    restoreReportPhoneSide: "스마트폰 측",
+    restoreReportPcSide: "PC 측",
+    restoreReportPhoneDuplicates: "스마트폰 측 중복 ID",
+    restoreReportPcDuplicates: "PC 측 중복 ID",
+    restoreReportDetailsTitle: "📘【최애 상세 정보 비교】",
+    restoreReportPhoneDetails: "스마트폰 측: {count}건",
+    restoreReportPcDetails: "PC 측: {count}건",
+    restoreReportContentSame: "내용 일치: {count}건",
+    restoreReportSameOshiIdDifferent: "동일한 최애 ID · 내용 불일치: {count}건",
+    restoreReportPhoneOshiIds: "스마트폰 측 최애 ID",
+    restoreReportPcOshiIds: "PC 측 최애 ID",
+    restoreReportPhoneOrphanOshi: "스마트폰 측 연결되지 않은 최애 ID",
+    restoreReportPcOrphanOshi: "PC 측 연결되지 않은 최애 ID",
+    restoreReportRecordsTitle: "📝【최애 기록 비교】",
+    restoreReportPhoneRecords: "스마트폰 측: {count}건",
+    restoreReportPcRecords: "PC 측: {count}건",
+    restoreReportSameRecordIdDifferent: "동일한 기록 ID · 내용 불일치: {count}건",
+    restoreReportPhoneOnlyRecords: "스마트폰에만 있는 기록",
+    restoreReportPcOnlyRecords: "PC에만 있는 기록",
+    restoreReportPhoneRecordCounts: "스마트폰 측 최애별 기록 수",
+    restoreReportPcRecordCounts: "PC 측 최애별 기록 수",
+    restoreReportPhoneNoId: "스마트폰 측 ID 미설정 기록: {count}건",
+    restoreReportPcNoId: "PC 측 ID 미설정 기록: {count}건",
+    restoreReportPhoneDuplicateRecords: "스마트폰 측 중복 기록 ID",
+    restoreReportPcDuplicateRecords: "PC 측 중복 기록 ID",
+    restoreReportPhoneRecordOrphans: "스마트폰 측 연결되지 않은 최애 ID",
+    restoreReportPcRecordOrphans: "PC 측 연결되지 않은 최애 ID",
+    restoreReportStorageTitle: "■ 기타 저장 데이터",
+    restoreReportPhoneKeys: "스마트폰: {count}개 키",
+    restoreReportPcKeys: "PC: {count}개 키",
+    restoreReportSameKeys: "일치: {count}개 키",
+    restoreReportDifferentKeys: "내용 불일치: {count}개 키",
+    restoreReportPhoneOnlyKeys: "스마트폰에만 있음: {count}개 키",
+    restoreReportPcOnlyKeys: "PC에만 있음: {count}개 키",
+    restoreReportDifferentKeyNames: "내용이 다른 키",
+    restoreReportMediaTitle: "■ 사진 및 동영상",
+    restoreReportSameMedia: "동일한 ID · 동일한 내용: {count}건",
+    restoreReportDifferentMedia: "동일한 ID · 다른 내용: {count}건",
+    restoreReportDifferentMediaIds: "내용이 다른 미디어 ID",
+    restoreReportComplete: "비교 완료.",
+    restoreReportReadOnly: "이 작업에서는 저장, 추가, 덮어쓰기, 삭제를 하지 않았습니다.",
+
+    restoreFileChecking: "ZIP 파일을 검사하는 중…",
+    restoreBackupCheckUnavailable: "백업 검사 기능이 로드되지 않았습니다.",
+    restoreBackupCheckFailed: "ZIP 파일 검사에 실패했습니다.",
+    restorePcMainDataReadFailed: "PC 메인 데이터를 읽을 수 없습니다.",
+    restorePcComparing: "PC 데이터와 비교하는 중…",
+    restoreImportPreparing: "안전한 가져오기 계획을 확인하는 중…",
+    restoreImportPreparationUnavailable: "안전한 가져오기 준비 기능이 로드되지 않았습니다.",
+    restoreImportItemsChecking: "ZIP 내에서 가져올 수 있는 항목을 확인하는 중…",
+    restoreInspectionComplete: "ZIP 검사 및 PC 데이터 비교가 완료되었습니다.\n가져올 항목을 선택해 주세요.",
+    restoreInspectionError: "검사 · 비교 오류: {message}",
+    restoreInspectionLogError: "백업 검사 · 비교 오류:",
+    restoreFileInputMissing: "복원 파일 선택 항목을 찾을 수 없습니다.",
+
+    /* =====================
+       保護バックアップ
+    ===================== */
+
+    restoreSafetyInvalid: "저장한 보호 백업이 정상적이지 않습니다.",
+    restoreSafetySizeMismatch: "저장 전후의 ZIP 용량이 일치하지 않습니다.",
+    restoreSafetyMainDataFailed: "메인 데이터 검증에 실패했습니다.",
+    restoreSafetyStorageFailed: "저장 데이터 검증에 실패했습니다.",
+    restoreSafetyContentMismatch: "보호 백업의 내용이 일치하지 않습니다.",
+    restoreSafetyVerifyUnavailable: "원본 데이터와 저장 후 데이터를 대조하는 기능이 없습니다.",
+    restoreSafetyDataMismatch: "저장 위치에서 다시 읽은 데이터가 원본 데이터와 일치하지 않습니다.",
+    restoreSafetyCreateFailed: "보호 백업 생성 또는 원본 데이터 가져오기에 실패했습니다.",
+    restoreSafetyFilenamePrefix: "오시활동다이어리_복원전보호백업_",
+
+    /* =====================
+       選択した復元データ
+    ===================== */
+
+    restoreSelectedZipMissing: "검사가 완료된 ZIP 데이터가 없습니다.",
+    restoreSelectedIdsInvalid: "복원 항목 선택 정보가 올바르지 않습니다.",
+    restoreSelectedSourcesMissing: "백업 항목 등록 정보를 찾을 수 없습니다.",
+    restoreSelectedFamilyMissing: "ZIP 내 가족 일정 데이터를 가져올 수 없습니다.",
+    restoreSelectedFamilySectionMissing: "ZIP 내에 가족 일정의 \"{section}\" 데이터가 없습니다.",
+    restoreSelectedFamilyArrayInvalid: "가족 일정의 \"{section}\" 데이터가 올바른 배열이 아닙니다.",
+    restoreSelectedFamilyKeyInvalid: "가족 일정의 알 수 없는 항목 이름이 올바르지 않습니다.",
+    restoreSelectedFamilyUnknownMissing: "ZIP 내에 가족 일정의 알 수 없는 항목 \"{key}\"가 없습니다.",
+    restoreSelectedBackupDataMissing: "ZIP 내 백업 데이터를 찾을 수 없습니다: {name}",
+    restoreSelectedStorageMissing: "ZIP 내에 저장 데이터가 없습니다: {name}",
+
+    /* =====================
+       取り込み結果
+    ===================== */
+
+    restoreImportResultTitle: "【가져오기 결과】",
+    restoreImportResultComplete: "가져오기 및 저장 후 확인이 완료되었습니다.",
+    restoreImportSafetyTitle: "■ 보호 백업",
+    restoreImportSafetySaved: "저장 완료",
+    restoreImportBreakdownTitle: "■ 메인 데이터 항목별 내역",
+    restoreImportItemCount: "{name}: 추가 대상 {add}건 / 기존 {same}건 / 보류 {held}건",
+    restoreImportOshiList: "최애 목록",
+    restoreImportOshiDetails: "최애 상세 정보",
+    restoreImportOshiRecords: "최애 기록",
+    restoreImportEvents: "일정",
+    restoreImportCategories: "카테고리",
+    restoreImportDayMemories: "추억",
+    restoreImportPlannerNotes: "다이어리 메모",
+    restoreImportPlannerStickers: "다이어리 스티커",
+    restoreImportPlannerPhotos: "하루 다이어리 사진 배치",
+    restoreImportAnniversaries: "기념일",
+    restoreImportMemorialDays: "추억 기념일",
+    restoreImportFavoriteEvents: "즐겨찾기 일정",
+    restoreImportFavoritePhotos: "즐겨찾기 사진",
+    restoreImportFavorites: "즐겨찾기",
+    restoreImportSettings: "설정",
+    restoreImportSportsCalendar: "스포츠 캘린더",
+    restoreImportHealthCalendar: "건강 캘린더",
+    restoreImportMoney: "가계 및 팬 활동 비용",
+    restoreImportEventShareHistory: "일정 공유 기록",
+    restoreImportEventShareImportHistory: "공유 일정 수신 기록",
+    restoreImportFamilyMembers: "가족 구성원",
+    restoreImportFamilyEvents: "가족 일정",
+    restoreImportFamilyRules: "반복 규칙",
+    restoreImportFamilyExceptions: "예외 설정",
+    restoreImportMainAddedTitle: "■ 메인 데이터 추가 후보 합계",
+    restoreImportCount: "{count}건",
+    restoreImportLocalStorageTitle: "■ 독립 저장 데이터 (localStorage)",
+    restoreImportNewlyAdded: "새로 추가: {count}건",
+    restoreImportReplaced: "교체: {count}건",
+    restoreImportMediaTitle: "■ 사진 및 동영상",
+    restoreImportMediaAdded: "실제로 추가됨: {count}건",
+    restoreImportMediaSkipped: "기존 ID로 인해 건너뜀: {count}건",
+    restoreImportVerificationTitle: "■ 저장 후 확인",
+    restoreImportMainVerification: "메인 데이터: {status}",
+    restoreImportMediaVerification: "사진 및 동영상: {status}",
+    restoreImportVerified: "확인 완료",
+    restoreImportUnverified: "미확인",
+    restoreImportConflictReplaced: "선택한 충돌 항목만 백업 데이터로 교체했습니다.",
+    restoreImportExistingProtected: "그 외의 기존 데이터는 보호됩니다.",
+    restoreImportSelectAgain: "다른 항목을 가져오려면 동일한 ZIP을 다시 선택해 주세요.",
+    restoreConflictOshiPrefix: "최애: {name}",
+    restoreConflictOshi: "최애 정보",
+    restoreConflictFamilyMemberPrefix: "가족 구성원: {name}",
+    restoreConflictFamilyMember: "가족 구성원",
+    restoreConflictFamilyEventPrefix: "가족 일정: {name}",
+    restoreConflictFamilyEvent: "가족 일정",
+    restoreConflictFamilyRules: "가족 일정 반복 설정",
+    restoreConflictFamilyExceptions: "가족 일정 예외 설정",
+    restoreConflictLabelOshiDetails: "최애 상세 정보",
+    restoreConflictLabelOshiRecords: "최애 기록",
+    restoreConflictLabelEvents: "캘린더 일정",
+    restoreConflictLabelCategories: "카테고리",
+    restoreConflictLabelPlannerNotes: "하루 다이어리 메모",
+    restoreConflictLabelPlannerStickers: "하루 다이어리 스탬프",
+    restoreConflictLabelPlannerPhotos: "하루 다이어리 사진 배치",
+    restoreConflictLabelAnniversaries: "기념일",
+    restoreConflictLabelDayMemories: "추억",
+    restoreConflictLabelSettings: "설정",
+    restoreConflictLabelFavorites: "즐겨찾기",
+    restoreConflictLabelSportsCalendar: "스포츠 캘린더",
+    restoreConflictLabelHealthCalendar: "건강 캘린더",
+    restoreConflictLabelMoney: "금전 기록",
+    restoreConflictLabelOther: "기타 데이터",
+    restoreConflictPanelMissing: "충돌 선택 화면을 표시할 영역을 찾을 수 없습니다.",
+    restoreConflictPanelTitle: "내용이 다른 데이터 선택",
+    restoreConflictPanelDescription: "각 항목에 대해 가져올 데이터를 선택해 주세요.",
+    restoreConflictChooseBackup: "스마트폰 데이터 사용",
+    restoreConflictKeepPc: "PC 데이터 유지",
+    restoreConflictConfirm: "이 선택으로 계속하기",
+    restoreConflictCancel: "취소",
+
+    /* =====================
+       取り込み実行
+    ===================== */
+
+    restoreStartNoSelection: "가져올 항목을 하나 이상 선택해 주세요.",
+    restoreStartBackupMissing: "먼저 백업 ZIP 파일을 선택해 주세요.",
+    restoreStartPreparationUnavailable: "안전한 가져오기 준비 기능이 없습니다.",
+    restoreStartExecutionUnavailable: "가져오기 실행 기능이 로드되지 않았습니다.",
+    restoreStartSourcesMissing: "백업 항목 등록 정보가 없습니다.",
+    restoreStartFiltering: "선택한 항목만 가져오도록 설정하는 중…",
+    restoreStartRecomparing: "선택한 항목을 현재 PC 데이터와 다시 비교하는 중…",
+    restoreStartPreviewInvalid: "선택 항목의 비교 결과가 올바르지 않습니다.",
+    restoreStartCancelled: "가져오기를 취소했습니다.",
+    restoreStartLocalStorageInvalid: "등록되지 않았거나 올바르지 않은 개별 저장 데이터가 포함되어 있습니다. 안전을 위해 중단했습니다.",
+    restoreStartLocalStorageDuplicate: "동일한 개별 저장 데이터가 중복되어 있습니다: {key}",
+    restoreStartLocalStorageValueMissing: "개별 저장 데이터의 내용이 없습니다: {key}",
+    restoreStartUnexpectedLocalStorage: "선택하지 않은 개별 저장 데이터가 가져오기 대상에 포함되어 있습니다. 안전을 위해 중단했습니다.",
+    restoreStartSafetyBackup: "PC 전체 보호 백업을 만드는 중…\n저장 위치를 선택해 주세요.",
+    restoreStartImportFailed: "가져오기 작업이 정상적으로 완료되지 않았습니다.",
+    restoreStartSaveCancelled: "백업 저장이 취소되었습니다. 가져오기는 실행되지 않았습니다.",
+    restoreStartError: "가져오기 작업 중 오류가 발생했습니다.\n{message}\n\n안전 확인이 필요하므로 동일한 ZIP으로 다시 실행하지 말고 현재 PC 데이터를 먼저 확인해 주세요.",
+    restoreStartLogError: "백업 가져오기 오류:",
+    restoreStartReloading: "가져오기가 완료되었습니다. 앱을 새로고침하는 중…",
+    restoreInitFileInputMissing: "복원 파일 선택 항목을 찾을 수 없습니다.",
+
+    /* =====================
+       表示・メディア
+    ===================== */
+
+    restoreDisplayNone: "없음",
+    restoreDisplayNoName: "이름 없음",
+    restoreDisplayNoId: "ID 없음",
+    restoreDisplayUnknownName: "이름 알 수 없음",
+    restoreDisplayUnknownId: "알 수 없음",
+    restoreDisplayUnassigned: "미설정",
+    restoreDisplayRecordId: "기록 ID: ",
+    restoreDisplayOshiId: "최애 ID: ",
+    restoreDisplayCountUnit: "건",
+    restoreMediaReadFailed: "미디어 파일을 읽을 수 없습니다.",
+    restoreMediaHashUnavailable: "파일 내용 비교 기능을 사용할 수 없습니다.",
+
+    restoreChildDataName: "자녀 및 성장 기록",
+    restoreChildSelectedName: "선택된 자녀",
+    restoreReportMediaPhoneCount: "스마트폰: {count}건",
+    restoreReportMediaPcCount: "PC: {count}건",
+    restoreReportMediaPhoneOnly: "스마트폰에만 있음: {count}건",
+    restoreReportMediaPcOnly: "PC에만 있음: {count}건",
+    restoreDisplayIdLabel: "ID: ",
+
+    /* =====================
+       お気に入り写真設定・その他
+    ===================== */
+
+    settingsFavoritePhotoCount1: "1장",
+    settingsFavoritePhotoCount2: "2장",
+    settingsFavoritePhotoCount3: "3장",
+    settingsFavoritePhotoCount4: "4장",
+    settingsFavoritePhotoCount5: "5장",
+    settingsFavoritePhotoCount6: "6장",
+    settingsFavoritePhotoCount7: "7장",
+    settingsFavoritePhotoCount8: "8장",
+    settingsFavoritePhotoCount9: "9장",
+    settingsFavoritePhotoCount10: "10장",
+
+    settingsNotificationOff: "OFF",
+    settingsFavoritePhotoOn: "🟢 ON",
+    settingsFavoritePhotoOff: "⚪ OFF",
+
+    settingsTemplateNameRequired: "템플릿 이름을 입력해 주세요.",
+
+    settingsTemplateItemsEmpty: "준비물이 없습니다",
+    settingsTemplateSelect: "템플릿 선택",
+
+    settingsCategoryNameRequired: "카테고리 이름을 입력해 주세요.",
+    settingsCategoryAdded: "카테고리를 추가했습니다.",
+
+    settingsCategoryDeleteConfirm: "이 카테고리를 삭제할까요?",
+    settingsCategoryAll: "전체",
+
+    settingsAppVersionCurrent: "현재: ",
+    settingsAppVersionLatest: "🆕 최신 버전: ",
+    settingsAppVersionUpToDate: "✅ 최신 버전입니다",
+    settingsAppVersionAvailable: "🆕 새로운 버전이 있습니다",
+    settingsAppVersionCheckFailed: "⚠️ 버전 확인 실패",
+
+    /* =====================
+       その他
+    ===================== */
+
+    externalBrowserFailed: "외부 브라우저를 열지 못했습니다.\n\nLINE 메뉴에서 '브라우저에서 열기'를 선택해 주세요.",
 
 };

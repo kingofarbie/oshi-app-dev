@@ -18,7 +18,7 @@ const messaging = firebase.messaging();
 if ("serviceWorker" in navigator) {
 
     navigator.serviceWorker
-        .register("./firebase-messaging-sw.js")
+        .register("./service-worker.js")
         .then(function(reg) {
 
             console.log("Firebase Service Worker登録成功");

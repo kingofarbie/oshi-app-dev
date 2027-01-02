@@ -2710,20 +2710,15 @@ function toggleNotification(type){
 
 function updateNotificationButtons(){
 
-
     const data = db.load();
-
 
     if(
         !data.settings.notifications
     )
         return;
 
-
-
     const n =
         data.settings.notifications;
-
 
 
     const beforeBtn =
@@ -2731,12 +2726,10 @@ function updateNotificationButtons(){
             "beforeNotificationBtn"
         );
 
-
     const todayBtn =
         document.getElementById(
             "todayNotificationBtn"
         );
-
 
     const startBtn =
         document.getElementById(
@@ -2744,11 +2737,12 @@ function updateNotificationButtons(){
         );
 
 
-
     if(beforeBtn){
 
         beforeBtn.textContent =
-            n.before ? "ON" : "OFF";
+            n.before
+            ? I18n.t("settingsNotificationOn")
+            : I18n.t("settingsNotificationOff");
 
     }
 
@@ -2756,7 +2750,9 @@ function updateNotificationButtons(){
     if(todayBtn){
 
         todayBtn.textContent =
-            n.today ? "ON" : "OFF";
+            n.today
+            ? I18n.t("settingsNotificationOn")
+            : I18n.t("settingsNotificationOff");
 
     }
 
@@ -2764,19 +2760,17 @@ function updateNotificationButtons(){
     if(startBtn){
 
         startBtn.textContent =
-            n.start ? "ON" : "OFF";
+            n.start
+            ? I18n.t("settingsNotificationOn")
+            : I18n.t("settingsNotificationOff");
 
     }
-
-
-
 
 
     const beforeTime =
         document.getElementById(
             "beforeNotificationTime"
         );
-
 
     if(beforeTime){
 
@@ -2786,13 +2780,10 @@ function updateNotificationButtons(){
     }
 
 
-
-
     const todayTime =
         document.getElementById(
             "todayNotificationTime"
         );
-
 
     if(todayTime){
 
@@ -2802,13 +2793,10 @@ function updateNotificationButtons(){
     }
 
 
-
-
     const startMinutes =
         document.getElementById(
             "startNotificationMinutes"
         );
-
 
     if(startMinutes){
 
@@ -2817,11 +2805,7 @@ function updateNotificationButtons(){
 
     }
 
-
-
 }
-
-
 
 document.addEventListener(
 "change",
@@ -3409,21 +3393,31 @@ function updatePlanDisplay(){
 
     const data = db.load();
 
-    const plan = PLAN[data.settings.plan];
+    const planKey = data.settings.plan;
+
+    const plan = PLAN[planKey];
+
+    const planNames = {
+        free: I18n.t("settingsPlanFree"),
+        premium: I18n.t("settingsPlanPremium"),
+        vip: I18n.t("settingsPlanVip")
+    };
+
+    const planName =
+        planNames[planKey] || plan.name;
 
     const text =
         plan.eventLimit === Infinity
 
-        ? `現在${plan.name}プランです（予定無制限・推し無制限）`
+        ? `${I18n.t("settingsPlanCurrent")}${planName}${I18n.t("settingsPlanUnlimited")}`
 
-        : `現在${plan.name}プランです（予定${plan.eventLimit}件・推し${plan.oshiLimit}件）`;
+        : `${I18n.t("settingsPlanCurrent")}${planName}${I18n.t("settingsPlanLimitedStart")}${plan.eventLimit}${I18n.t("settingsPlanEventUnit")}${plan.oshiLimit}${I18n.t("settingsPlanOshiUnit")}`;
 
     document.getElementById(
         "current-plan"
     ).textContent = text;
 
 }
-
 
 function displayPlans(){
 
@@ -3442,32 +3436,41 @@ function displayPlans(){
 
         const p = PLAN[key];
 
+        const planNames = {
+            free: I18n.t("settingsPlanFree"),
+            premium: I18n.t("settingsPlanPremium"),
+            vip: I18n.t("settingsPlanVip")
+        };
+
+        const planName =
+            planNames[key] || p.name;
+
         const eventText =
             p.eventLimit === Infinity
-            ? "無制限"
-            : p.eventLimit + "件";
+            ? I18n.t("settingsPlanUnlimitedLabel")
+            : p.eventLimit + I18n.t("settingsPlanCountUnit");
 
         const oshiText =
             p.oshiLimit === Infinity
-            ? "無制限"
-            : p.oshiLimit + "件";
+            ? I18n.t("settingsPlanUnlimitedLabel")
+            : p.oshiLimit + I18n.t("settingsPlanCountUnit");
 
         box.innerHTML += `
 
 <div class="plan-card">
 
-<h3>${p.name}</h3>
+<h3>${planName}</h3>
 
 <p>
-料金：${p.price}円 / 30日
+${I18n.t("settingsPlanPrice")}${p.price}${I18n.t("settingsPlanCurrency")}${I18n.t("settingsPlanPeriod")}
 </p>
 
 <p>
-予定：${eventText}
+${I18n.t("settingsPlanEvents")}${eventText}
 </p>
 
 <p>
-推し：${oshiText}
+${I18n.t("settingsPlanOshi")}${oshiText}
 </p>
 
 ${
@@ -3475,12 +3478,12 @@ current===key
 
 ?
 
-`<button disabled>現在利用中</button>`
+`<button disabled>${I18n.t("settingsPlanCurrentlyUsing")}</button>`
 
 :
 
 `<button onclick="changePlan('${key}')">
-このプランを見る
+${I18n.t("settingsPlanView")}
 </button>`
 
 }
@@ -3795,7 +3798,9 @@ function addTemplate(){
 
     if(!name){
 
-        alert("テンプレート名を入力してください");
+        alert(
+            I18n.t("settingsTemplateNameRequired")
+        );
 
         return;
 
@@ -3827,7 +3832,6 @@ function addTemplate(){
 
 }
 
-
 function displayTemplateList(){
 
     const box =
@@ -3840,9 +3844,10 @@ function displayTemplateList(){
     const list =
         data.settings.checklistTemplates || [];
 
-    if(list.length===0){
+    if(list.length === 0){
 
-        box.innerHTML = "テンプレートはありません";
+        box.textContent =
+            I18n.t("settingsTemplateEmpty");
 
         return;
 
@@ -3923,6 +3928,7 @@ function openTemplateEditor(id){
 
 }
 
+
 function closeTemplateEditor(){
 
     const modal =
@@ -3946,10 +3952,10 @@ function renderTemplateItems(){
 
     if(!box) return;
 
-    if(templateItems.length===0){
+    if(templateItems.length === 0){
 
         box.innerHTML =
-        "<div class='check-empty'>持ち物はありません</div>";
+        `<div class="check-empty">${I18n.t("settingsTemplateItemsEmpty")}</div>`;
 
         return;
 
@@ -4053,7 +4059,7 @@ function loadTemplateSelect(){
         data.settings.checklistTemplates || [];
 
     select.innerHTML =
-        `<option value="">テンプレートを選択</option>` +
+        `<option value="">${I18n.t("settingsTemplateSelect")}</option>` +
         list.map(t=>`
 <option value="${t.id}">
 ${t.name}
@@ -4733,23 +4739,9 @@ timelineClone.querySelectorAll(
 }
 
 
-
-
-
-
-
-
-
-
 /* =========================================
    🖼️ 画像プレビュー・保存・共有
 ========================================= */
-
-
-
-
-
-
 function plannerShowScheduleImage(blob, headerHeight = 0) {
     const oldModal = document.getElementById(
         "plannerScheduleImageModal"
@@ -5849,10 +5841,6 @@ showSaveSuccess();
 
     updateButtons();
 }
-
-
-
-
 
 
 function addVideo(){

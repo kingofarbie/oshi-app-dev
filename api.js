@@ -34,7 +34,7 @@ async function loadHolidayCountries() {
     loadingOption.value = "";
 
     loadingOption.textContent =
-        "国・地域を読み込み中...";
+        I18n.t("settingsHolidayLoading");
 
     select.appendChild(loadingOption);
 
@@ -272,7 +272,7 @@ async function loadHolidayCountries() {
         errorOption.value = "";
 
         errorOption.textContent =
-            "国・地域を読み込めませんでした";
+            I18n.t("settingsHolidayLoadError");
 
         select.appendChild(
             errorOption
@@ -286,7 +286,6 @@ async function loadHolidayCountries() {
     }
 
 }
-
 
 // =====================
 // 設定画面が後から生成される場合に対応
